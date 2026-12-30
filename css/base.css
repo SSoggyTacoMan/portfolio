@@ -85,12 +85,12 @@ h1 .word {
 .byline small {
     font-size: inherit;
 }
-@media (max-width: 369px) {
+@media (max-width: 319px) {
     .byline {
         flex-direction: column;
     }
 }
-@media (min-width: 370px) {
+@media (min-width: 320px) {
     .byline small::before {
         content: "·";
         margin-right: 0.75rem;
@@ -268,10 +268,53 @@ ul {
 
 @media (max-width: 640px) {
     body {
-        padding-top: 210px;
+        --photo-height: clamp(150px, 44vw, 235px);
+        padding: var(--photo-height) clamp(16px, 5vw, 28px) 40px;
     }
     .hero {
-        height: 340px;
+        height: calc(var(--photo-height) + 154px);
+    }
+    .hero::after {
+        background: linear-gradient(transparent 25%, #111113ad calc(var(--photo-height) + 12px), #111113 98%);
+    }
+    h1 {
+        font-size: min(12vw, 3.75rem);
+        letter-spacing: -0.055em;
+        margin-bottom: 0.6rem;
+    }
+    .greeting {
+        display: block;
+        margin-bottom: 0.22em;
+        font-size: clamp(1.15rem, 5vw, 1.5rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+    }
+    .byline {
+        font-size: clamp(0.8rem, 3.6vw, 1rem);
+        gap: 2px 0.5rem;
+        margin-bottom: 1.35rem;
+    }
+    .byline small::before {
+        margin-right: 0.4rem;
+    }
+    .byline small {
+        color: #b6b6bf;
+    }
+    .intro {
+        line-height: 1.52;
+        text-wrap: pretty;
+        margin-bottom: 0.85rem;
+    }
+    .intro + .intro {
+        text-wrap: balance;
+    }
+    .intro small {
+        font-size: 0.9rem;
+        margin-top: 0.25rem;
+    }
+    h2 {
+        font-size: 1.55rem;
+        margin: 2.5rem 0 1rem;
     }
     .gear {
         display: block;
