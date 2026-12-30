@@ -1955,27 +1955,112 @@
 
         const full = img => img.src.split('?')[0] + '?w=1800&h=1800&fit=max&auto=format&q=75';
 
-        // Move the loaded images, keeping each caption and full-size link with its photo.
-        function fadePhoto(slot, previous, next) {
+        // Keep separate queues so portraits never get cropped into wide slots.
+        function shuffled(items) {
+            for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+            return items;
+        }
+
+        const landscapes = shuffled([
+            ['photo-1793645978901-249e8577107e', 'Gold and tiled temple roofs around a courtyard in Bangkok'],
+            ['photo-1793645965344-3de45ee5cb36', 'Bangkok Airways jet rolling past the hills'],
+            ['photo-1793645966334-78e2752a68ea', 'Pointed bow of a longtail boat on a forest-lined lake'],
+            ['photo-1793645972961-4f9343e35f1f', 'A sheltered turquoise cove seen from the hillside'],
+            ['photo-1793645965792-a4717b73e8b4', 'Misty mountains reflected in still lake water'],
+            ['photo-1793645965448-e97a1d99c111', 'Lounge chair on a wide beach at low tide'],
+            ['photo-1793645969817-c0cdf5b4d066', 'Ferris wheel spokes against a cloudy sky'],
+            ['photo-1793645969156-743bb0df3f76', 'Sun setting behind riverside towers'],
+            ['photo-1793645967494-822fb367a682', 'Black sports car passing a yellow building'],
+            ['photo-1793645974281-4417b02cc393', 'Elephant splashing mud beside bright green water'],
+            ['photo-1793645968027-9a4921025426', 'White rocks overlooking the blue sea'],
+            ['photo-1793645969334-b8fdd0024607', 'Rain clouds over layers of jungle-covered hills'],
+            ['photo-1793645963211-c46f9f6bc72e', 'Water droplets on a bright purple flower'],
+            ['photo-1793645962808-aa43b7015469', 'Wet leaves above a busy street'],
+            ['photo-1793645960509-6e85a7323f77', 'Plane climbing into the blue sky'],
+            ['photo-1793645946559-c054524b65c8', 'Moon against a black sky'],
+            ['photo-1785180461050-536f1c510d05', 'Evening sunlight on mountains above a ski slope'],
+            ['photo-1785180233511-775c9944e288', 'Snow-covered peak in the clouds'],
+            ['photo-1785180522044-aaa6fdec7b6e', 'Red lights outside a mountain bar at dusk'],
+            ['photo-1785180233726-b709d21fe1db', 'Snow-covered fir trees lining a ski trail'],
+            ['photo-1785180233278-2574a35159fc', 'Lasers cutting through smoke above a nighttime ski show'],
+            ['photo-1785180145087-768897ed479a', 'White train at a station under grey skies'],
+            ['photo-1785178355066-af717bcbd1e5', 'Dog lying in sunlit grass'],
+            ['photo-1785178242514-ed4a2234c068', 'Canal and waterfront buildings in the afternoon sun'],
+            ['photo-1785175800809-db3d52a73b2e', 'Dog looking up beneath green trees'],
+            ['photo-1785175895564-1abacec57bf4', 'Dark clouds rolling over a grassy field'],
+            ['photo-1779107439134-c0e08709c98e', 'Boats on a river seen from a bridge'],
+            ['photo-1779107417528-2d88b48fbb75', 'Tram moving through a crowded street at night'],
+            ['photo-1778855962414-c79e6696de63', 'Blue lights over a fountain show'],
+            ['photo-1773433184253-072b947e23d8', 'Mountain stream running through evergreen trees'],
+            ['photo-1773433198769-dfb14ee5af7f', 'Last light on peaks above a dark valley'],
+            ['photo-1773433265011-bee1498c53c2', 'Historic building with tall arched windows behind trees'],
+            ['photo-1773432682280-21c63a0fa6c8', 'Village lights reflected on a wet mountain road'],
+            ['photo-1771264755451-a40589bef351', 'Panorama of snowy peaks under a clear blue sky'],
+            ['photo-1771264755933-42552967c780', 'Signpost on a snowy mountainside'],
+            ['photo-1771264756170-ffbe0d576e28', 'Alpine village between steep mountain slopes'],
+        ]);
+        const portraits = shuffled([
+            ['photo-1793646042025-630e94a720c0', 'Sunlight through autumn trees along a leaf-covered path'],
+            ['photo-1793645970938-a16db89ecd91', 'Train pulling into a covered station in Bangkok'],
+            ['photo-1793645971027-38434ed3eb47', 'Bangkok traffic beside elevated train tracks'],
+            ['photo-1793645973501-9fbe03039d7d', 'Blue and gold diamond mosaics on a temple column'],
+            ['photo-1793645965981-a50b775d7aba', 'Illuminated swing ride spinning at night'],
+            ['photo-1793645970363-b9605a9e04fb', 'Golden stupa rising above a temple courtyard'],
+            ['photo-1793645973792-3244adab70e0', 'Tropical trees reflected in a green lake'],
+            ['photo-1793645970863-102fe4252862', 'Monkey sitting in a hanging tire'],
+            ['photo-1785180640739-a1701da1a3c3', 'Close-up of a dog looking into the camera'],
+            ['photo-1785180233410-d68a227c1167', 'Snowy street beneath a mountain at blue hour'],
+            ['photo-1785178355463-3834cf1e66a3', 'Light at the end of a brick tunnel'],
+            ['photo-1785175858404-50018006552a', 'Dog in a patch of sunlight'],
+            ['photo-1773432682316-c14810a2c571', 'Golden autumn leaves along a woodland trail'],
+            ['photo-1773432682150-98abb6b79fe3', 'Shops along a street at blue hour'],
+        ]);
+
+        const visibleSlots = new Set();
+        const paused = () => document.hidden || calm.matches || photo || viewer.open || grid.querySelector(':focus-visible');
+        const available = slot => visibleSlots.has(slot) && !slot.matches(':hover, :active');
+
+        async function rotatePhoto(slot) {
+            const queue = slot.matches('.tall') ? portraits : landscapes;
+            const [id, description] = queue.shift();
+            const previous = slot.firstElementChild;
+            const size = slot.matches('.big') ? '1000&h=680' : slot.matches('.tall') ? '600&h=820' : '600&h=400';
+            const next = new Image();
+            next.alt = description + ', photo by Maaren Aurich';
+            next.src = `https://images.unsplash.com/${id}?w=${size}&fit=crop&auto=format&q=70`;
+            try {
+                await next.decode();
+            } catch {
+                queue.push([id, description]);
+                return;
+            }
+            if (paused() || !available(slot)) {
+                queue.unshift([id, description]);
+                return;
+            }
+
+            // Only return a photo to the queue once it has left the grid.
+            const oldId = previous.src.split('?')[0].split('/').pop();
+            queue.push([oldId, previous.alt.replace(/, photo by Maaren Aurich$/, '')]);
             slot.style.backgroundImage = 'url("' + previous.src + '")';
             slot.replaceChildren(next);
             next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 850, easing: 'ease-in-out' })
                 .finished.finally(() => slot.style.backgroundImage = '');
         }
 
-        const visibleSlots = new Set();
-        function shufflePhotos() {
-            if (document.hidden || calm.matches || photo || viewer.open || grid.querySelector(':focus-visible')) return;
-            const ready = [...grid.children].filter(slot => !slot.matches(':hover') && slot.firstElementChild.naturalWidth);
-            const pick = list => list[Math.floor(Math.random() * list.length)];
-            const first = pick(ready.filter(slot => visibleSlots.has(slot)));
-            if (!first) return;
-            const second = pick(ready.filter(slot => slot !== first && slot.matches('.tall') === first.matches('.tall')));
-            if (!second) return;
-            const a = first.firstElementChild;
-            const b = second.firstElementChild;
-            fadePhoto(first, a, b);
-            fadePhoto(second, b, a);
+        let rotating = false;
+        async function shufflePhotos() {
+            if (rotating || paused()) return;
+            const slots = shuffled([...visibleSlots].filter(available));
+            rotating = true;
+            try {
+                await Promise.all(slots.slice(0, 2).map(rotatePhoto));
+            } finally {
+                rotating = false;
+            }
         }
 
         let shuffleTimer;
@@ -2028,7 +2113,7 @@
             const slot = img.parentElement;
             slotObserver.observe(slot);
             slot.addEventListener('click', () => openPhoto(slot.firstElementChild));
-            img.addEventListener('pointerenter', () => new Image().src = full(img), { once: true });
+            slot.addEventListener('pointerenter', () => new Image().src = full(slot.firstElementChild));
         }
         viewer.addEventListener('click', closePhoto);
         viewer.addEventListener('cancel', e => {
