@@ -1,4 +1,5 @@
 import { calm, countUp, el } from './shared.js';
+import { setArtwork } from './music-background.js';
 
 const np = document.getElementById('now-playing');
 const npBg = document.getElementById('np-bg');
@@ -12,12 +13,21 @@ const npArtist = document.getElementById('np-artist');
 function paintBackground(canvas, url) {
     if (canvas.dataset.url === url) return;
     canvas.dataset.url = url;
+    setArtwork(canvas, null);
     const paint = canvas.getContext('2d');
     const { width, height } = canvas;
     if (!url) return paint.clearRect(0, 0, width, height);
     const cover = new Image();
+    cover.crossOrigin = 'anonymous';
+    cover.onerror = () => {
+        // Some artwork hosts allow display but not WebGL texture uploads.
+        cover.onerror = null;
+        cover.removeAttribute('crossorigin');
+        cover.src = url;
+    };
     cover.onload = () => {
         if (canvas.dataset.url !== url) return;
+        if (cover.crossOrigin) setArtwork(canvas, cover);
         let from = cover;
         for (const [w, h] of [[64, 64], [16, 16], [6, 4], [12, 8], [24, 16], [48, 24]]) {
             const step = document.createElement('canvas');
