@@ -1,11 +1,36 @@
-import { calm } from './shared.js';
-import { landscapes, portraits } from './photos.js';
+import { calm, el } from './shared.js';
+import { landscapes, portraits, photoPages } from './photos.js';
 
 const viewer = document.getElementById('viewer');
 const grid = document.querySelector('.photo-grid');
 const photos = grid.getElementsByTagName('img');
 let photo;
 
+function pageFor(img) {
+    const src = img.currentSrc || img.src;
+    return photoPages[src.split('?')[0].split('/').pop().replace(/^photo-/, '')];
+}
+
+function photoLink(img, className) {
+    const [id, location] = pageFor(img);
+    const link = el('a', className, location || 'Unsplash');
+    link.href = 'https://unsplash.com/photos/' + id;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', location ? location + ' on Unsplash' : 'View photo on Unsplash');
+    return link;
+}
+
+const banner = document.querySelector('.hero img');
+function linkBanner() {
+    const link = photoLink(banner, 'banner-caption');
+    document.querySelector('.banner-caption')?.remove();
+    banner.closest('.hero').after(link);
+}
+banner.addEventListener('load', linkBanner);
+if (banner.complete && banner.naturalWidth) linkBanner();
+
+const descriptionOf = img => img.alt.replace(/, photo by Maaren Aurich$/, '');
 const full = img => img.src.split('?')[0] + '?w=1800&h=1800&fit=max&auto=format&q=75';
 
 // Keep separate queues so portraits never get cropped into wide slots.
@@ -107,9 +132,10 @@ async function rotatePhoto(slot) {
 
     // Only return a photo to the queue once it has left the grid.
     const oldId = previous.src.split('?')[0].split('/').pop();
-    queue.push([oldId, previous.alt.replace(/, photo by Maaren Aurich$/, '')]);
+    queue.push([oldId, descriptionOf(previous)]);
     slot.style.backgroundImage = 'url("' + previous.src + '")';
-    slot.replaceChildren(next);
+    previous.replaceWith(next);
+    slot.lastElementChild.textContent = pageFor(next)[1] || '';
     next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 850, easing: 'ease-in-out' })
         .finished.finally(() => slot.style.backgroundImage = '');
 }
@@ -166,7 +192,7 @@ async function openPhoto(img) {
     if (photo !== img) return;
     big.alt = img.alt;
     morph(viewer.open ? null : img, () => {
-        viewer.replaceChildren(big);
+        viewer.replaceChildren(big, photoLink(img, 'viewer-caption'));
         if (!viewer.open) viewer.showModal();
     });
 }
@@ -183,6 +209,9 @@ function closePhoto() {
 
 for (const img of photos) {
     const slot = img.parentElement;
+    const caption = el('span', 'tile-caption', pageFor(img)[1] || '');
+    caption.setAttribute('aria-hidden', 'true');
+    slot.append(caption);
     slotObserver.observe(slot);
     slot.addEventListener('click', () => openPhoto(slot.firstElementChild));
     let preload;
@@ -194,7 +223,9 @@ for (const img of photos) {
     });
     slot.addEventListener('pointerleave', () => clearTimeout(preload));
 }
-viewer.addEventListener('click', closePhoto);
+viewer.addEventListener('click', e => {
+    if (!e.target.closest('a')) closePhoto();
+});
 viewer.addEventListener('cancel', e => {
     e.preventDefault();
     closePhoto();
