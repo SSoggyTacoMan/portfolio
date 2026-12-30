@@ -12,11 +12,11 @@ buffer.setAttribute('aria-hidden', 'true');
 const artwork = new Map();
 let visible, live, renderer, loaded, frame, last, nearby = false, disabled = false;
 
-// During horizontal or vertical scrolling, swap back to the frozen snapshot so
-// scrolling stays smooth and resume once scrolling settles.
+// Keep the last frame on screen during scroll. Only copy it when another
+// slide actually needs the WebGL canvas.
 let resumeTimer;
 function pauseForScroll() {
-    if (!resumeTimer) stop();
+    if (!resumeTimer) pause();
     clearTimeout(resumeTimer);
     resumeTimer = setTimeout(() => {
         resumeTimer = null;
@@ -64,16 +64,16 @@ function detachLive() {
     live = null;
 }
 
-function stop() {
+function pause() {
     cancelAnimationFrame(frame);
     frame = null;
     last = null;
-    detachLive();
 }
 
 function fallback() {
     disabled = true;
-    stop();
+    pause();
+    live = null;
     buffer.remove();
     for (const item of artwork.values()) item.canvas.remove();
 }
@@ -100,7 +100,7 @@ function draw(now) {
                 last = now;
                 painted = true;
             } else {
-                current.time += Math.min(now - last, 100) / 1000;
+                if (last !== null) current.time += Math.min(now - last, 100) / 1000;
                 render(current);
                 last = now;
                 painted = true;
@@ -120,8 +120,15 @@ function draw(now) {
 
 async function sync() {
     if (disabled || document.hidden || !nearby || calm.matches) {
-        stop();
-        if (calm.matches) for (const item of artwork.values()) item.canvas.remove();
+        pause();
+        if (calm.matches) {
+            buffer.remove();
+            live = null;
+            for (const item of artwork.values()) {
+                item.canvas.remove();
+                item.prepared = false;
+            }
+        }
         return;
     }
     if (warmTimer || resumeTimer || !artwork.size || frame != null) return;
