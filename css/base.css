@@ -184,9 +184,27 @@ p {
     color: #ffffff;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-}
-#clock span {
     display: inline-block;
+    line-height: 1.12;
+    vertical-align: middle;
+}
+#clock > span {
+    display: inline-block;
+    position: relative;
+    vertical-align: top;
+    overflow: hidden;
+}
+#clock > span:has(.clock-strip) {
+    color: transparent;
+}
+.clock-strip {
+    position: absolute;
+    inset: 0 0 auto;
+    color: #fff;
+}
+.clock-strip::before {
+    content: attr(data-digits);
+    white-space: pre;
 }
 .rolling {
     display: inline-flex;

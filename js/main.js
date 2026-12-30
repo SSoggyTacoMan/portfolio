@@ -1,4 +1,4 @@
-import { calm, el, rollTo } from './shared.js';
+import { calm, el } from './shared.js';
 
 const clock = document.getElementById('clock');
 const clockFormat = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' });
@@ -11,17 +11,24 @@ function updateClock() {
     const time = clockFormat.format(now);
     const before = clock.dateTime;
     clock.dateTime = time;
-    if (!before || calm.matches || before.length !== time.length) {
+    if (!before || before.length !== time.length) {
         clock.replaceChildren(...[...time].map(ch => el('span', '', ch)));
-    } else {
+    } else if (before !== time) {
+        // Every minute moves forward one tick, including 59 → 00 and midnight.
         [...time].forEach((ch, i) => {
-            const node = clock.children[i];
-            if (!node || before[i] === ch) return;
-            if (/^[0-9]$/.test(ch) && /^[0-9]$/.test(before[i])) {
-                rollTo(node, +ch, +before[i]);
-            } else {
-                node.textContent = ch;
-            }
+            if (before[i] === ch) return;
+            const digit = clock.children[i];
+            digit.textContent = ch;
+            if (calm.matches || !/\d/.test(ch)) return;
+            const strip = el('span', 'clock-strip');
+            strip.dataset.digits = before[i] + '\n' + ch;
+            strip.setAttribute('aria-hidden', 'true');
+            digit.append(strip);
+            const tick = strip.animate(
+                [{ transform: 'translateY(0)' }, { transform: 'translateY(-50%)' }],
+                { duration: 360, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'both' }
+            );
+            tick.onfinish = tick.oncancel = () => strip.remove();
         });
     }
     clockTimer = setTimeout(updateClock, 60000 - now % 60000);
