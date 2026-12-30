@@ -38,10 +38,103 @@
         li {
             margin-bottom: 0.4rem;
         }
+        .projects {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.6rem 1.2rem;
+        }
+        .projects li {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .projects a {
+            display: block;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .projects img {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            aspect-ratio: 3 / 2;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        .projects .banner {
+            aspect-ratio: 2 / 1;
+        }
+        .projects .left {
+            object-position: left;
+        }
+        .projects .icon {
+            position: relative;
+            min-height: 88px;
+            padding-left: 104px;
+        }
+        .projects .icon img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 88px;
+            aspect-ratio: 1;
+        }
+        .projects .icon .watch {
+            border-radius: 50%;
+        }
+        #now-playing {
+            display: none;
+            align-items: center;
+            gap: 0.8rem;
+            margin: 0.8rem 0;
+        }
+        #now-playing img {
+            width: 56px;
+            height: 56px;
+            border-radius: 6px;
+        }
+        #now-playing .np-label {
+            font-size: 0.85rem;
+            color: #a1a1aa;
+        }
+        #now-playing .np-song {
+            color: #ffffff;
+        }
+        #now-playing .np-artist {
+            font-size: 0.9rem;
+            color: #a1a1aa;
+        }
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+        }
+        .photo-grid img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 3 / 2;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .photo-caption {
+            font-size: 0.85rem;
+            color: #a1a1aa;
+        }
         .footer {
             margin-top: 3rem;
             font-size: 0.9rem;
             color: #a1a1aa;
+        }
+        @media (max-width: 520px) {
+            .projects {
+                grid-template-columns: 1fr;
+            }
+            .photo-grid {
+                grid-template-columns: 1fr 1fr;
+            }
         }
     </style>
 </head>
@@ -50,24 +143,33 @@
     <p>I'm a teen from the Netherlands, and I have a passion for technology, coding and AI :D</p>
 
     <p>
-        I am interested in <a href="https://github.com" target="_blank" rel="noopener noreferrer">coding 💻👍</a>, 
-        <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer">photography 📷✌️</a>, 
+        I am interested in <a href="https://github.com/ssoggytacoman" target="_blank" rel="noopener noreferrer">coding 💻👍</a>, 
+        <a href="https://unsplash.com/@maaren" target="_blank" rel="noopener noreferrer">photography 📷✌️</a>, 
         and I listen to ALOT of music 🎧🥹
         (go check it out on my <a href="https://stats.fm/ssoggytacoman" target="_blank" rel="noopener noreferrer">stats.fm page 🙏</a>).
     </p>
 
+    <a id="now-playing" href="https://stats.fm/ssoggytacoman" target="_blank" rel="noopener noreferrer">
+        <img id="np-cover" src="" alt="Album cover">
+        <span>
+            <span class="np-label" id="np-label"></span><br>
+            <span class="np-song" id="np-song"></span><br>
+            <span class="np-artist" id="np-artist"></span>
+        </span>
+    </a>
+
     <h2>Stuff I've Built</h2>
-    <ul>
-        <li><a href="https://github.com/ssoggytacoman/yamper" target="_blank" rel="noopener noreferrer">Yamper</a> A small AI voice robot, 3D printed, runnoing on a Raspberry Pi Zero 2 W for V1 and ESP32 for V2.</li>
-        <li><a href="https://github.com/ssoggytacoman/spotifast" target="_blank" rel="noopener noreferrer">Spotifast</a> My fork of spotifast (spotify in rsut), featuring a more modern design and Spicy Lyrics.</li>
-        <li><a href="https://github.com/ssoggytacoman/tmx-mac" target="_blank" rel="noopener noreferrer">TMX-Mac</a> A macOS driver for the Thrustmaster TMX Steering Wheel.</li>
-        <li><a href="https://github.com/SSoggyTacoMan/chicen-nugget-bot" target="_blank" rel="noopener noreferrer">Chicen Nugget Bot</a> A Slack App that fucntions as an AI Agent. Can do alot of stuff.</li>
+    <ul class="projects">
+        <li><a href="https://github.com/ssoggytacoman/yamper" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/yamper/HEAD/hardware/images/front.jpg" alt="Yamper robot, front view" loading="lazy">Yamper</a> A small AI voice robot, 3D printed, running on a Raspberry Pi Zero 2 W for V1 and ESP32 for V2.</li>
+        <li><a href="https://github.com/ssoggytacoman/spotifast" target="_blank" rel="noopener noreferrer"><img class="left" src="https://raw.githubusercontent.com/SSoggyTacoMan/spotifast/HEAD/docs/screenshot.png" alt="Spotifast app screenshot" loading="lazy">Spotifast</a> My fork of spotifast (spotify in rust), featuring a more modern design and Spicy Lyrics.</li>
+        <li><a href="https://github.com/ssoggytacoman/tmx-mac" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/tmx-mac/HEAD/docs/pictures/wheel.jpg" alt="TMX-Mac app showing the steering wheel" loading="lazy">TMX-Mac</a> A macOS driver for the Thrustmaster TMX Steering Wheel.</li>
+        <li><a href="https://github.com/SSoggyTacoMan/sprig-branch" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/sprig-branch/HEAD/docs/review.png" alt="Sprig Branch review queue screenshot" loading="lazy">Sprig Branch</a> Review queue for Sprig game submissions</li>
+        <li><a href="https://github.com/SSoggyTacoMan/SSoggyPvP-Manager" target="_blank" rel="noopener noreferrer"><img class="banner" src="https://raw.githubusercontent.com/SSoggyTacoMan/SSoggyPvP-Manager/HEAD/assets/banner.png" alt="SSoggyPvP-Manager banner" loading="lazy">SSoggyPvP-Manager</a> An advanced Minecraft pvp server plugin, made in Java.</li>
+        <li><a href="https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore" target="_blank" rel="noopener noreferrer"><img class="banner" src="images/ssoggysouls.jpg" alt="SSoggySouls for Hardcore banner" loading="lazy">SSoggySouls-for-Hardcore</a> A hardcore lives system mod/plugin for Minecraft 26.4</li>
+        <li class="icon"><a href="https://github.com/SSoggyTacoMan/chicen-nugget-bot" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/chicen-nugget-bot/HEAD/assets/chicen-nugget-icon-512.png" alt="Chicen Nugget Bot icon" loading="lazy">Chicen Nugget Bot</a> A Slack App that functions as an AI Agent. Can do alot of stuff.</li>
+        <li class="icon"><a href="https://github.com/SSoggyTacoMan/spicy-lyrics-android" target="_blank" rel="noopener noreferrer"><img class="watch" src="https://raw.githubusercontent.com/SSoggyTacoMan/spicy-lyrics-android/HEAD/docs/wear/lyrics.png" alt="Spicy Lyrics on a WearOS watch" loading="lazy">Spicy Lyrics (Android)</a> My fork of Spicy Lyrics for Android, including Spotify integration and WearOS app.</li>
         <li><a href="https://github.com/SSoggyTacoMan/portfolio" target="_blank" rel="noopener noreferrer">My Portfolio</a> This very advanced site you are looking at right now.</li>
-        <li><a href="https://github.com/SSoggyTacoMan/SSoggyPvP-Manager" target="_blank" rel="noopener noreferrer">SSoggyPvP-Manager</a> An advanced Minecraft pvp server plugin, made in Java.</li>
-        <li><a href="https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore" target="_blank" rel="noopener noreferrer">SSoggySouls-for-Hardcore</a>A hardcore lives system mod/plugin for Minecraft 26.4</li>
         <li><a href="https://github.com/SSoggyTacoMan/ssoggy-symbian" target="_blank" rel="noopener noreferrer">SSoggySymbian</a> A collection of 7 apps ported to Symbian, for my Nokia N8 from like 2010.</li>
-        <li><a href="https://github.com/SSoggyTacoMan/spicy-lyrics-android" target="_blank" rel="noopener noreferrer">Spicy Lyrics (Android)</a> My fork of Spicy Lyrics for Android, incluidng Spotify integration and WearOS app.</li>
-        <li><a href="https://github.com/SSoggyTacoMan/sprig-branch" target="_blank" rel="noopener noreferrer">Sprig Branch</a> Review queue for Sprig game submissions</li>
         <li><a href="https://github.com/SSoggyTacoMan/online-beleggers-academie" target="_blank" rel="noopener noreferrer">Online Beleggers Academie</a> A platform for financial education and investment management which I made for a client.</li>
         <li><a href="https://github.com/ssoggytacoman" target="_blank" rel="noopener noreferrer">My GitHub Profile</a> All my other repos are here, go check em out!</li>
     </ul>
@@ -101,9 +203,67 @@
   <li>Bambu Lab A1 Mini</li>
 </ul>
 <p>i think that's about it? unless we are gonna be counting stuff like "amazon echo dot 😂✌️"</p>
-    </ul>
+    <p class="photo-caption">Some of my photos from Unsplash</p>
+    <div class="photo-grid">
+        <img src="https://images.unsplash.com/photo-1771264755517-d40d951373b4?w=600&h=400&fit=crop&auto=format&q=70" alt="Snowy mountain valley, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1793645965344-3de45ee5cb36?w=600&h=400&fit=crop&auto=format&q=70" alt="Bangkok Air plane on the runway, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1785175763455-4d9c4f4ce342?w=600&h=400&fit=crop&auto=format&q=70" alt="Dog lying in the sand, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1793646065066-d3e874d33aed?w=600&h=400&fit=crop&auto=format&q=70" alt="Two shark plushies on a desk chair, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1793645966334-78e2752a68ea?w=600&h=400&fit=crop&auto=format&q=70" alt="Front of a longtail boat on a lake, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1771264755537-f46eaac93ad7?w=600&h=400&fit=crop&auto=format&q=70" alt="Village street with lights in the evening, photo by Maaren Aurich" loading="lazy">
+    </div>
+
         <p> Alright that was it for now! Thanks alot for visiting my site. 🫶</p>
-    <p class="footer">Still a work in progress, maybe more coming soon :D (Last updated: 2026-12-30; ALso if it wasn't obvious no AI was used in the making of this site)</p>
-    
+    <p class="footer">Still a work in progress, maybe more coming soon :D (Last updated: 2026-12-30; Also if it wasn't obvious no AI was used in the making of this site)</p>
+
+    <script>
+        const np = document.getElementById('now-playing');
+        const npCover = document.getElementById('np-cover');
+        const npLabel = document.getElementById('np-label');
+        const npSong = document.getElementById('np-song');
+        const npArtist = document.getElementById('np-artist');
+
+        function showTrack(track, label) {
+            npCover.src = track.albums && track.albums[0] ? track.albums[0].image : '';
+            npCover.alt = 'Album cover for ' + track.name;
+            npLabel.textContent = label;
+            npSong.textContent = track.name;
+            npArtist.textContent = track.artists.map(a => a.name).join(', ');
+            np.style.display = 'flex';
+        }
+
+        function ago(endTime) {
+            const mins = Math.max(1, Math.round((Date.now() - new Date(endTime)) / 60000));
+            if (mins < 60) return 'last played ' + mins + ' min ago';
+            const hrs = Math.round(mins / 60);
+            return 'last played ' + hrs + ' hr ago';
+        }
+
+        async function updateNowPlaying() {
+            try {
+                const res = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/current');
+                if (!res.ok) throw new Error();
+                const body = await res.text();
+                const data = body ? JSON.parse(body) : null;
+                if (data && data.item && data.item.track && data.item.isPlaying) {
+                    showTrack(data.item.track, 'now listening');
+                    return;
+                }
+                const recentRes = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/recent');
+                if (!recentRes.ok) throw new Error();
+                const recent = await recentRes.json();
+                if (recent && recent.items && recent.items[0] && recent.items[0].track) {
+                    showTrack(recent.items[0].track, ago(recent.items[0].endTime));
+                    return;
+                }
+                np.style.display = 'none';
+            } catch (e) {
+                np.style.display = 'none';
+            }
+        }
+
+        updateNowPlaying();
+        setInterval(updateNowPlaying, 30000);
+    </script>
 </body>
 </html>
