@@ -7,7 +7,7 @@ calm.addEventListener('change', pauseMotion);
 
 const numberFormat = new Intl.NumberFormat('en');
 
-export function rollTo(target, to, from) {
+export function rollTo(target, to, from, animate = true) {
     const end = Math.round(to);
     const start = from == null ? Number(target.dataset.value ?? 0) : Math.round(from);
     const text = numberFormat.format(end);
@@ -17,7 +17,7 @@ export function rollTo(target, to, from) {
 
     for (const anim of target.getAnimations({ subtree: true })) anim.cancel();
 
-    if (calm.matches || start === end || !Number.isFinite(start) || !Number.isFinite(end)) {
+    if (!animate || calm.matches || start === end || !Number.isFinite(start) || !Number.isFinite(end)) {
         target.textContent = text;
         target.removeAttribute('aria-label');
         target.classList.remove('rolling');
@@ -70,15 +70,16 @@ export function rollTo(target, to, from) {
 
         const fromD = digitA ? +a : 0;
         const toD = +b;
-        const steps = (start === 0 && fromD === 0 && toD === 0)
-            ? 10
-            : up ? (toD - fromD + 10) % 10 : (fromD - toD + 10) % 10;
+        // A short reel keeps large range changes readable on slower displays.
+        const distance = up ? (toD - fromD + 10) % 10 : (fromD - toD + 10) % 10;
+        const steps = Math.min(distance || 10, 3);
 
         const slot = el('span', 'digit slot');
         slot.setAttribute('aria-hidden', 'true');
         const reel = el('span', 'reel');
         for (let s = 0; s <= steps; s++) {
-            const d = up ? (fromD + s) % 10 : (toD + s) % 10;
+            const offset = Math.round(s * (distance || 10) / steps);
+            const d = ((up ? fromD : toD) + offset) % 10;
             reel.append(el('span', '', String(d)));
         }
         slot.append(reel);
@@ -88,8 +89,8 @@ export function rollTo(target, to, from) {
         const keyframes = up
             ? [{ transform: 'translate3d(0, 0, 0)' }, { transform: shift }]
             : [{ transform: shift }, { transform: 'translate3d(0, 0, 0)' }];
-        const delay = Math.min(col * 40, 200);
-        const duration = 660 + Math.min(steps, 10) * 34;
+        const delay = Math.min(col * 24, 96);
+        const duration = 340 + steps * 55;
 
         if (!digitA) {
             anims.push(slot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay, easing: 'ease-out', fill: 'backwards' }));
@@ -97,7 +98,7 @@ export function rollTo(target, to, from) {
         anims.push(reel.animate(keyframes, {
             duration,
             delay,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            easing: 'cubic-bezier(.3, 0, .2, 1)',
             fill: 'both',
         }));
         col++;

@@ -547,11 +547,7 @@ async function changePeriod(range, initial = false) {
                     option.setAttribute('aria-pressed', option.dataset.range === selected);
                 }
                 existing.forEach((b, i) => {
-                    if (weekSlide === active) rollTo(b, values[i]);
-                    else {
-                        b.dataset.value = String(values[i]);
-                        b.textContent = values[i].toLocaleString('en');
-                    }
+                    rollTo(b, values[i], undefined, weekSlide === active);
                 });
             } else {
                 renderStats('weeks', 'listening stats', null, el('span', 'totals', ...values.map((n, i) => {
