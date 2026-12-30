@@ -112,18 +112,16 @@ function tilt(card) {
     });
 }
 
-// snow in winter, some petals in spring, some leaves in autumn, nothing in summer
+// some petals in spring, some leaves in autumn, nothing in winter or summer
 function letItFall() {
     const season = ['winter', 'spring', 'summer', 'autumn'][Math.floor((new Date().getMonth() + 1) % 12 / 3)];
-    if (season === 'summer') return;
-    const snow = season === 'winter';
-    if (snow && !document.querySelector('.hero.snowy')) return;
-    const colors = { winter: ['#ffffff'], spring: ['#f9c6d3', '#fbdde4'], autumn: ['#c8641e', '#a8441a', '#d99a2b'] }[season];
+    const colors = { spring: ['#f9c6d3', '#fbdde4'], autumn: ['#c8641e', '#a8441a', '#d99a2b'] }[season];
+    if (!colors) return;
     const canvas = document.getElementById('season');
     const ctx = canvas.getContext('2d');
-    const flakes = Array.from({ length: (snow ? 80 : 16) * (innerWidth < 640 ? 0.5 : 1) }, () => {
+    const flakes = Array.from({ length: 16 * (innerWidth < 640 ? 0.5 : 1) }, () => {
         const depth = Math.random();
-        return { x: Math.random(), y: Math.random(), size: snow ? 0.8 + depth * 2.4 : 3 + depth * 3, speed: 18 + depth * 42, sway: Math.random() * 6.3, color: colors[Math.floor(Math.random() * colors.length)] };
+        return { x: Math.random(), y: Math.random(), size: 3 + depth * 3, speed: 18 + depth * 42, sway: Math.random() * 6.3, color: colors[Math.floor(Math.random() * colors.length)] };
     });
     let width, height, frame, last, inView = false, wind = 0, gust = 0;
 
@@ -145,11 +143,10 @@ function letItFall() {
             f.x += (Math.sin(now / 1400 + f.sway) * 9 + wind * f.speed) * dt / width;
             if (f.y > 1.02) f.y = -0.02;
             f.x = (f.x + 1) % 1;
-            ctx.globalAlpha = snow ? 0.3 + f.size * 0.2 : 0.85;
+            ctx.globalAlpha = 0.85;
             ctx.fillStyle = f.color;
             ctx.beginPath();
-            if (snow) ctx.arc(f.x * width, f.y * height, f.size, 0, 6.3);
-            else ctx.ellipse(f.x * width, f.y * height, f.size, f.size * (0.25 + 0.35 * Math.abs(Math.sin(now / 700 + f.sway))), now / 1500 + f.sway, 0, 6.3);
+            ctx.ellipse(f.x * width, f.y * height, f.size, f.size * (0.25 + 0.35 * Math.abs(Math.sin(now / 700 + f.sway))), now / 1500 + f.sway, 0, 6.3);
             ctx.fill();
         }
     }

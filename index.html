@@ -18,14 +18,11 @@
         <script>
             // Choose before requesting the image so only one banner downloads.
             (() => {
-                const snowy = [
+                const photos = [
                     '1771264755517-d40d951373b4', '1771264755451-a40589bef351',
                     '1785180233511-775c9944e288', '1785180461050-536f1c510d05',
                     '1785180233726-b709d21fe1db', '1771264756170-ffbe0d576e28',
                     '1773432682150-2a9ab6f4e35a',
-                ];
-                const photos = [
-                    ...snowy,
                     '1773433198769-dfb14ee5af7f', '1793645969156-743bb0df3f76',
                     '1793645972961-4f9343e35f1f', '1793645966334-78e2752a68ea',
                     '1793645978901-249e8577107e', '1793645965448-e97a1d99c111',
@@ -51,7 +48,6 @@
                 image.fetchPriority = 'high';
                 image.sizes = '100vw';
                 function show(photo) {
-                    hero.classList.toggle('snowy', snowy.includes(photo));
                     const url = (w, h) => `https://images.unsplash.com/photo-${photo}?w=${w}&h=${h}&fit=crop&auto=format&q=60`;
                     mobile.srcset = url(900, 800);
                     image.srcset = [1400, 1800, 2600].map(w => url(w, w * 0.46) + ' ' + w + 'w').join(', ');
@@ -59,7 +55,7 @@
                 }
                 image.onerror = () => {
                     image.onerror = null;
-                    show(id === snowy[0] ? snowy[1] : snowy[0]);
+                    show(id === photos[0] ? photos[1] : photos[0]);
                 };
                 show(id);
                 hero.prepend(picture);
