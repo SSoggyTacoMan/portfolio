@@ -16,18 +16,6 @@ document.addEventListener('visibilitychange', () => videos.forEach(updateVideo))
 calm.addEventListener('change', () => videos.forEach(updateVideo));
 
 if (!calm.matches) {
-    let index = 0;
-    for (const phrase of document.querySelectorAll('h1 > span')) {
-        phrase.replaceChildren(...phrase.textContent.split(' ').flatMap(word => {
-            const span = el('span', 'word', word);
-            span.style.setProperty('--i', index++);
-            return [span, ' '];
-        }));
-    }
-    const byline = document.querySelector('.byline');
-    byline.classList.add('reveal', 'in');
-    byline.style.setProperty('--d', '450ms');
-
     const pauser = new IntersectionObserver(entries => {
         for (const { target, isIntersecting } of entries) target.classList.toggle('away', !isIntersecting);
     });

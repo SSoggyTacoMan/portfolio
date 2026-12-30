@@ -58,16 +58,61 @@ h1 {
     font-size: clamp(1.5rem, 8vw, 3.5rem);
     font-weight: 800;
 }
-h1 .word {
-    display: inline-block;
-    animation: word 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
-    animation-delay: calc(var(--i) * 80ms);
+/* Open the photo from the middle, keeping both curtains behind the text. */
+@media (prefers-reduced-motion: no-preference) {
+    .hero picture::before, .hero picture::after {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        inset: 0 0 50%;
+        background: #111113;
+        transform-origin: top;
+        scale: 1 0;
+        animation: shutter 880ms cubic-bezier(.76, 0, .14, 1) backwards;
+    }
+    .hero picture::after {
+        inset: 50% 0 0;
+        transform-origin: bottom;
+    }
+    h1 > span {
+        display: inline-block;
+        animation: greeting-in 660ms cubic-bezier(.2, 1.18, .35, 1) 210ms backwards;
+    }
+    h1 > span:last-child {
+        animation-delay: 320ms;
+    }
+    .byline, .intro, .music {
+        animation: intro-in 560ms cubic-bezier(.18, .84, .25, 1) 440ms backwards;
+    }
+    .intro {
+        animation-delay: 520ms;
+    }
+    .intro + .intro {
+        animation-delay: 600ms;
+    }
+    .music {
+        animation-delay: 680ms;
+    }
+    .intro:focus-within, .music:focus-within {
+        opacity: 1 !important;
+        transform: none !important;
+    }
 }
-@keyframes word {
+@keyframes shutter {
+    from { scale: 1 1; }
+    24% { scale: 1 0.96; }
+    to { scale: 1 0; }
+}
+@keyframes greeting-in {
     from {
         opacity: 0;
-        translate: 0 0.9em;
-        rotate: 8deg;
+        transform: translateY(0.75em) rotate(-3deg);
+    }
+}
+@keyframes intro-in {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
     }
 }
 .byline {
@@ -282,7 +327,7 @@ ul {
         letter-spacing: -0.055em;
         margin-bottom: 0.6rem;
     }
-    .greeting {
+    h1 .greeting {
         display: block;
         margin-bottom: 0.22em;
         font-size: clamp(1.15rem, 5vw, 1.5rem);
