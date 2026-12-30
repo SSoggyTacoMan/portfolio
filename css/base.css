@@ -188,6 +188,37 @@ p {
 #clock span {
     display: inline-block;
 }
+.rolling {
+    display: inline-flex;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+    vertical-align: bottom;
+}
+.rolling .digit {
+    display: inline-block;
+    line-height: 1;
+}
+.rolling .digit.out {
+    overflow: hidden;
+}
+.rolling .slot {
+    position: relative;
+    overflow: hidden;
+    height: 1em;
+    line-height: 1em;
+    -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.rolling .reel {
+    display: flex;
+    flex-direction: column;
+}
+.rolling .reel > span {
+    display: block;
+    height: 1em;
+    line-height: 1em;
+    margin: 0;
+}
 a {
     color: #60a5fa;
     text-decoration: none;

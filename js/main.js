@@ -1,4 +1,4 @@
-import { calm, el } from './shared.js';
+import { calm, el, rollTo } from './shared.js';
 
 const clock = document.getElementById('clock');
 const clockFormat = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' });
@@ -9,13 +9,21 @@ function updateClock() {
     if (document.hidden) return;
     const now = Date.now();
     const time = clockFormat.format(now);
-    const before = clock.textContent;
+    const before = clock.dateTime;
     clock.dateTime = time;
-    clock.replaceChildren(...[...time].map((digit, i) => {
-        const node = el('span', '', digit);
-        if (before && before[i] !== digit && !calm.matches) node.animate([{ transform: 'translateY(-70%)', opacity: 0 }, {}], { duration: 400, easing: 'cubic-bezier(0.2, 0.9, 0.2, 1)' });
-        return node;
-    }));
+    if (!before || calm.matches || before.length !== time.length) {
+        clock.replaceChildren(...[...time].map(ch => el('span', '', ch)));
+    } else {
+        [...time].forEach((ch, i) => {
+            const node = clock.children[i];
+            if (!node || before[i] === ch) return;
+            if (/^[0-9]$/.test(ch) && /^[0-9]$/.test(before[i])) {
+                rollTo(node, +ch, +before[i]);
+            } else {
+                node.textContent = ch;
+            }
+        });
+    }
     clockTimer = setTimeout(updateClock, 60000 - now % 60000);
 }
 

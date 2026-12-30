@@ -1,4 +1,4 @@
-import { calm, countUp, el } from './shared.js';
+import { calm, countUp, el, rollTo } from './shared.js';
 import { setArtwork } from './music-background.js';
 
 const np = document.getElementById('now-playing');
@@ -450,12 +450,16 @@ function statsHeading(title, id) {
 }
 
 function topList(items, forMix = false) {
-    return el('span', 'rows', ...items.map(({ name, by, image, streams }, i) => el('span', 'row',
-        el('span', 'rank', i + 1),
-        ...(image ? [picture(small(image), '', forMix)] : []),
-        el('span', 'name', el('b', '', name), ...(by ? [el('span', '', by)] : [])),
-        el('span', 'plays', streams.toLocaleString('en') + ' plays')
-    )));
+    return el('span', 'rows', ...items.map(({ name, by, image, streams }, i) => {
+        const num = el('span', 'num', streams.toLocaleString('en'));
+        num.dataset.value = String(streams);
+        return el('span', 'row',
+            el('span', 'rank', i + 1),
+            ...(image ? [picture(small(image), '', forMix)] : []),
+            el('span', 'name', el('b', '', name), ...(by ? [el('span', '', by)] : [])),
+            el('span', 'plays', num, ' plays')
+        );
+    }));
 }
 
 const statsCache = new Map();
@@ -504,10 +508,16 @@ function renderStats(id, title, image, content) {
     }
     const previous = body.children[1];
     if (previous) {
+        const oldCounts = [...previous.querySelectorAll('.plays .num')].map(n => Number(n.dataset.value));
         previous.replaceWith(content);
-        if (!calm.matches && slide === active) content.animate([
-            { opacity: 0.45, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }
-        ], { duration: 280, easing: 'ease-out' });
+        if (!calm.matches && slide === active) {
+            content.animate([
+                { opacity: 0.45, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }
+            ], { duration: 280, easing: 'ease-out' });
+            content.querySelectorAll('.plays .num').forEach((num, i) => {
+                if (Number.isFinite(oldCounts[i])) rollTo(num, Number(num.dataset.value), oldCounts[i]);
+            });
+        }
     } else body.append(content);
     liftProgress.delete(slide);
     showSlide(slide, true);
@@ -527,12 +537,30 @@ async function changePeriod(range, initial = false) {
         selected = range;
         if (totals?.count) {
             const { count, playedMs, cardinality } = totals;
-            const numbers = [[playedMs.sum / 36e5, 'hours'], [count, 'plays'], [cardinality.tracks, 'songs'], [cardinality.artists, 'artists']];
-            renderStats('weeks', 'listening stats', null, el('span', 'totals', ...numbers.map(([n, label]) => {
-                const number = el('b', '', Math.round(n).toLocaleString('en'));
-                if (initial) number.dataset.count = Math.round(n);
-                return el('span', '', number, el('span', '', label));
-            })));
+            const values = [playedMs.sum / 36e5, count, cardinality.tracks, cardinality.artists].map(Math.round);
+            const labels = ['hours', 'plays', 'songs', 'artists'];
+            const existing = document.querySelectorAll('#weeks .totals > span > b');
+            if (existing.length === 4 && !initial) {
+                const weekSlide = document.getElementById('weeks');
+                weekSlide.querySelector('.stats-period').textContent = periods[selected];
+                for (const option of weekSlide.querySelectorAll('[data-range]')) {
+                    option.setAttribute('aria-pressed', option.dataset.range === selected);
+                }
+                existing.forEach((b, i) => {
+                    if (weekSlide === active) rollTo(b, values[i]);
+                    else {
+                        b.dataset.value = String(values[i]);
+                        b.textContent = values[i].toLocaleString('en');
+                    }
+                });
+            } else {
+                renderStats('weeks', 'listening stats', null, el('span', 'totals', ...values.map((n, i) => {
+                    const number = el('b', '', n.toLocaleString('en'));
+                    number.dataset.value = String(n);
+                    if (initial) number.dataset.count = n;
+                    return el('span', '', number, el('span', '', labels[i]));
+                })));
+            }
         }
         if (songs.length) renderStats('top-songs', 'top 5 songs', songs[0].image, topList(songs));
         if (artists.length) {
