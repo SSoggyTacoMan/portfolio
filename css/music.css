@@ -333,6 +333,9 @@
 }
 
 @media (max-width: 640px) {
+    .music {
+        margin-top: 1.45rem;
+    }
     .music.loading {
         min-height: 426px;
     }
@@ -343,8 +346,30 @@
     }
     #now-playing {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
         justify-content: center;
+        text-align: center;
+        --cover-size: min(47vw, 185px);
+    }
+    #now-playing::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(transparent 35%, #09090c99);
+        pointer-events: none;
+    }
+    .np-art, .np-text {
+        z-index: 1;
+    }
+    .np-song {
+        font-size: clamp(1.4rem, 6.4vw, 1.75rem);
+        text-wrap: balance;
+        margin: 4px 0 6px;
+    }
+    .np-artist {
+        font-size: 1rem;
+        line-height: 1.3;
+        color: #e4e4e7;
     }
     .top-cover {
         display: none;
@@ -385,15 +410,15 @@
         margin: 0;
     }
     .np-art, .np-art img {
-        width: 180px;
-        height: 180px;
+        width: var(--cover-size);
+        height: var(--cover-size);
     }
     .playing .np-art {
-        width: 255px;
+        width: calc(var(--cover-size) * 1.4);
     }
     .np-record {
-        width: 168px;
-        height: 168px;
+        width: calc(var(--cover-size) - 12px);
+        height: calc(var(--cover-size) - 12px);
     }
 }
 
