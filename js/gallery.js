@@ -23,11 +23,62 @@ const visibleSlots = new Set();
 const paused = () => document.hidden || calm.matches || photo || viewer.open || grid.querySelector(':focus-visible');
 const available = slot => visibleSlots.has(slot) && !slot.matches(':hover, :active');
 
+// With portraits at 1, 5 and 7, these landscape slots can expand to 2x2
+// without leaving holes or changing the order for Tab and the arrow keys.
+const phone = matchMedia('(max-width: 640px)');
+const tiles = [...grid.children];
+const features = () => (phone.matches ? [0, 3, 9, 11, 13] : [0, 2, 10, 11]).map(i => tiles[i]);
+
+// Start with a different arrangement without fetching any extra photos.
+if (!calm.matches) {
+    for (const selector of ['.tall', ':not(.tall)']) {
+        const group = tiles.filter(tile => tile.matches(selector));
+        const images = group.map(tile => tile.firstElementChild);
+        shuffle(images);
+        group.forEach((tile, i) => tile.replaceChildren(images[i]));
+    }
+}
+
+function feature(next) {
+    grid.querySelector('.big').classList.remove('big');
+    next.classList.add('big');
+}
+
+function initialLayout() {
+    const choices = features();
+    feature(calm.matches ? tiles[0] : choices[Math.floor(Math.random() * choices.length)]);
+}
+
+initialLayout();
+phone.addEventListener('change', initialLayout);
+
+function moveFeature() {
+    if (grid.matches(':active') || grid.querySelector('button:hover')) return;
+    const choices = features().filter(tile => visibleSlots.has(tile) && !tile.matches('.big') && tile.firstElementChild.naturalWidth);
+    if (!choices.length) return;
+
+    // Measure both layouts once, then let the browser animate just the transforms.
+    const bounds = () => tiles.map(tile => tile.getBoundingClientRect());
+    const before = bounds();
+    feature(choices[Math.floor(Math.random() * choices.length)]);
+    const after = bounds();
+    tiles.forEach((tile, i) => {
+        const from = before[i], to = after[i];
+        const x = from.left - to.left, y = from.top - to.top;
+        if (!x && !y && from.width === to.width) return;
+        const transform = `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+        tile.animate([
+            { transformOrigin: 'top left', transform },
+            { transformOrigin: 'top left', transform: 'none' }
+        ], { duration: 750, easing: 'cubic-bezier(0.35, 0, 0.1, 1)' });
+    });
+}
+
 async function rotatePhoto(slot) {
     const queue = slot.matches('.tall') ? portraits : landscapes;
     const [id, description] = queue.shift();
     const previous = slot.firstElementChild;
-    const size = slot.matches('.big') ? '1000&h=680' : slot.matches('.tall') ? '600&h=820' : '600&h=400';
+    const size = features().includes(slot) ? '1000&h=680' : slot.matches('.tall') ? '600&h=820' : '600&h=400';
     const next = new Image();
     next.alt = description + ', photo by Maaren Aurich';
     next.src = `https://images.unsplash.com/${id}?w=${size}&fit=crop&auto=format&q=70`;
@@ -52,12 +103,21 @@ async function rotatePhoto(slot) {
 }
 
 let rotating = false;
+let changeLayout = true;
+let lastSlots = [];
 async function shufflePhotos() {
     if (rotating || paused()) return;
-    const slots = shuffled([...visibleSlots].filter(available));
+    if (changeLayout) moveFeature();
+    const slots = [...visibleSlots].filter(available);
+    shuffle(slots);
+    // Let the new feature settle, and give other tiles a turn before repeating.
+    const priority = slot => (changeLayout && slot.matches('.big') ? 2 : 0) + Number(lastSlots.includes(slot));
+    slots.sort((a, b) => priority(a) - priority(b));
+    lastSlots = slots.slice(0, 2);
+    changeLayout = !changeLayout;
     rotating = true;
     try {
-        await Promise.all(slots.slice(0, 2).map(rotatePhoto));
+        await Promise.all(lastSlots.map(rotatePhoto));
     } finally {
         rotating = false;
     }
