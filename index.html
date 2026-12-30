@@ -27,7 +27,6 @@
             overflow: hidden;
         }
         .hero img, .hero canvas, .hero::after {
-            content: "";
             position: absolute;
             inset: 0;
             width: 100%;
@@ -38,6 +37,7 @@
             animation: settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1);
         }
         .hero::after {
+            content: "";
             background: linear-gradient(rgba(17, 17, 19, 0) 35%, #111113);
         }
         @supports (animation-timeline: scroll()) {
