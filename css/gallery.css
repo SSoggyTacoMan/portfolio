@@ -46,10 +46,10 @@
     border-radius: inherit;
 }
 @media (hover: hover) {
-    .photo-grid:has(button:hover) button:not(:hover) {
+    .photo-grid:not(.scrolling):has(button:hover) button:not(:hover) {
         opacity: 0.7;
     }
-    .photo-grid button:hover {
+    .photo-grid:not(.scrolling) button:hover {
         scale: 1.03;
     }
 }

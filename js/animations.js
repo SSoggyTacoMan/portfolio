@@ -65,11 +65,12 @@ if (!calm.matches) {
 
     const revealer = new IntersectionObserver(entries => {
         entries.filter(e => e.isIntersecting).forEach(({ target }, i) => {
-            target.style.setProperty('--d', i * 80 + 'ms');
+            const delay = target.matches('.photo-grid button') ? Math.min(i, 3) * 28 : Math.min(i, 3) * 55;
+            target.style.setProperty('--d', delay + 'ms');
             target.classList.add('in');
             revealer.unobserve(target);
         });
-    }, { rootMargin: '0px 0px -40px' });
+    }, { rootMargin: '0px 0px 48px' });
     for (const target of document.querySelectorAll('h2, .projects li, .status, .profile, .socials li, .gear > li, .photo-grid button')) {
         target.classList.add('reveal');
         revealer.observe(target);

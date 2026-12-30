@@ -20,7 +20,19 @@ shuffle(landscapes);
 shuffle(portraits);
 
 const visibleSlots = new Set();
-const paused = () => document.hidden || calm.matches || photo || viewer.open || grid.querySelector(':focus-visible');
+// A stationary pointer can pass over several tiles during a single scroll.
+let scrollTimer;
+addEventListener('scroll', () => {
+    if (!visibleSlots.size) return;
+    if (!scrollTimer) grid.classList.add('scrolling');
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+        grid.classList.remove('scrolling');
+        scrollTimer = null;
+    }, 200);
+}, { passive: true });
+
+const paused = () => scrollTimer || document.hidden || calm.matches || photo || viewer.open || grid.querySelector(':focus-visible');
 const available = slot => visibleSlots.has(slot) && !slot.matches(':hover, :active');
 
 // With portraits at 1, 5 and 7, these landscape slots can expand to 2x2
@@ -174,10 +186,11 @@ for (const img of photos) {
     slotObserver.observe(slot);
     slot.addEventListener('click', () => openPhoto(slot.firstElementChild));
     let preload;
-    slot.addEventListener('pointerenter', () => {
+    slot.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'touch') return;
         preload = setTimeout(() => {
-            if (!calm.matches && !document.hidden) new Image().src = full(slot.firstElementChild);
-        }, 300);
+            if (!paused() && slot.matches(':hover')) new Image().src = full(slot.firstElementChild);
+        }, 320);
     });
     slot.addEventListener('pointerleave', () => clearTimeout(preload));
 }

@@ -163,8 +163,8 @@ ul {
     animation-delay: var(--d, 0ms);
 }
 .photo-grid .reveal.in {
-    animation-name: wipe;
-    animation-duration: 1s;
+    animation-name: photo-rise;
+    animation-duration: 0.48s;
 }
 @keyframes rise {
     from {
@@ -173,13 +173,10 @@ ul {
         scale: 0.94;
     }
 }
-@keyframes wipe {
+@keyframes photo-rise {
     from {
-        clip-path: inset(100% 0 0 round 8px);
-        scale: 1.12;
-    }
-    to {
-        clip-path: inset(0 round 8px);
+        opacity: 0;
+        transform: translateY(20px) scale(0.975);
     }
 }
 .intro a:hover i, .intro i:hover {
