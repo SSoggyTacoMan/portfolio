@@ -109,7 +109,7 @@ async function updateNowPlaying() {
 const music = document.getElementById('music');
 const slides = document.getElementById('slides');
 const dots = document.getElementById('dots');
-const slideNames = { 'now-playing': 'Now listening', 'weeks': 'Last 4 weeks', 'top-songs': 'Top 5 songs', 'top-artists': 'Top 5 artists' };
+const slideNames = { 'now-playing': 'Now listening', 'weeks': 'Listening stats', 'top-songs': 'Top 5 songs', 'top-artists': 'Top 5 artists' };
 
 let active = np;
 let moved = false;
@@ -117,6 +117,59 @@ let moved = false;
 const shown = () => [...slides.children].filter(s => s.style.display === 'flex');
 
 let sliding = [];
+
+// Drive the lift from slide position, including partial and reversed swipes.
+let liftFrame;
+function queueLift() {
+    liftFrame ??= requestAnimationFrame(updateLift);
+}
+
+// Keep a short follow-through even when a quick flick snaps into place.
+const liftProgress = new WeakMap();
+let lastLiftTime = 0;
+function updateLift(now) {
+    liftFrame = null;
+    const box = slides.getBoundingClientRect();
+    if (!box.width) return;
+    const dt = Math.min(32, now - lastLiftTime);
+    lastLiftTime = now;
+    const positions = shown().map(s => [s, s.getBoundingClientRect().left - box.left]);
+    for (const [slide, x] of positions) {
+        const target = Math.abs(x) < 1 ? 1 : Math.max(0, 1 - Math.abs(x) / box.width);
+        const previous = liftProgress.get(slide);
+        let progress = target;
+        if (!calm.matches && previous != null && target > 0) {
+            progress += (previous - target) * Math.exp(-dt / 85);
+            if (Math.abs(progress - target) > 0.002) queueLift();
+            else progress = target;
+        }
+        liftProgress.set(slide, progress);
+        if (previous === progress && !calm.matches) continue;
+
+        const items = slide.querySelectorAll('.row, .totals > span, .np-art, .top-cover');
+        items.forEach((item, i) => {
+            if (calm.matches || progress === 1) {
+                item.style.transform = '';
+                return;
+            }
+            const cover = item.matches('.np-art, .top-cover');
+            const delay = cover ? 0 : i * 0.085;
+            const t = Math.max(0, (progress - delay) / (1 - delay));
+            // Ease into a springy overshoot, then settle back at full size.
+            const rest = 1 - t * t * (3 - 2 * t);
+            const lift = rest * rest * (3.4 * rest - 2.4);
+            const tilt = cover ? ' rotate(' + (-9 * lift) + 'deg)' : '';
+            item.style.transform = `translateY(${38 * lift}px) scale(${1 - 0.18 * lift})` + tilt;
+        });
+    }
+    if (sliding.length && !calm.matches) queueLift();
+}
+
+slides.addEventListener('scroll', queueLift, { passive: true });
+calm.addEventListener('change', () => {
+    for (const slide of slides.children) liftProgress.delete(slide);
+    queueLift();
+});
 
 // jump to the slide right away, then slide everything into place from where it was
 function goTo(slide, direction) {
@@ -140,6 +193,7 @@ function goTo(slide, direction) {
         const now = left(s);
         return s.animate([{ transform: `translateX(${x - now}px)` }, { transform: `translateX(${x - distance - now}px)` }], { duration: 750, easing: 'cubic-bezier(0.35, 0, 0.1, 1)' });
     });
+    queueLift();
     enter(slide);
     markActive(slide);
 
@@ -155,7 +209,10 @@ function goTo(slide, direction) {
 function enter(slide) {
     if (slide.classList.contains('on')) return;
     slide.classList.add('on');
-    slide.querySelectorAll('[data-count]').forEach(countUp);
+    slide.querySelectorAll('[data-count]').forEach(number => {
+        countUp(number);
+        delete number.dataset.count;
+    });
 }
 
 function markActive(slide) {
@@ -187,6 +244,7 @@ function showSlide(slide, visible) {
     if (!list.length) return;
     if (!moved || !list.includes(active)) active = list[0];
     slides.scrollLeft = active.offsetLeft;
+    queueLift();
     markActive(active);
 }
 
@@ -224,12 +282,6 @@ const slideWatcher = new IntersectionObserver(entries => {
 }, { root: slides, threshold: [0, 0.15, 0.5] });
 for (const slide of slides.children) slideWatcher.observe(slide);
 
-function pop(node, i) {
-    node.classList.add('pop');
-    node.style.setProperty('--i', i);
-    return node;
-}
-
 function picture(url, className) {
     const img = el('img', className);
     img.src = url;
@@ -248,53 +300,175 @@ function background(url) {
     return canvas;
 }
 
+const periods = { days: 'last 7 days', weeks: 'last 4 weeks', months: 'last 6 months', lifetime: 'lifetime' };
+let selected = 'weeks';
+let openPicker;
+
+function closePicker() {
+    if (!openPicker) return;
+    openPicker.firstElementChild.setAttribute('aria-expanded', 'false');
+    openPicker.lastElementChild.inert = true;
+    openPicker = null;
+}
+
+document.addEventListener('pointerdown', e => {
+    if (!openPicker?.contains(e.target)) closePicker();
+});
+slides.addEventListener('scroll', closePicker, { passive: true });
+
+function statsHeading(title, id) {
+    const trigger = el('button', 'stats-period', periods[selected]);
+    const options = el('span', 'period-options');
+    options.id = id + '-periods';
+    options.inert = true;
+    trigger.type = 'button';
+    trigger.setAttribute('aria-controls', options.id);
+    trigger.setAttribute('aria-expanded', 'false');
+    const picker = el('span', 'period-picker', trigger, options);
+    for (const [range, label] of Object.entries(periods)) {
+        const option = el('button', '', label);
+        option.type = 'button';
+        option.dataset.range = range;
+        option.setAttribute('aria-pressed', range === selected);
+        option.onclick = () => {
+            trigger.focus({ preventScroll: true });
+            closePicker();
+            if (range !== selected) changePeriod(range);
+        };
+        options.append(option);
+    }
+    function open() {
+        if (slides.hasAttribute('aria-busy')) return;
+        closePicker();
+        music.classList.add('manual');
+        openPicker = picker;
+        options.inert = false;
+        trigger.setAttribute('aria-expanded', 'true');
+    }
+    trigger.onclick = () => {
+        trigger.focus({ preventScroll: true });
+        if (openPicker === picker) closePicker();
+        else open();
+    };
+    // Safari doesn't focus buttons on click. Keep focus inside until selection.
+    options.onmousedown = e => e.preventDefault();
+    picker.onfocusout = e => {
+        if (openPicker === picker && !picker.contains(e.relatedTarget)) closePicker();
+    };
+    picker.onkeydown = e => {
+        if (slides.hasAttribute('aria-busy')) return;
+        if (e.key === 'Escape') {
+            closePicker();
+            trigger.focus({ preventScroll: true });
+        } else if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+            e.preventDefault();
+            if (openPicker !== picker) open();
+            const buttons = [...options.children];
+            const index = buttons.indexOf(e.target);
+            const next = index < 0 ? options.querySelector('[aria-pressed=true]')
+                : buttons[(index + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length];
+            next.focus({ preventScroll: true });
+        }
+    };
+    return el('span', 'stats-heading', title, picker);
+}
+
 function topList(items) {
-    return el('span', 'rows', ...items.map(({ name, by, image, streams }, i) => pop(el('span', 'row',
+    return el('span', 'rows', ...items.map(({ name, by, image, streams }, i) => el('span', 'row',
         el('span', 'rank', i + 1),
         ...(image ? [picture(small(image))] : []),
         el('span', 'name', el('b', '', name), ...(by ? [el('span', '', by)] : [])),
         el('span', 'plays', streams.toLocaleString('en') + ' plays')
-    ), i)));
+    )));
 }
 
-async function loadStats() {
+const statsCache = new Map();
+async function loadStats(range) {
+    if (statsCache.has(range)) return statsCache.get(range);
     const get = async path => {
-        const res = await fetch(`https://api.stats.fm/api/v1/users/ssoggytacoman/${path}range=weeks`);
+        const res = await fetch(`https://api.stats.fm/api/v1/users/ssoggytacoman/${path}range=${range}`, {
+            signal: AbortSignal.timeout(10000)
+        });
         if (!res.ok) throw new Error();
         return (await res.json()).items;
     };
     const [totals, songs, artists] = await Promise.allSettled([get('streams/stats?'), get('top/tracks?limit=5&'), get('top/artists?limit=5&')]);
+    const data = {
+        totals: totals.value,
+        artists: (artists.value || []).slice(0, 5).map(({ artist, streams }) => ({ name: artist.name, image: artist.image, streams })),
+        songs: (songs.value || []).slice(0, 5).map(({ track, streams }) => ({
+            name: track.name, by: track.artists.map(a => a.name).join(', '), image: track.albums?.[0]?.image, streams
+        }))
+    };
+    if (data.totals?.count && data.artists.length && data.songs.length) statsCache.set(range, data);
+    return data;
+}
 
-    const topArtists = (artists.value || []).slice(0, 5).map(({ artist, streams }) => ({ name: artist.name, image: artist.image, streams }));
-    const topSongs = (songs.value || []).slice(0, 5).map(({ track, streams }) => ({
-        name: track.name, by: track.artists.map(a => a.name).join(', '), image: track.albums && track.albums[0] && track.albums[0].image, streams
-    }));
-
-    if (totals.value && totals.value.count) {
-        const { count, playedMs, cardinality } = totals.value;
-        const numbers = [[playedMs.sum / 36e5, 'hours'], [count, 'plays'], [cardinality.tracks, 'songs'], [cardinality.artists, 'artists']];
-        const slide = document.getElementById('weeks');
-        if (topArtists[0] && topArtists[0].image) slide.append(background(topArtists[0].image));
-        slide.append(el('span', 'slide-body', 'last 4 weeks', el('span', 'totals', ...numbers.map(([n, label], i) => {
-            const number = el('b', '', Math.round(n).toLocaleString('en'));
-            number.dataset.count = Math.round(n);
-            return pop(el('span', '', number, el('span', '', label)), i);
-        }))));
-        showSlide(slide, true);
+function renderStats(id, title, image, content) {
+    const slide = document.getElementById(id);
+    let body = slide.querySelector('.slide-body');
+    if (!body) {
+        body = el('span', 'slide-body', statsHeading(title, id));
+        slide.append(body);
     }
-    for (const [id, label, items] of [['top-songs', 'top 5 songs, last 4 weeks', topSongs], ['top-artists', 'top 5 artists, last 4 weeks', topArtists]]) {
-        if (!items.length) continue;
-        const slide = document.getElementById(id);
-        if (items[0].image) {
-            slide.append(background(items[0].image));
-            if (id === 'top-songs') slide.append(picture(items[0].image, 'top-cover'));
+    if (image) {
+        const bg = slide.querySelector('.slide-bg:not(.warp)');
+        if (bg) paintBackground(bg, small(image));
+        else slide.prepend(background(image));
+    }
+    if (id === 'top-songs') {
+        const cover = slide.querySelector('.top-cover');
+        if (!image) cover?.remove();
+        else if (cover) cover.src = image;
+        else body.before(picture(image, 'top-cover'));
+    }
+    body.querySelector('.stats-period').textContent = periods[selected];
+    for (const option of body.querySelectorAll('[data-range]')) {
+        option.setAttribute('aria-pressed', option.dataset.range === selected);
+    }
+    const previous = body.children[1];
+    if (previous) {
+        previous.replaceWith(content);
+        if (!calm.matches && slide === active) content.animate([
+            { opacity: 0.45, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }
+        ], { duration: 280, easing: 'ease-out' });
+    } else body.append(content);
+    liftProgress.delete(slide);
+    showSlide(slide, true);
+}
+
+const periodStatus = el('span', 'period-status');
+periodStatus.setAttribute('role', 'status');
+music.append(periodStatus);
+
+async function changePeriod(range, initial = false) {
+    periodStatus.textContent = '';
+    slides.setAttribute('aria-busy', 'true');
+    try {
+        const { totals, songs, artists } = await loadStats(range);
+        // Keep the previous period intact if any part of a switch fails.
+        if (!initial && !statsCache.has(range)) throw new Error();
+        selected = range;
+        if (totals?.count) {
+            const { count, playedMs, cardinality } = totals;
+            const numbers = [[playedMs.sum / 36e5, 'hours'], [count, 'plays'], [cardinality.tracks, 'songs'], [cardinality.artists, 'artists']];
+            renderStats('weeks', 'listening stats', artists[0]?.image, el('span', 'totals', ...numbers.map(([n, label]) => {
+                const number = el('b', '', Math.round(n).toLocaleString('en'));
+                if (initial) number.dataset.count = Math.round(n);
+                return el('span', '', number, el('span', '', label));
+            })));
         }
-        slide.append(el('span', 'slide-body', label, topList(items)));
-        showSlide(slide, true);
+        if (songs.length) renderStats('top-songs', 'top 5 songs', songs[0].image, topList(songs));
+        if (artists.length) renderStats('top-artists', 'top 5 artists', artists[0].image, topList(artists));
+        queueLift();
+    } catch {
+        if (!initial) periodStatus.textContent = "couldn’t load " + periods[range] + ", try again";
+    } finally {
+        slides.removeAttribute('aria-busy');
     }
 }
 
 music.classList.add('loading');
-Promise.allSettled([loadStats(), updateNowPlaying()]).then(() => music.classList.remove('loading'));
+Promise.allSettled([changePeriod(selected, true), updateNowPlaying()]).then(() => music.classList.remove('loading'));
 setInterval(() => document.hidden || updateNowPlaying(), 30000);
 document.addEventListener('visibilitychange', () => document.hidden || updateNowPlaying());

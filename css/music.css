@@ -54,15 +54,23 @@
 .slide-body span, .slide-body b {
     display: block;
 }
-.pop {
-    opacity: 0;
-    transform: translateY(18px);
+.slide-body .stats-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-bottom: 14px;
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: -0.035em;
 }
-.on .pop {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.5s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: calc(var(--i) * 70ms);
+.stats-period, #np-label {
+    color: #dedee6;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: normal;
 }
 .slide-body .totals {
     display: flex;
@@ -78,11 +86,11 @@
     line-height: 1;
     letter-spacing: -0.03em;
 }
-.totals .pop:first-child b {
+.totals > span:first-child b {
     font-size: clamp(5rem, 14vw, 8.5rem);
     line-height: 0.85;
 }
-.totals .pop > span {
+.totals > span > span {
     margin-top: 8px;
 }
 .top-cover {
@@ -341,7 +349,7 @@
     .top-cover {
         display: none;
     }
-    .totals .pop:first-child {
+    .totals > span:first-child {
         width: 100%;
     }
     .totals b {
@@ -393,11 +401,6 @@
     #np-disc {
         animation: none;
     }
-    .pop, .on .pop {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
     .dots i {
         transition: none;
     }
@@ -409,4 +412,117 @@
 
 .slide-bg.warp {
     opacity: 0.5;
+}
+
+.stats-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+}
+.stats-link:focus-visible {
+    outline-offset: -4px;
+}
+.period-picker {
+    position: relative;
+    z-index: 2;
+    margin-left: auto;
+    letter-spacing: normal;
+}
+.period-picker button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #eeeef4;
+    cursor: pointer;
+    transition: background 160ms;
+}
+.stats-period {
+    margin: -10px -8px;
+    padding: 10px 8px;
+}
+.stats-period::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.7px 1.7px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 230ms ease;
+}
+.stats-period[aria-expanded=true]::after {
+    transform: translateY(2px) rotate(225deg);
+}
+.period-options {
+    position: absolute;
+    top: calc(100% + 15px);
+    right: -8px;
+    min-width: 155px;
+    background: #1c1c22;
+    border: 1px solid #ffffff24;
+    border-radius: 14px;
+    padding: 5px;
+    box-shadow: 0 10px 30px #0006;
+    transform-origin: top right;
+    transform: translateY(-6px) scale(0.94);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 150ms, transform 220ms cubic-bezier(.2,.8,.2,1), visibility 0s 220ms;
+}
+.stats-period[aria-expanded=true] + .period-options {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+}
+.period-options button {
+    padding: 0 11px;
+    width: 100%;
+    min-height: 40px;
+    justify-content: space-between;
+}
+.period-picker button:hover, .period-picker button:focus-visible, .stats-period[aria-expanded=true] {
+    background: #ffffff14;
+}
+.period-options [aria-pressed=true] {
+    color: #86bcff;
+    background: #60a5fa18;
+}
+.period-options [aria-pressed=true]::after {
+    content: '';
+    width: 5px;
+    height: 10px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translateY(-1px);
+}
+.slides[aria-busy] .stats-period {
+    cursor: progress;
+    opacity: 0.65;
+}
+.period-status {
+    display: block;
+    text-align: center;
+    font-size: 0.875rem;
+    color: #d4d4d8;
+}
+
+@media (min-width: 641px) {
+    #weeks .totals {
+        container-type: inline-size;
+        justify-content: space-between;
+        column-gap: 2%;
+    }
+    #weeks .totals b {
+        font-size: min(4.5cqw, 2.6rem);
+    }
+    #weeks .totals > span:first-child b {
+        font-size: min(13cqw, 8.5rem);
+    }
 }
