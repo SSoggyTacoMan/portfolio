@@ -206,37 +206,20 @@ p {
     content: attr(data-digits);
     white-space: pre;
 }
-.rolling {
-    display: inline-flex;
-    align-items: center;
-    font-variant-numeric: tabular-nums;
-    vertical-align: bottom;
-}
-.rolling .digit {
-    display: inline-block;
-    line-height: 1;
-}
-.rolling .digit.out {
-    overflow: hidden;
-}
-.rolling .slot {
+.roll-strip {
     position: relative;
-    overflow: hidden;
-    height: 1em;
-    line-height: 1em;
-    -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
-    mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
-}
-.rolling .reel {
-    display: flex;
-    flex-direction: column;
-}
-.rolling .reel > span {
     display: block;
-    height: 1em;
-    line-height: 1em;
-    margin: 0;
+    white-space: nowrap;
+    clip-path: inset(-0.08em -0.05em);
 }
+.roll-value, .roll-previous {
+    display: block;
+}
+.roll-previous {
+    position: absolute;
+    inset: 0 auto auto 0;
+}
+
 a {
     color: #60a5fa;
     text-decoration: none;

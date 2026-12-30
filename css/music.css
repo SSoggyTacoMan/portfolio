@@ -88,15 +88,9 @@
     line-height: 1;
     letter-spacing: -0.03em;
 }
-.totals b.rolling {
-    display: flex;
-}
 .totals > span:first-child b {
     font-size: clamp(5rem, 14vw, 8.5rem);
     line-height: 0.85;
-}
-.totals > span:first-child b.rolling {
-    margin-block: -0.075em;
 }
 .totals > span > span {
     margin-top: 8px;
@@ -147,15 +141,6 @@
 .plays .num {
     display: inline-block;
     font-variant-numeric: tabular-nums;
-}
-.plays .num.rolling {
-    display: inline-flex;
-}
-.slide-body .rolling .digit, .slide-body .rolling .reel > span {
-    margin: 0;
-}
-.slide-body .rolling .reel {
-    display: flex;
 }
 .artists .rows {
     display: flex;
