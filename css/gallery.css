@@ -1,6 +1,24 @@
 .photo-caption {
-    margin: 4rem 0 0.8rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin: 2.5rem 0 1rem;
+    font-size: clamp(1.35rem, 4vw, 1.8rem);
+}
+.photo-caption span {
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: normal;
     color: #a1a1aa;
+}
+.photo-caption svg {
+    width: 0.9em;
+    height: 0.9em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
 }
 .photo-grid {
     display: grid;
@@ -8,7 +26,6 @@
     grid-template-rows: repeat(5, 1fr);
     aspect-ratio: 6 / 5;
     gap: 10px;
-    margin-bottom: 3rem;
 }
 .photo-grid button {
     position: relative;

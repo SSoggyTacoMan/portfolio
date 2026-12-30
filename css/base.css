@@ -243,10 +243,30 @@ ul {
 }
 
 .footer {
-    max-width: none;
-    margin-top: 3rem;
+    margin-top: 1.75rem;
     font-size: 0.9rem;
     color: #a1a1aa;
+}
+.footer p {
+    margin: 0;
+    text-wrap: balance;
+}
+.footer p:first-child {
+    font-size: clamp(1rem, 4.5vw, 1.125rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.4;
+    margin-bottom: 0.35rem;
+}
+.footer p:first-child span {
+    display: inline-block;
+}
+.footer p:last-child {
+    margin-top: 1.25rem;
+    border-top: 1px solid #2c2c31;
+    padding-top: 0.9rem;
+    max-width: none;
+    font-size: 0.825rem;
 }
 
 @media (max-width: 640px) {

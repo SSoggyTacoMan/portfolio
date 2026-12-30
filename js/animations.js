@@ -70,7 +70,7 @@ if (!calm.matches) {
             revealer.unobserve(target);
         });
     }, { rootMargin: '0px 0px -40px' });
-    for (const target of document.querySelectorAll('h2, .projects li, .status, .profile, .socials li, .gear > li, .photo-caption, .photo-grid button')) {
+    for (const target of document.querySelectorAll('h2, .projects li, .status, .profile, .socials li, .gear > li, .photo-grid button')) {
         target.classList.add('reveal');
         revealer.observe(target);
     }
