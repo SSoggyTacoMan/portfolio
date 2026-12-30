@@ -14,9 +14,7 @@ function paintBackground(canvas, url) {
     if (canvas.dataset.url === url) return;
     canvas.dataset.url = url;
     setArtwork(canvas, null);
-    const paint = canvas.getContext('2d');
-    const { width, height } = canvas;
-    if (!url) return paint.clearRect(0, 0, width, height);
+    if (!url) return canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
     const cover = new Image();
     cover.crossOrigin = 'anonymous';
     cover.onerror = () => {
@@ -27,23 +25,57 @@ function paintBackground(canvas, url) {
     };
     cover.onload = () => {
         if (canvas.dataset.url !== url) return;
-        if (cover.crossOrigin) setArtwork(canvas, cover);
-        let from = cover;
-        for (const [w, h] of [[64, 64], [16, 16], [6, 4], [12, 8], [24, 16], [48, 24]]) {
-            const step = document.createElement('canvas');
-            step.width = w;
-            step.height = h;
-            const ctx = step.getContext('2d');
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(from, 0, 0, w, h);
-            from = step;
-        }
-        paint.imageSmoothingQuality = 'high';
-        paint.drawImage(from, 0, 0, width, height);
-        paint.fillStyle = 'rgba(17, 17, 19, 0.63)';
-        paint.fillRect(0, 0, width, height);
+        drawBackground(canvas, cover, !!cover.crossOrigin);
     };
     cover.src = url;
+}
+
+function drawBackground(canvas, cover, animate) {
+    if (animate) setArtwork(canvas, cover);
+    const paint = canvas.getContext('2d');
+    const { width, height } = canvas;
+    let from = cover;
+    for (const [w, h] of [[64, 64], [16, 16], [6, 4], [12, 8], [24, 16], [48, 24]]) {
+        const step = document.createElement('canvas');
+        step.width = w;
+        step.height = h;
+        const ctx = step.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(from, 0, 0, w, h);
+        from = step;
+    }
+    paint.imageSmoothingQuality = 'high';
+    paint.drawImage(from, 0, 0, width, height);
+    paint.fillStyle = 'rgba(17, 17, 19, 0.63)';
+    paint.fillRect(0, 0, width, height);
+}
+
+// Mix the same thumbnails already shown on the artists slide, once per range.
+// Kawarp blurs the seams between four corners and the fifth portrait in the middle.
+async function mixArtists(rows) {
+    const images = [...rows.querySelectorAll('img')];
+    const decoded = await Promise.all(images.map(img => img.decode().then(() => img, () => null)));
+    if (!rows.isConnected) return;
+    const portraits = decoded.filter(img => img?.crossOrigin);
+    const slide = document.getElementById('weeks');
+    let bg = slide.querySelector('.slide-bg:not(.warp)');
+    if (!bg) {
+        bg = background();
+        slide.prepend(bg);
+    }
+    if (!portraits.length) {
+        setArtwork(bg, null);
+        bg.getContext('2d').clearRect(0, 0, bg.width, bg.height);
+        return;
+    }
+    const mix = document.createElement('canvas');
+    mix.width = mix.height = 128;
+    const ctx = mix.getContext('2d');
+    for (let i = 0; i < 4; i++) {
+        ctx.drawImage(portraits[i % portraits.length], (i % 2) * 64, Math.floor(i / 2) * 64, 64, 64);
+    }
+    if (portraits[4]) ctx.drawImage(portraits[4], 32, 32, 64, 64);
+    drawBackground(bg, mix, true);
 }
 
 let song = '', turn = 0;
@@ -282,8 +314,16 @@ const slideWatcher = new IntersectionObserver(entries => {
 }, { root: slides, threshold: [0, 0.15, 0.5] });
 for (const slide of slides.children) slideWatcher.observe(slide);
 
-function picture(url, className) {
+function picture(url, className, forMix = false) {
     const img = el('img', className);
+    if (forMix) {
+        img.crossOrigin = 'anonymous';
+        img.onerror = () => {
+            img.onerror = null;
+            img.removeAttribute('crossorigin');
+            img.src = url;
+        };
+    }
     img.src = url;
     img.alt = '';
     return img;
@@ -296,7 +336,7 @@ function background(url) {
     canvas.width = 96;
     canvas.height = 32;
     canvas.setAttribute('aria-hidden', true);
-    paintBackground(canvas, small(url));
+    if (url) paintBackground(canvas, small(url));
     return canvas;
 }
 
@@ -373,10 +413,10 @@ function statsHeading(title, id) {
     return el('span', 'stats-heading', title, picker);
 }
 
-function topList(items) {
+function topList(items, forMix = false) {
     return el('span', 'rows', ...items.map(({ name, by, image, streams }, i) => el('span', 'row',
         el('span', 'rank', i + 1),
-        ...(image ? [picture(small(image))] : []),
+        ...(image ? [picture(small(image), '', forMix)] : []),
         el('span', 'name', el('b', '', name), ...(by ? [el('span', '', by)] : [])),
         el('span', 'plays', streams.toLocaleString('en') + ' plays')
     )));
@@ -452,14 +492,18 @@ async function changePeriod(range, initial = false) {
         if (totals?.count) {
             const { count, playedMs, cardinality } = totals;
             const numbers = [[playedMs.sum / 36e5, 'hours'], [count, 'plays'], [cardinality.tracks, 'songs'], [cardinality.artists, 'artists']];
-            renderStats('weeks', 'listening stats', artists[0]?.image, el('span', 'totals', ...numbers.map(([n, label]) => {
+            renderStats('weeks', 'listening stats', null, el('span', 'totals', ...numbers.map(([n, label]) => {
                 const number = el('b', '', Math.round(n).toLocaleString('en'));
                 if (initial) number.dataset.count = Math.round(n);
                 return el('span', '', number, el('span', '', label));
             })));
         }
         if (songs.length) renderStats('top-songs', 'top 5 songs', songs[0].image, topList(songs));
-        if (artists.length) renderStats('top-artists', 'top 5 artists', artists[0].image, topList(artists));
+        if (artists.length) {
+            const rows = topList(artists, true);
+            renderStats('top-artists', 'top 5 artists', artists[0].image, rows);
+            if (totals?.count) mixArtists(rows);
+        }
         queueLift();
     } catch {
         if (!initial) periodStatus.textContent = "couldn’t load " + periods[range] + ", try again";
