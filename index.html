@@ -244,7 +244,7 @@
             gap: 8px;
             margin-left: auto;
         }
-        .buttons a {
+        .buttons a, .profile .buttons > span {
             position: relative;
             z-index: 1;
             display: flex;
@@ -258,7 +258,7 @@
             font-weight: 700;
             transition: background 0.2s, color 0.2s;
         }
-        .buttons a:hover {
+        .buttons a:hover, .profile:hover .buttons > span {
             background: #ffffff;
             color: #111113;
             text-decoration: none;
@@ -275,7 +275,7 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-        .buttons a:hover use {
+        .buttons a:hover use, .profile:hover use {
             animation: fly 0.45s cubic-bezier(0.6, 0, 0.2, 1);
         }
         @keyframes fly {
@@ -330,6 +330,136 @@
             60% {
                 rotate: 7deg;
                 scale: 1.1;
+            }
+        }
+        .ai-art {
+            container-type: inline-size;
+            position: relative;
+            display: block;
+            overflow: hidden;
+            width: calc(100% + 40px);
+            aspect-ratio: 3 / 2;
+            margin: -16px -20px 16px;
+            background: #d97757;
+        }
+        .projects .ai-art img {
+            position: absolute;
+            top: 5cqw;
+            left: 50%;
+            width: 38cqw;
+            margin: 0 0 0 -19cqw;
+            aspect-ratio: auto;
+            border-radius: 2cqw;
+            box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, 0.4);
+        }
+        .ai-art svg {
+            --side: calc(1 - 2 * mod(var(--n), 2));
+            --down: round(down, var(--n) / 2, 1);
+            position: absolute;
+            top: calc(5cqw + var(--down) * 14.5cqw);
+            left: calc(50% - 6cqw - var(--side) * (28cqw + mod(var(--down), 2) * 12cqw));
+            box-sizing: border-box;
+            width: 12cqw;
+            height: 12cqw;
+            padding: 2.6cqw;
+            border-radius: 3cqw;
+            background: #ffffff;
+            fill: currentColor;
+            animation: bob 2.6s ease-in-out calc(var(--n) * -0.7s) infinite alternate;
+            transition: transform 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+        }
+        .projects li:hover .ai-art svg {
+            transform: translateX(calc(var(--side) * 3cqw)) scale(1.1);
+        }
+        @keyframes bob {
+            from {
+                translate: 0 -1cqw;
+                rotate: -5deg;
+            }
+            to {
+                translate: 0 1.6cqw;
+                rotate: 5deg;
+            }
+        }
+        .projects .tidelight {
+            grid-column: 1 / -1;
+            justify-content: center;
+            min-height: 330px;
+            padding: 28px 28px 28px calc(50% + 34px);
+            background: #3d3f63;
+            isolation: isolate;
+            animation: daytext 18s infinite;
+            transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.8s;
+        }
+        .away, .away * {
+            animation-play-state: paused !important;
+        }
+        .tidelight > a, .tidelight .langs svg {
+            color: inherit;
+            fill: currentColor;
+        }
+        .projects .tidelight > a {
+            padding: 0;
+            color: inherit;
+            font-size: 2.2rem;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+        .tidelight .meta {
+            margin-top: 0;
+        }
+        .tide {
+            position: absolute;
+            inset: 0 -1292px 0 0;
+            z-index: -1;
+            background: linear-gradient(rgba(24, 18, 44, 0.25), rgba(24, 18, 44, 0.25)), url('images/tidelight-dark-art.webp') 0 0 / 1292px;
+            animation: tide 36s linear infinite;
+        }
+        .tide.day {
+            background: url('images/tidelight-light-art.webp') 0 0 / 1292px;
+            animation: tide 36s linear infinite, day 18s infinite;
+        }
+        .day {
+            opacity: 0;
+            animation: day 18s infinite;
+        }
+        .window {
+            position: absolute;
+            top: 50%;
+            left: 28px;
+            width: calc(50% - 28px);
+            aspect-ratio: 8 / 5;
+            translate: 0 -50%;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        }
+        .projects .window img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+        }
+        @keyframes tide {
+            to {
+                transform: translateX(-1292px);
+            }
+        }
+        @keyframes day {
+            0%, 44%, 100% {
+                opacity: 0;
+            }
+            50%, 94% {
+                opacity: 1;
+            }
+        }
+        @keyframes daytext {
+            0%, 44%, 100% {
+                color: #ffffff;
+            }
+            50%, 94% {
+                color: #14222a;
             }
         }
         .projects .banner {
@@ -772,7 +902,56 @@
             }
         }
         .profile {
-            margin: 1.2rem 0 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin: 1.6rem 0 0;
+            padding: 16px 20px 16px 16px;
+            border-radius: 12px;
+            background: #1c1c20;
+            transition: background 0.3s;
+        }
+        .profile:hover {
+            background: #1d3a63;
+        }
+        .profile img {
+            flex: none;
+            border-radius: 50%;
+            transition: transform 0.5s cubic-bezier(0.2, 1.8, 0.4, 1);
+        }
+        .profile:hover img {
+            transform: scale(1.12) rotate(-10deg);
+        }
+        .profile p {
+            flex: 1;
+            margin: 0;
+            line-height: 1.45;
+        }
+        .profile a {
+            display: block;
+            color: #ffffff;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .profile .buttons {
+            pointer-events: none;
+        }
+        .profile a:hover {
+            text-decoration: none;
+        }
+        .profile a::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+        }
+        .profile a:focus-visible {
+            outline: none;
+        }
+        .profile a:focus-visible::after {
+            outline: 2px solid #60a5fa;
+            outline-offset: 2px;
         }
         .socials {
             display: flex;
@@ -919,6 +1098,24 @@
             .projects {
                 grid-template-columns: 1fr;
             }
+            .projects .tidelight {
+                padding: 20px;
+            }
+            .window {
+                position: relative;
+                top: 0;
+                left: 0;
+                width: 100%;
+                margin-bottom: 16px;
+                translate: none;
+            }
+            .profile {
+                gap: 14px;
+                padding: 14px;
+            }
+            .profile .buttons {
+                display: none;
+            }
             .coding {
                 display: block;
             }
@@ -977,6 +1174,14 @@
         <symbol id="kotlin" viewBox="0 0 24 24"><path d="M24 24H0V0h24L12 12Z"/></symbol>
         <symbol id="css3" viewBox="0 0 24 24"><path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm17.09 4.413L5.41 4.41l.213 2.622 10.125.002-.255 2.716h-6.64l.24 2.573h6.182l-.366 3.523-2.91.804-2.956-.81-.188-2.11h-2.61l.29 3.855L12 19.288l5.373-1.53L18.59 4.414z"/></symbol>
         <symbol id="html5" viewBox="0 0 24 24"><path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></symbol>
+        <symbol id="ai-claude" viewBox="0 0 24 24"><path d="M4.714 15.956l4.717-2.647.079-.231-.079-.127h-.23l-.79-.049-2.695-.073-2.338-.097-2.264-.121-.571-.122-.534-.704.054-.352.48-.322.686.061 1.518.103 2.276.158 1.651.097 2.447.255h.388l.055-.158-.133-.097-.103-.097-2.302-1.597-2.55-1.688-1.336-.971-.722-.492-.364-.461-.158-1.008.656-.723.88.061.224.061.893.686 1.906 1.475 2.489 1.834.364.303.146-.103.018-.073-.164-.273-1.354-2.447-1.445-2.489-.643-1.032-.17-.619c-.061-.255-.103-.467-.103-.728L6.287.134 6.7 0l.995.134.419.364.619 1.415 1.002 2.228 1.554 3.03.455.898.243.832.091.255h.158v-.146l.127-1.706.237-2.095.23-2.695.079-.759.376-.911.747-.492.583.279.48.686-.067.443-.285 1.852-.559 2.902-.364 1.943h.212l.243-.243.984-1.305 1.651-2.064.729-.82.85-.905.546-.431h1.032l.759 1.129-.34 1.166-1.062 1.348-.88 1.141-1.263 1.7-.789 1.36.073.109.188-.018 2.853-.607 1.542-.279 1.84-.316.832.389.091.395-.328.807-1.967.486-2.307.461-3.436.814-.043.03.049.061 1.548.146.662.036h1.621l3.018.225.789.522.474.638-.079.486-1.214.619-1.639.389-3.825-.911-1.311-.328h-.182v.109l1.093 1.069 2.003 1.809 2.508 2.331.127.577-.322.455-.34-.049-2.204-1.657-.85-.747-1.925-1.621h-.127v.17l.443.65 2.344 3.521.121 1.081-.17.352-.607.213-.668-.121-1.372-1.925-3.327-4.704-1.141-1.943-.14.079-.674 7.255-.316.37-.729.279-.607-.461-.322-.747.322-1.475.389-1.925.315-1.53.285-1.9.17-.631-.012-.043-.14.018-1.433 1.967-2.18 2.945-1.724 1.846-.413.164-.716-.37.067-.662.401-.589 2.386-3.036 1.439-1.882.929-1.087-.006-.158h-.055l-6.338 4.116-1.129.146-.486-.455.061-.747.231-.243 1.906-1.311Z"/></symbol>
+        <symbol id="ai-chatgpt" viewBox="0 0 24 24"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></symbol>
+        <symbol id="ai-gemini" viewBox="0 0 24 24"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></symbol>
+        <symbol id="ai-deepseek" viewBox="0 0 24 24"><path d="M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45"/></symbol>
+        <symbol id="ai-mistral" viewBox="0 0 24 24"><path d="M3 3h4v4H3V3zm14 0h4v4h-4V3zM3 9h4v4H3V9zm7 0h4v4h-4V9zm7 0h4v4h-4V9zM3 15h4v4H3v-4zm7 0h4v4h-4v-4zm7 0h4v4h-4v-4zm0-12h-4v4h4V3zM7 15h4v4H7v-4z"/></symbol>
+        <symbol id="ai-meta" viewBox="0 0 24 24"><path d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></symbol>
+        <symbol id="ai-perplexity" viewBox="0 0 24 24"><path d="M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z"/></symbol>
+        <symbol id="ai-qwen" viewBox="0 0 24 24"><path d="M23.919 14.545 20.817 9.17l1.47-2.544a.56.56 0 0 0 0-.566l-1.633-2.83a.57.57 0 0 0-.49-.283h-6.207L12.487.402a.57.57 0 0 0-.49-.284H8.732a.56.56 0 0 0-.49.284L5.139 5.775h-2.94a.56.56 0 0 0-.49.284L.077 8.887a.56.56 0 0 0 0 .567L3.18 14.83l-1.47 2.545a.56.56 0 0 0 0 .566l1.634 2.83a.57.57 0 0 0 .49.283h6.205l1.47 2.545a.57.57 0 0 0 .49.284h3.266a.57.57 0 0 0 .49-.284l3.104-5.375h2.94a.57.57 0 0 0 .49-.283l1.634-2.828a.55.55 0 0 0-.004-.568M8.733.686l1.634 2.828-1.634 2.828H21.8L20.164 9.17H7.425L5.63 6.06Zm1.306 19.801-6.205-.002 1.634-2.83h3.265L2.201 6.344h3.267q3.182 5.517 6.367 11.032zm10.124-5.66L18.53 12l-6.532 11.315-1.634-2.83c2.129-3.673 4.25-7.351 6.373-11.028h3.592l3.102 5.374z"/></symbol>
         <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18L18 6M8 6h10v10"/></symbol>
     </svg>
     <div class="hero"></div>
@@ -1030,6 +1235,12 @@
             <span class="meta"><span class="langs"><svg role="img" aria-label="Java"><title>Java</title><use href="#openjdk"/></svg></span><span class="buttons"><a href="https://github.com/SSoggyTacoMan/SSoggyPvP-Manager" target="_blank" rel="noopener noreferrer" aria-label="source: SSoggyPvP-Manager">source <svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="https://ssoggytacoman.github.io/SSoggyPvP-Manager/" target="_blank" rel="noopener noreferrer" aria-label="visit: SSoggyPvP-Manager">visit <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
         <li style="--bg: #8f1d2c"><a href="https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore" target="_blank" rel="noopener noreferrer"><img class="banner" src="images/ssoggysouls.jpg" alt="SSoggySouls for Hardcore banner" loading="lazy">SSoggySouls-for-Hardcore</a> A hardcore lives system mod/plugin for Minecraft 26.4
             <span class="meta"><span class="langs"><svg role="img" aria-label="Java"><title>Java</title><use href="#openjdk"/></svg></span><span class="buttons"><a href="https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore" target="_blank" rel="noopener noreferrer" aria-label="source: SSoggySouls-for-Hardcore">source <svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="https://modrinth.com/mod/ssoggysouls-for-hardcore" target="_blank" rel="noopener noreferrer" aria-label="visit: SSoggySouls-for-Hardcore">visit <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
+        <li class="tidelight">
+            <span class="tide" aria-hidden="true"></span>
+            <span class="tide day" aria-hidden="true"></span>
+            <span class="window"><img src="images/tidelight-dark.webp" alt="Firefox with the Tidelight theme" loading="lazy"><img class="day" src="images/tidelight-light.webp" alt="" loading="lazy"></span>
+            <a href="https://github.com/SSoggyTacoMan/tidelight" target="_blank" rel="noopener noreferrer">Tidelight</a> A Firefox theme with soft blobs of colour that drift across your toolbar.
+            <span class="meta"><span class="langs"><svg role="img" aria-label="Python"><title>Python</title><use href="#python"/></svg><svg role="img" aria-label="JavaScript"><title>JavaScript</title><use href="#javascript"/></svg><svg role="img" aria-label="CSS"><title>CSS</title><use href="#css3"/></svg></span><span class="buttons"><a href="https://github.com/SSoggyTacoMan/tidelight" target="_blank" rel="noopener noreferrer" aria-label="source: Tidelight">source <svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="https://addons.mozilla.org/firefox/addon/tidelight-switch/" target="_blank" rel="noopener noreferrer" aria-label="visit: Tidelight">visit <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
         <li style="--bg: #143d85"><a href="https://github.com/SSoggyTacoMan/ssoggy-symbian" target="_blank" rel="noopener noreferrer"><img src="images/symbian.webp" alt="Symchat, Symspot and Symbiscord screens" loading="lazy">SSoggySymbian</a> A collection of 7 apps ported to Symbian, for my Nokia N8 from like 2010.
             <span class="meta"><span class="langs"><svg role="img" aria-label="Python"><title>Python</title><use href="#python"/></svg><svg role="img" aria-label="QML"><title>QML</title><use href="#qt"/></svg><svg role="img" aria-label="JavaScript"><title>JavaScript</title><use href="#javascript"/></svg><svg role="img" aria-label="C++"><title>C++</title><use href="#cplusplus"/></svg></span><span class="buttons"><a href="https://github.com/SSoggyTacoMan/ssoggy-symbian" target="_blank" rel="noopener noreferrer" aria-label="source: SSoggySymbian">source <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
         <li style="--bg: #0d5450"><a href="https://github.com/SSoggyTacoMan/spicy-lyrics-android" target="_blank" rel="noopener noreferrer"><img src="images/spicy-lyrics.webp" alt="Spicy Lyrics on a WearOS watch: player, lyrics and queue" loading="lazy">Spicy Lyrics (Android)</a> My fork of Spicy Lyrics for Android, including Spotify integration and WearOS app.
@@ -1038,7 +1249,7 @@
             <span class="meta"><span class="langs"><svg role="img" aria-label="JavaScript"><title>JavaScript</title><use href="#javascript"/></svg><svg role="img" aria-label="CSS"><title>CSS</title><use href="#css3"/></svg><svg role="img" aria-label="HTML"><title>HTML</title><use href="#html5"/></svg></span><span class="buttons"><a href="https://dashboard.onlinebeleggersacademie.nl" target="_blank" rel="noopener noreferrer" aria-label="visit: Online Beleggers Academie">visit <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
         <li style="--bg: #8f1a14"><a href="https://github.com/SSoggyTacoMan/chicen-nugget-bot" target="_blank" rel="noopener noreferrer"><img src="images/chicen-nugget.webp" alt="The Chicen Nugget Bot nugget" loading="lazy">Chicen Nugget Bot</a> A Slack App that functions as an AI Agent. Can do alot of stuff.
             <span class="meta"><span class="langs"><svg role="img" aria-label="Python"><title>Python</title><use href="#python"/></svg></span><span class="buttons"><a href="https://github.com/SSoggyTacoMan/chicen-nugget-bot" target="_blank" rel="noopener noreferrer" aria-label="source: Chicen Nugget Bot">source <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
-        <li style="--bg: #8c3f28"><a href="https://github.com/SSoggyTacoMan/AI-Chat-Export" target="_blank" rel="noopener noreferrer"><img src="images/ai-chat-export.webp" alt="AI-Chat-Export website" loading="lazy">AI-Chat-Export</a> My fork of ShareClaude, a browser extension to share and export your AI chats with one click.
+        <li style="--bg: #8c3f28"><a href="https://github.com/SSoggyTacoMan/AI-Chat-Export" target="_blank" rel="noopener noreferrer"><span class="ai-art" role="img" aria-label="The AI-Chat-Export popup, with the logos of the AIs it works with around it"><img src="images/ai-chat-export.webp" alt="" loading="lazy"><svg style="--n: 0; color: #D97757"><use href="#ai-claude"/></svg><svg style="--n: 1; color: #10A37F"><use href="#ai-chatgpt"/></svg><svg style="--n: 2; color: #1DA1F2"><use href="#ai-gemini"/></svg><svg style="--n: 3; color: #4D6BFE"><use href="#ai-deepseek"/></svg><svg style="--n: 4; color: #FF7000"><use href="#ai-mistral"/></svg><svg style="--n: 5; color: #0668E1"><use href="#ai-meta"/></svg><svg style="--n: 6; color: #22B8CD"><use href="#ai-perplexity"/></svg><svg style="--n: 7; color: #615ced"><use href="#ai-qwen"/></svg></span>AI-Chat-Export</a> My fork of ShareClaude, a browser extension to share and export your AI chats with one click.
             <span class="meta"><span class="langs"><svg role="img" aria-label="JavaScript"><title>JavaScript</title><use href="#javascript"/></svg></span><span class="buttons"><a href="https://github.com/SSoggyTacoMan/AI-Chat-Export" target="_blank" rel="noopener noreferrer" aria-label="source: AI-Chat-Export">source <svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="https://ai.ssoggy.com" target="_blank" rel="noopener noreferrer" aria-label="visit: AI-Chat-Export">visit <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
         <li style="--bg: #34506e"><a href="https://github.com/SSoggyTacoMan/portfolio" target="_blank" rel="noopener noreferrer"><img src="images/portfolio.webp" alt="Screenshot of this site" loading="lazy">My Portfolio</a> This very advanced site you are looking at right now.
             <span class="meta"><span class="langs"><svg role="img" aria-label="HTML"><title>HTML</title><use href="#html5"/></svg><svg role="img" aria-label="CSS"><title>CSS</title><use href="#css3"/></svg><svg role="img" aria-label="JavaScript"><title>JavaScript</title><use href="#javascript"/></svg></span><span class="buttons"><a href="https://github.com/SSoggyTacoMan/portfolio" target="_blank" rel="noopener noreferrer" aria-label="source: My Portfolio">source <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
@@ -1054,7 +1265,11 @@
         <p class="commits-top"><span id="commits-total"></span> <span id="commits-day" aria-hidden="true"></span></p>
         <div class="heat" id="heat" role="img"></div>
     </div>
-    <p class="profile"><a href="https://github.com/ssoggytacoman" target="_blank" rel="noopener noreferrer">My GitHub Profile</a> All my other repos are here, go check em out!</p>
+    <div class="profile">
+        <img src="https://avatars.githubusercontent.com/u/80040706?s=160" alt="" width="72" height="72" loading="lazy">
+        <p><a href="https://github.com/ssoggytacoman" target="_blank" rel="noopener noreferrer">My GitHub Profile</a> All my other repos are here, go check em out!</p>
+        <span class="buttons" aria-hidden="true"><span>visit <svg><use href="#arrow"/></svg></span></span>
+    </div>
 
     <h2>Socials & Stuff</h2>
     <ul class="socials">
@@ -1379,6 +1594,11 @@
                 if (e.isIntersecting) wheel.play().catch(() => {});
                 else wheel.pause();
             }).observe(wheel);
+
+            const pauser = new IntersectionObserver(entries => {
+                for (const { target, isIntersecting } of entries) target.classList.toggle('away', !isIntersecting);
+            });
+            for (const art of document.querySelectorAll('.tidelight, .ai-art')) pauser.observe(art);
 
             const revealer = new IntersectionObserver(entries => {
                 entries.filter(e => e.isIntersecting).forEach(({ target }, i) => {
