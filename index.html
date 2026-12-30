@@ -520,6 +520,7 @@
             display: none;
         }
         .slide {
+            will-change: transform;
             display: none;
             position: relative;
             overflow: hidden;
@@ -1544,9 +1545,46 @@
 
         const shown = () => [...slides.children].filter(s => s.style.display === 'flex');
 
-        function goTo(slide) {
+        let sliding = [];
+
+        // jump to the slide right away, then slide everything into place from where it was
+        function goTo(slide, direction) {
             moved = true;
-            slides.scrollTo({ left: slide.offsetLeft, behavior: calm.matches ? 'auto' : 'smooth' });
+            if (calm.matches) return slides.scrollTo({ left: slide.offsetLeft });
+            if (slide === active) return;
+
+            const list = shown();
+            const box = slides.getBoundingClientRect();
+            const left = s => s.getBoundingClientRect().left - box.left;
+            const before = new Map(list.map(s => [s, left(s)]).filter(([, x]) => x > -box.width && x < box.width));
+            const way = direction || Math.sign(list.indexOf(slide) - list.indexOf(active));
+            const step = way * (box.width + 14);
+            if (!before.has(slide)) before.set(slide, (before.get(active) ?? 0) + step);
+            const distance = before.get(slide);
+
+            sliding.forEach(a => a.cancel());
+            slides.style.scrollSnapType = 'none';
+            slides.scrollLeft = slide.offsetLeft;
+            sliding = [...before].map(([s, x]) => {
+                const now = left(s);
+                return s.animate([{ transform: `translateX(${x - now}px)` }, { transform: `translateX(${x - distance - now}px)` }], { duration: 750, easing: 'cubic-bezier(0.35, 0, 0.1, 1)' });
+            });
+            enter(slide);
+            markActive(slide);
+
+            const mine = sliding;
+            Promise.all(mine.map(a => a.finished)).then(() => {
+                if (mine !== sliding) return;
+                sliding = [];
+                slides.style.scrollSnapType = '';
+                for (const s of list) if (s !== active) s.classList.remove('on');
+            }, () => {});
+        }
+
+        function enter(slide) {
+            if (slide.classList.contains('on')) return;
+            slide.classList.add('on');
+            slide.querySelectorAll('[data-count]').forEach(countUp);
         }
 
         function markActive(slide) {
@@ -1583,7 +1621,7 @@
 
         function move(by) {
             const list = shown();
-            goTo(list[(list.indexOf(active) + by + list.length) % list.length]);
+            goTo(list[(list.indexOf(active) + by + list.length) % list.length], by);
         }
 
         for (const [id, by] of [['prev', -1], ['next', 1]]) {
@@ -1606,24 +1644,31 @@
         new IntersectionObserver(([e]) => music.classList.toggle('away', !e.isIntersecting), { threshold: 0.4 }).observe(music);
 
         const slideWatcher = new IntersectionObserver(entries => {
+            if (sliding.length) return;
             for (const { target, isIntersecting, intersectionRatio } of entries) {
                 if (!isIntersecting) target.classList.remove('on');
-                else if (intersectionRatio >= 0.5 && !target.classList.contains('on')) {
-                    target.classList.add('on');
-                    target.querySelectorAll('[data-count]').forEach(countUp);
-                }
+                else if (intersectionRatio >= 0.15) enter(target);
                 if (intersectionRatio >= 0.5 && target !== active) markActive(target);
             }
-        }, { root: slides, threshold: [0, 0.5] });
+        }, { root: slides, threshold: [0, 0.15, 0.5] });
         for (const slide of slides.children) slideWatcher.observe(slide);
 
         function countUp(el) {
             const total = +el.dataset.count;
+            const show = n => el.textContent = Math.round(n).toLocaleString('en');
             const start = performance.now();
+            el.start = start;
+            // keep the final width, so nothing next to it moves while counting
+            el.style.minWidth = '';
+            show(total);
+            if (calm.matches) return;
+            el.style.minWidth = el.offsetWidth + 'px';
             const step = now => {
-                const t = calm.matches ? 1 : Math.min(1, Math.max(0, now - start) / 1400);
-                el.textContent = Math.round(total * (1 - (1 - t) ** 4)).toLocaleString('en');
+                if (el.start !== start) return;
+                const t = Math.min(1, Math.max(0, now - start) / 1400);
+                show(total * (1 - (1 - t) ** 4));
                 if (t < 1) requestAnimationFrame(step);
+                else el.style.minWidth = '';
             };
             requestAnimationFrame(step);
         }
