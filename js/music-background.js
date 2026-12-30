@@ -1,52 +1,71 @@
 import { calm } from './shared.js';
 
-// Share one small drawing buffer across the carousel. Static artwork stays
-// underneath while WebGL loads, during swipes and on reduced-motion devices.
-const canvas = document.createElement('canvas');
-canvas.className = 'slide-bg warp';
-canvas.setAttribute('aria-hidden', 'true');
-canvas.width = 288;
-canvas.height = 144;
+// One Kawarp renderer. Each slide keeps its last frame while another plays,
+// so both sides of a swipe always have their own artwork.
+const buffer = document.createElement('canvas');
+buffer.width = 288;
+buffer.height = 144;
 
-const covers = new WeakMap();
-let visible, renderer, frame, last, pending, disabled = false;
-
-function draw(now) {
-    if (now - last >= 1000 / 24) {
-        renderer.renderFrame(now / 1000);
-        last = now;
-    }
-    frame = requestAnimationFrame(draw);
-}
+const artwork = new Map();
+let visible, renderer, loaded, frame, last, nearby = false, disabled = false;
 
 function stop() {
     cancelAnimationFrame(frame);
-    canvas.remove();
+    frame = null;
+    last = null;
+}
+
+function fallback() {
+    disabled = true;
+    stop();
+    for (const item of artwork.values()) item.canvas.remove();
+}
+
+function paint(item) {
+    if (loaded !== item.cover) {
+        renderer.loadImageElement(item.cover);
+        loaded = item.cover;
+    }
+    renderer.renderFrame(item.time);
+    item.ctx.drawImage(buffer, 0, 0);
+    if (!item.canvas.isConnected) item.background.after(item.canvas);
+}
+
+function draw(now) {
+    try {
+        const current = artwork.get(visible);
+        if (current && (last === null || now - last >= 1000 / 30 - 1)) {
+            if (last !== null) current.time += Math.min(now - last, 80) / 1000;
+            paint(current);
+            last = now;
+        }
+        // Prepare one incoming slide at a time before the first swipe.
+        const next = [...artwork.values()].find(item => !item.canvas.isConnected);
+        if (next) paint(next);
+        frame = current || next ? requestAnimationFrame(draw) : null;
+    } catch {
+        fallback();
+    }
 }
 
 async function sync() {
-    const cover = covers.get(visible);
-    if (disabled || !cover || document.hidden || calm.matches) {
-        pending = null;
+    if (disabled || document.hidden || !nearby || calm.matches) {
         stop();
+        if (calm.matches) for (const item of artwork.values()) item.canvas.remove();
         return;
     }
-    if (pending === cover) return;
-    pending = cover;
+    if (!artwork.size || frame != null) return;
     try {
-        const { Kawarp } = await import('./vendor/kawarp/index.js');
-        if (pending !== cover) return;
-        renderer ??= new Kawarp(canvas, {
-            blurPasses: 6, saturation: 1.65, transitionDuration: 650
-        });
-        renderer.loadImageElement(cover);
-        if (canvas.parentElement !== visible.parentElement) visible.after(canvas);
-        cancelAnimationFrame(frame);
-        last = -Infinity;
-        draw(performance.now());
+        if (!renderer) {
+            const { Kawarp } = await import('./vendor/kawarp/index.js');
+            if (disabled || document.hidden || !nearby || calm.matches || renderer) return;
+            renderer = new Kawarp(buffer, {
+                blurPasses: 6, saturation: 1.65, transitionDuration: 0
+            });
+        }
+        frame = requestAnimationFrame(draw);
     } catch {
-        disabled = true;
-        stop();
+        fallback();
     }
 }
 
@@ -55,19 +74,28 @@ const observer = new IntersectionObserver(entries => {
         if (entry.intersectionRatio >= 0.5) visible = entry.target;
         else if (visible === entry.target) visible = null;
     }
+    last = null;
     sync();
 }, { threshold: 0.5 });
 
+new IntersectionObserver(([entry]) => {
+    nearby = entry.isIntersecting;
+    sync();
+}, { rootMargin: '150px 0px' }).observe(document.getElementById('music'));
+
 export function setArtwork(background, cover) {
-    if (cover) covers.set(background, cover);
-    else covers.delete(background);
+    if (disabled) return;
+    artwork.get(background)?.canvas.remove();
+    artwork.delete(background);
+    if (!cover) return;
+    const canvas = buffer.cloneNode();
+    canvas.className = 'slide-bg warp';
+    canvas.setAttribute('aria-hidden', 'true');
+    artwork.set(background, { background, cover, canvas, ctx: canvas.getContext('2d'), time: 0 });
     observer.observe(background);
-    if (visible === background) sync();
+    sync();
 }
 
-canvas.addEventListener('webglcontextlost', () => {
-    disabled = true;
-    stop();
-});
+buffer.addEventListener('webglcontextlost', fallback);
 document.addEventListener('visibilitychange', sync);
 calm.addEventListener('change', sync);
