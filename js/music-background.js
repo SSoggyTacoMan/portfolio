@@ -6,6 +6,18 @@ const buffer = document.createElement('canvas');
 buffer.width = 288;
 buffer.height = 144;
 
+// During a swipe both slides keep their last painted frame. Resume once
+// native scrolling and snap have settled, including on older mobile Safari.
+let resumeTimer;
+document.getElementById('slides').addEventListener('scroll', () => {
+    if (!resumeTimer) stop();
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {
+        resumeTimer = null;
+        sync();
+    }, 100);
+}, { passive: true });
+
 const artwork = new Map();
 let visible, renderer, loaded, frame, last, nearby = false, disabled = false;
 
@@ -54,11 +66,11 @@ async function sync() {
         if (calm.matches) for (const item of artwork.values()) item.canvas.remove();
         return;
     }
-    if (!artwork.size || frame != null) return;
+    if (resumeTimer || !artwork.size || frame != null) return;
     try {
         if (!renderer) {
             const { Kawarp } = await import('./vendor/kawarp/index.js');
-            if (disabled || document.hidden || !nearby || calm.matches || renderer) return;
+            if (resumeTimer || disabled || document.hidden || !nearby || calm.matches || renderer) return;
             renderer = new Kawarp(buffer, {
                 blurPasses: 6, saturation: 1.65, transitionDuration: 0
             });

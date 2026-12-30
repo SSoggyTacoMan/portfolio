@@ -151,8 +151,10 @@ const shown = () => [...slides.children].filter(s => s.style.display === 'flex')
 let sliding = [];
 
 // Drive the lift from slide position, including partial and reversed swipes.
+const mobile = matchMedia('(max-width: 640px), (pointer: coarse)');
 let liftFrame;
 function queueLift() {
+    if (mobile.matches) return;
     liftFrame ??= requestAnimationFrame(updateLift);
 }
 
@@ -161,6 +163,7 @@ const liftProgress = new WeakMap();
 let lastLiftTime = 0;
 function updateLift(now) {
     liftFrame = null;
+    if (mobile.matches) return;
     const box = slides.getBoundingClientRect();
     if (!box.width) return;
     const dt = Math.min(32, now - lastLiftTime);
@@ -198,6 +201,15 @@ function updateLift(now) {
 }
 
 slides.addEventListener('scroll', queueLift, { passive: true });
+mobile.addEventListener('change', () => {
+    for (const slide of slides.children) {
+        liftProgress.delete(slide);
+        for (const item of slide.querySelectorAll('.row, .totals > span, .np-art, .top-cover')) {
+            item.style.transform = '';
+        }
+    }
+    queueLift();
+});
 calm.addEventListener('change', () => {
     for (const slide of slides.children) liftProgress.delete(slide);
     queueLift();
@@ -241,6 +253,17 @@ function goTo(slide, direction) {
 function enter(slide) {
     if (slide.classList.contains('on')) return;
     slide.classList.add('on');
+    // Keep touch scrolling native. Animate incoming rows once, without
+    // measuring every card or writing inline transforms on every frame.
+    if (mobile.matches && !calm.matches) {
+        slide.querySelectorAll('.row, .totals > span, .np-art').forEach((item, i) => {
+            item.animate([
+                { transform: 'translateY(22px) scale(.93)' },
+                { transform: 'translateY(-3px) scale(1.015)', offset: 0.72 },
+                { transform: 'none' }
+            ], { duration: 380, delay: i * 28, fill: 'backwards', easing: 'ease-out' });
+        });
+    }
     slide.querySelectorAll('[data-count]').forEach(number => {
         countUp(number);
         delete number.dataset.count;
