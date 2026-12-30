@@ -381,3 +381,34 @@
     outline: 2px solid #60a5fa;
     outline-offset: 3px;
 }
+
+/* Keep platform icons and project links together on narrow cards. */
+.meta {
+    container-type: inline-size;
+}
+@container (max-width: 340px) {
+    .meta .langs {
+        gap: 8px;
+    }
+    .meta .langs svg {
+        width: 18px;
+        height: 18px;
+    }
+    .meta .buttons a {
+        padding-inline: 9px;
+    }
+}
+@container (max-width: 285px) {
+    .meta .langs, .meta .buttons {
+        gap: 5px;
+    }
+    .meta .langs svg {
+        width: 16px;
+        height: 16px;
+    }
+    .meta .buttons a {
+        gap: 3px;
+        font-size: 0.825rem;
+        padding: 8px 6px;
+    }
+}
