@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Maaren Aurich </title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap');
         :root {
             color-scheme: dark;
         }
@@ -13,17 +13,36 @@
             font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
             background-color: #111113;
             color: #e4e4e7;
-            max-width: 650px;
-            margin: 60px auto;
-            padding: 0 20px;
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 300px 20px 60px;
             line-height: 1.6;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 460px;
+            z-index: -1;
+            background: linear-gradient(rgba(17, 17, 19, 0) 35%, #111113), url('https://images.unsplash.com/photo-1771264755517-d40d951373b4?w=2000&h=920&fit=crop&auto=format&q=70') center / cover;
         }
         h1, h2 {
             color: #ffffff;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+        h1 {
+            max-width: 720px;
+            margin: 0 0 1.5rem;
+            font-size: clamp(2rem, 6vw, 3.6rem);
+            font-weight: 800;
         }
         h2 {
-            margin-top: 2rem;
-            font-size: 1.2rem;
+            margin: 4rem 0 1.2rem;
+            font-size: 1.8rem;
+        }
+        p {
+            max-width: 690px;
         }
         a {
             color: #60a5fa;
@@ -32,37 +51,56 @@
         a:hover {
             text-decoration: underline;
         }
-        ul {
-            padding-left: 1.2rem;
+        a:focus-visible {
+            outline: 2px solid #60a5fa;
+            outline-offset: 3px;
         }
-        li {
-            margin-bottom: 0.4rem;
+        ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
         }
         .projects {
-            list-style: none;
-            padding: 0;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1.6rem 1.2rem;
+            gap: 14px;
         }
         .projects li {
-            margin: 0;
-            font-size: 0.95rem;
-            line-height: 1.5;
+            position: relative;
+            overflow: hidden;
+            padding: 0 20px 20px;
+            border-radius: 12px;
+            background: var(--bg, #1c1c20);
         }
         .projects a {
             display: block;
-            font-size: 1rem;
+            padding-top: 16px;
+            color: #ffffff;
+            font-size: 1.25rem;
             font-weight: 700;
+        }
+        .projects a::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+        }
+        .projects a:focus-visible {
+            outline: none;
+        }
+        .projects li:focus-within {
+            outline: 2px solid #60a5fa;
+            outline-offset: 2px;
         }
         .projects img {
             display: block;
-            width: 100%;
-            max-width: 100%;
+            width: calc(100% + 40px);
+            margin: -16px -20px 16px;
             aspect-ratio: 3 / 2;
             object-fit: cover;
-            border-radius: 8px;
-            margin-bottom: 0.5rem;
+            transition: transform 0.25s;
+        }
+        .projects li:hover img {
+            transform: scale(1.03);
         }
         .projects .banner {
             aspect-ratio: 2 / 1;
@@ -71,69 +109,143 @@
             object-position: left;
         }
         .projects .icon {
-            position: relative;
-            min-height: 88px;
-            padding-left: 104px;
+            min-height: 112px;
+            padding: 4px 20px 20px 152px;
         }
         .projects .icon img {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 88px;
+            top: 20px;
+            left: 20px;
+            width: 112px;
+            margin: 0;
             aspect-ratio: 1;
+            border-radius: 12px;
         }
         .projects .icon .watch {
             border-radius: 50%;
         }
         #now-playing {
             display: none;
+            position: relative;
+            overflow: hidden;
             align-items: center;
-            gap: 0.8rem;
-            margin: 0.8rem 0;
+            gap: 18px;
+            max-width: 480px;
+            box-sizing: border-box;
+            margin: 1.8rem 0 0;
+            padding: 14px;
+            border-radius: 12px;
+            background: #1c1c20;
+            line-height: 1.35;
+        }
+        #now-playing:hover {
+            text-decoration: none;
+        }
+        #np-bg {
+            position: absolute;
+            inset: -40px;
+            background: center / cover;
+            filter: blur(30px) brightness(0.45);
         }
         #now-playing img {
-            width: 56px;
-            height: 56px;
+            position: relative;
+            flex: none;
+            width: 96px;
+            height: 96px;
             border-radius: 6px;
         }
-        #now-playing .np-label {
-            font-size: 0.85rem;
-            color: #a1a1aa;
+        #now-playing .np-text {
+            position: relative;
+            min-width: 0;
+        }
+        #now-playing .np-label, #now-playing .np-artist {
+            font-size: 0.9rem;
+            color: #e4e4e7;
         }
         #now-playing .np-song {
+            font-size: 1.25rem;
+            font-weight: 700;
             color: #ffffff;
         }
-        #now-playing .np-artist {
-            font-size: 0.9rem;
+        .socials {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .socials li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: #1c1c20;
+        }
+        .socials svg {
+            flex: none;
+            width: 20px;
+            height: 20px;
+            fill: #ffffff;
+        }
+        .gear {
+            columns: 2;
+            column-gap: 40px;
+        }
+        .gear > li {
+            break-inside: avoid;
+            padding: 12px 0;
+            border-bottom: 1px solid #2c2c31;
+        }
+        .gear ul {
+            padding: 4px 0 0 20px;
+            color: #a1a1aa;
+        }
+        .photo-caption {
+            margin: 4rem 0 0.8rem;
             color: #a1a1aa;
         }
         .photo-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.6rem;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 3rem;
         }
         .photo-grid img {
             display: block;
             width: 100%;
+            height: 100%;
             aspect-ratio: 3 / 2;
             object-fit: cover;
             border-radius: 8px;
         }
-        .photo-caption {
-            font-size: 0.85rem;
-            color: #a1a1aa;
+        .photo-grid .tall {
+            grid-row: span 2;
+            aspect-ratio: auto;
         }
         .footer {
             margin-top: 3rem;
             font-size: 0.9rem;
             color: #a1a1aa;
         }
-        @media (max-width: 520px) {
+        @media (max-width: 640px) {
+            body {
+                padding-top: 210px;
+            }
+            body::before {
+                height: 340px;
+            }
             .projects {
                 grid-template-columns: 1fr;
             }
+            .gear {
+                columns: 1;
+            }
             .photo-grid {
                 grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .projects img {
+                transition: none;
             }
         }
     </style>
@@ -150,8 +262,9 @@
     </p>
 
     <a id="now-playing" href="https://stats.fm/ssoggytacoman" target="_blank" rel="noopener noreferrer">
-        <img id="np-cover" src="" alt="Album cover">
-        <span>
+        <span id="np-bg"></span>
+        <img id="np-cover" alt="Album cover">
+        <span class="np-text">
             <span class="np-label" id="np-label"></span><br>
             <span class="np-song" id="np-song"></span><br>
             <span class="np-artist" id="np-artist"></span>
@@ -160,14 +273,14 @@
 
     <h2>Stuff I've Built</h2>
     <ul class="projects">
-        <li><a href="https://github.com/ssoggytacoman/yamper" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/yamper/HEAD/hardware/images/front.jpg" alt="Yamper robot, front view" loading="lazy">Yamper</a> A small AI voice robot, 3D printed, running on a Raspberry Pi Zero 2 W for V1 and ESP32 for V2.</li>
-        <li><a href="https://github.com/ssoggytacoman/spotifast" target="_blank" rel="noopener noreferrer"><img class="left" src="https://raw.githubusercontent.com/SSoggyTacoMan/spotifast/HEAD/docs/screenshot.png" alt="Spotifast app screenshot" loading="lazy">Spotifast</a> My fork of spotifast (spotify in rust), featuring a more modern design and Spicy Lyrics.</li>
-        <li><a href="https://github.com/ssoggytacoman/tmx-mac" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/tmx-mac/HEAD/docs/pictures/wheel.jpg" alt="TMX-Mac app showing the steering wheel" loading="lazy">TMX-Mac</a> A macOS driver for the Thrustmaster TMX Steering Wheel.</li>
-        <li><a href="https://github.com/SSoggyTacoMan/sprig-branch" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/sprig-branch/HEAD/docs/review.png" alt="Sprig Branch review queue screenshot" loading="lazy">Sprig Branch</a> Review queue for Sprig game submissions</li>
-        <li><a href="https://github.com/SSoggyTacoMan/SSoggyPvP-Manager" target="_blank" rel="noopener noreferrer"><img class="banner" src="https://raw.githubusercontent.com/SSoggyTacoMan/SSoggyPvP-Manager/HEAD/assets/banner.png" alt="SSoggyPvP-Manager banner" loading="lazy">SSoggyPvP-Manager</a> An advanced Minecraft pvp server plugin, made in Java.</li>
-        <li><a href="https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore" target="_blank" rel="noopener noreferrer"><img class="banner" src="images/ssoggysouls.jpg" alt="SSoggySouls for Hardcore banner" loading="lazy">SSoggySouls-for-Hardcore</a> A hardcore lives system mod/plugin for Minecraft 26.4</li>
-        <li class="icon"><a href="https://github.com/SSoggyTacoMan/chicen-nugget-bot" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/chicen-nugget-bot/HEAD/assets/chicen-nugget-icon-512.png" alt="Chicen Nugget Bot icon" loading="lazy">Chicen Nugget Bot</a> A Slack App that functions as an AI Agent. Can do alot of stuff.</li>
-        <li class="icon"><a href="https://github.com/SSoggyTacoMan/spicy-lyrics-android" target="_blank" rel="noopener noreferrer"><img class="watch" src="https://raw.githubusercontent.com/SSoggyTacoMan/spicy-lyrics-android/HEAD/docs/wear/lyrics.png" alt="Spicy Lyrics on a WearOS watch" loading="lazy">Spicy Lyrics (Android)</a> My fork of Spicy Lyrics for Android, including Spotify integration and WearOS app.</li>
+        <li style="--bg: #a3542f"><a href="https://github.com/ssoggytacoman/yamper" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/yamper/HEAD/hardware/images/front.jpg" alt="Yamper robot, front view" loading="lazy">Yamper</a> A small AI voice robot, 3D printed, running on a Raspberry Pi Zero 2 W for V1 and ESP32 for V2.</li>
+        <li style="--bg: #14532d"><a href="https://github.com/ssoggytacoman/spotifast" target="_blank" rel="noopener noreferrer"><img class="left" src="https://raw.githubusercontent.com/SSoggyTacoMan/spotifast/HEAD/docs/screenshot.png" alt="Spotifast app screenshot" loading="lazy">Spotifast</a> My fork of spotifast (spotify in rust), featuring a more modern design and Spicy Lyrics.</li>
+        <li style="--bg: #1e3f8f"><a href="https://github.com/ssoggytacoman/tmx-mac" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/tmx-mac/HEAD/docs/pictures/wheel.jpg" alt="TMX-Mac app showing the steering wheel" loading="lazy">TMX-Mac</a> A macOS driver for the Thrustmaster TMX Steering Wheel.</li>
+        <li style="--bg: #0f5a3c"><a href="https://github.com/SSoggyTacoMan/sprig-branch" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/sprig-branch/HEAD/docs/review.png" alt="Sprig Branch review queue screenshot" loading="lazy">Sprig Branch</a> Review queue for Sprig game submissions</li>
+        <li style="--bg: #4b3273"><a href="https://github.com/SSoggyTacoMan/SSoggyPvP-Manager" target="_blank" rel="noopener noreferrer"><img class="banner" src="https://raw.githubusercontent.com/SSoggyTacoMan/SSoggyPvP-Manager/HEAD/assets/banner.png" alt="SSoggyPvP-Manager banner" loading="lazy">SSoggyPvP-Manager</a> An advanced Minecraft pvp server plugin, made in Java.</li>
+        <li style="--bg: #8f1d2c"><a href="https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore" target="_blank" rel="noopener noreferrer"><img class="banner" src="images/ssoggysouls.jpg" alt="SSoggySouls for Hardcore banner" loading="lazy">SSoggySouls-for-Hardcore</a> A hardcore lives system mod/plugin for Minecraft 26.4</li>
+        <li class="icon" style="--bg: #8a5a12"><a href="https://github.com/SSoggyTacoMan/chicen-nugget-bot" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/chicen-nugget-bot/HEAD/assets/chicen-nugget-icon-512.png" alt="Chicen Nugget Bot icon" loading="lazy">Chicen Nugget Bot</a> A Slack App that functions as an AI Agent. Can do alot of stuff.</li>
+        <li class="icon" style="--bg: #0d5450"><a href="https://github.com/SSoggyTacoMan/spicy-lyrics-android" target="_blank" rel="noopener noreferrer"><img class="watch" src="https://raw.githubusercontent.com/SSoggyTacoMan/spicy-lyrics-android/HEAD/docs/wear/lyrics.png" alt="Spicy Lyrics on a WearOS watch" loading="lazy">Spicy Lyrics (Android)</a> My fork of Spicy Lyrics for Android, including Spotify integration and WearOS app.</li>
         <li><a href="https://github.com/SSoggyTacoMan/portfolio" target="_blank" rel="noopener noreferrer">My Portfolio</a> This very advanced site you are looking at right now.</li>
         <li><a href="https://github.com/SSoggyTacoMan/ssoggy-symbian" target="_blank" rel="noopener noreferrer">SSoggySymbian</a> A collection of 7 apps ported to Symbian, for my Nokia N8 from like 2010.</li>
         <li><a href="https://github.com/SSoggyTacoMan/online-beleggers-academie" target="_blank" rel="noopener noreferrer">Online Beleggers Academie</a> A platform for financial education and investment management which I made for a client.</li>
@@ -175,16 +288,16 @@
     </ul>
 
     <h2>Socials & Stuff</h2>
-    <ul>
-        <li><a href="https://instagram.com/maaren.aurich" target="_blank" rel="noopener noreferrer">Instagram (@maaren.aurich)</a></li>
-        <li><a href="https://x.com/SSoggyTacoMan" target="_blank" rel="noopener noreferrer">X / Twitter (@SSoggyTacoMan)</a></li>
-        <li><a href="https://discord.com/users/724153469958881320" target="_blank" rel="noopener noreferrer">Discord Profile</a></li>
-        <li><a href="https://hackclub.enterprise.slack.com/team/U091GMQ14KV" target="_blank" rel="noopener noreferrer">Slack (Hack Club only!)</a></li>
-        <li>Email: <a href="mailto:hi@maarenaurich.com">hi@maarenaurich.com</a></li>
+    <ul class="socials">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"/></svg><a href="https://instagram.com/maaren.aurich" target="_blank" rel="noopener noreferrer">Instagram (@maaren.aurich)</a></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><a href="https://x.com/SSoggyTacoMan" target="_blank" rel="noopener noreferrer">X / Twitter (@SSoggyTacoMan)</a></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><a href="https://discord.com/users/724153469958881320" target="_blank" rel="noopener noreferrer">Discord Profile</a></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg><a href="https://hackclub.enterprise.slack.com/team/U091GMQ14KV" target="_blank" rel="noopener noreferrer">Slack (Hack Club only!)</a></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v2.5l-10 6-10-6zM2 9l10 6 10-6v11H2z"/></svg><span>Email: <a href="mailto:hi@maarenaurich.com">hi@maarenaurich.com</a></span></li>
     </ul>
 
    <h2>My gear</h2>
-<ul>
+<ul class="gear">
   <li>MacBook Air M2 16/512GB</li>
   <li>Google Pixel 9 128GB</li>
   <li>Desk stuff:
@@ -205,12 +318,12 @@
 <p>i think that's about it? unless we are gonna be counting stuff like "amazon echo dot 😂✌️"</p>
     <p class="photo-caption">Some of my photos from Unsplash</p>
     <div class="photo-grid">
-        <img src="https://images.unsplash.com/photo-1771264755517-d40d951373b4?w=600&h=400&fit=crop&auto=format&q=70" alt="Snowy mountain valley, photo by Maaren Aurich" loading="lazy">
+        <img class="tall" src="https://images.unsplash.com/photo-1771264755537-f46eaac93ad7?w=600&h=820&fit=crop&auto=format&q=70" alt="Village street with lights in the evening, photo by Maaren Aurich" loading="lazy">
         <img src="https://images.unsplash.com/photo-1793645965344-3de45ee5cb36?w=600&h=400&fit=crop&auto=format&q=70" alt="Bangkok Air plane on the runway, photo by Maaren Aurich" loading="lazy">
         <img src="https://images.unsplash.com/photo-1785175763455-4d9c4f4ce342?w=600&h=400&fit=crop&auto=format&q=70" alt="Dog lying in the sand, photo by Maaren Aurich" loading="lazy">
+        <img class="tall" src="https://images.unsplash.com/photo-1793646102611-e536cd58b90c?w=600&h=820&fit=crop&auto=format&q=70" alt="Sea foam on the beach under a bright sun, photo by Maaren Aurich" loading="lazy">
         <img src="https://images.unsplash.com/photo-1793646065066-d3e874d33aed?w=600&h=400&fit=crop&auto=format&q=70" alt="Two shark plushies on a desk chair, photo by Maaren Aurich" loading="lazy">
         <img src="https://images.unsplash.com/photo-1793645966334-78e2752a68ea?w=600&h=400&fit=crop&auto=format&q=70" alt="Front of a longtail boat on a lake, photo by Maaren Aurich" loading="lazy">
-        <img src="https://images.unsplash.com/photo-1771264755537-f46eaac93ad7?w=600&h=400&fit=crop&auto=format&q=70" alt="Village street with lights in the evening, photo by Maaren Aurich" loading="lazy">
     </div>
 
         <p> Alright that was it for now! Thanks alot for visiting my site. 🫶</p>
@@ -218,13 +331,17 @@
 
     <script>
         const np = document.getElementById('now-playing');
+        const npBg = document.getElementById('np-bg');
         const npCover = document.getElementById('np-cover');
         const npLabel = document.getElementById('np-label');
         const npSong = document.getElementById('np-song');
         const npArtist = document.getElementById('np-artist');
 
         function showTrack(track, label) {
-            npCover.src = track.albums && track.albums[0] ? track.albums[0].image : '';
+            const cover = track.albums && track.albums[0] ? track.albums[0].image : '';
+            npCover.hidden = !cover;
+            if (cover && npCover.src !== cover) npCover.src = cover;
+            npBg.style.backgroundImage = cover ? `url("${cover}")` : '';
             npCover.alt = 'Album cover for ' + track.name;
             npLabel.textContent = label;
             npSong.textContent = track.name;
