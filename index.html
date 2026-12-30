@@ -180,7 +180,7 @@
             outline: 2px solid #60a5fa;
             outline-offset: 2px;
         }
-        .projects img {
+        .projects img, .projects video {
             display: block;
             width: calc(100% + 40px);
             max-width: none;
@@ -188,10 +188,10 @@
             aspect-ratio: 3 / 2;
             object-fit: cover;
         }
-        .projects img, .blink {
+        .projects img, .projects video, .blink {
             transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
-        .projects li:hover img, .projects li:hover .blink {
+        .projects li:hover img, .projects li:hover video, .projects li:hover .blink {
             transform: scale(1.05);
         }
         .blink {
@@ -885,7 +885,7 @@
             <span class="meta"><span class="langs"><svg role="img" aria-label="OpenSCAD"><title>OpenSCAD</title><use href="#openscad"/></svg><svg role="img" aria-label="Python"><title>Python</title><use href="#python"/></svg><svg role="img" aria-label="TypeScript"><title>TypeScript</title><use href="#typescript"/></svg></span><span class="buttons"><a href="https://github.com/ssoggytacoman/yamper" target="_blank" rel="noopener noreferrer" aria-label="source: Yamper">source <svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="https://yamper.ssoggy.com" target="_blank" rel="noopener noreferrer" aria-label="visit: Yamper">visit <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
         <li style="--bg: #14532d"><a href="https://github.com/ssoggytacoman/spotifast" target="_blank" rel="noopener noreferrer"><img class="left" src="https://raw.githubusercontent.com/SSoggyTacoMan/spotifast/HEAD/docs/screenshot.png" alt="Spotifast app screenshot" loading="lazy">Spotifast</a> My fork of spotifast (spotify in rust), featuring a more modern design and Spicy Lyrics.
             <span class="meta"><span class="langs"><svg role="img" aria-label="Rust"><title>Rust</title><use href="#rust"/></svg></span><span class="buttons"><a href="https://github.com/ssoggytacoman/spotifast" target="_blank" rel="noopener noreferrer" aria-label="source: Spotifast">source <svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="https://spotifast.ssoggy.com" target="_blank" rel="noopener noreferrer" aria-label="visit: Spotifast">visit <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
-        <li style="--bg: #1e3f8f"><a href="https://github.com/ssoggytacoman/tmx-mac" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/tmx-mac/HEAD/docs/pictures/wheel.jpg" alt="TMX-Mac app showing the steering wheel" loading="lazy">TMX-Mac</a> A macOS driver for the Thrustmaster TMX Steering Wheel.
+        <li style="--bg: #1e3f8f"><a href="https://github.com/ssoggytacoman/tmx-mac" target="_blank" rel="noopener noreferrer"><video id="wheel" src="images/tmx-mac.mp4" poster="images/tmx-mac.webp" muted loop playsinline preload="none" role="img" aria-label="TMX-Mac app with the steering wheel turning"></video>TMX-Mac</a> A macOS driver for the Thrustmaster TMX Steering Wheel.
             <span class="meta"><span class="langs"><svg role="img" aria-label="Swift"><title>Swift</title><use href="#swift"/></svg><svg role="img" aria-label="C"><title>C</title><use href="#c"/></svg><svg role="img" aria-label="C++"><title>C++</title><use href="#cplusplus"/></svg></span><span class="buttons"><a href="https://github.com/ssoggytacoman/tmx-mac" target="_blank" rel="noopener noreferrer" aria-label="source: TMX-Mac">source <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
         <li style="--bg: #0f5a3c"><a href="https://github.com/SSoggyTacoMan/sprig-branch" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/sprig-branch/HEAD/docs/review.png" alt="Sprig Branch review queue screenshot" loading="lazy">Sprig Branch</a> Review queue for Sprig game submissions
             <span class="meta"><span class="langs"><svg role="img" aria-label="TypeScript"><title>TypeScript</title><use href="#typescript"/></svg><svg role="img" aria-label="Astro"><title>Astro</title><use href="#astro"/></svg><svg role="img" aria-label="JavaScript"><title>JavaScript</title><use href="#javascript"/></svg></span><span class="buttons"><a href="https://github.com/SSoggyTacoMan/sprig-branch" target="_blank" rel="noopener noreferrer" aria-label="source: Sprig Branch">source <svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="https://branch.hackclub.dev" target="_blank" rel="noopener noreferrer" aria-label="visit: Sprig Branch">visit <svg aria-hidden="true"><use href="#arrow"/></svg></a></span></span></li>
@@ -1225,6 +1225,12 @@
             const aka = h1.querySelector('.aka');
             aka.classList.add('reveal', 'in');
             aka.style.setProperty('--d', '450ms');
+
+            const wheel = document.getElementById('wheel');
+            new IntersectionObserver(([e]) => {
+                if (e.isIntersecting) wheel.play().catch(() => {});
+                else wheel.pause();
+            }).observe(wheel);
 
             const revealer = new IntersectionObserver(entries => {
                 entries.filter(e => e.isIntersecting).forEach(({ target }, i) => {
