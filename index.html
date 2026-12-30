@@ -117,41 +117,13 @@
             font-size: 1rem;
             color: #a1a1aa;
         }
-        .intro .local-time {
-            --sky: #202b5b;
-            --horizon: #857cc1;
-            display: flex;
-            align-items: center;
-            width: fit-content;
-            margin-top: 9px;
-            padding-left: 12px;
-            border-radius: 9px;
-            overflow: hidden;
-            background: #1d202d;
-            color: #c1c7d9;
-            font-size: 0.875rem;
-        }
         #clock {
-            margin-left: 6px;
-            font-size: 1rem;
+            color: #ffffff;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
-            color: #f3f6ff;
         }
-        .local-time svg {
-            background: linear-gradient(transparent, var(--horizon)), var(--sky);
-            mask-image: linear-gradient(to right, transparent, black 44%);
-        }
-        .local-time[data-sky="day"] {
-            --sky: #459cda;
-            --horizon: #c4edff;
-        }
-        .local-time[data-sky="twilight"] {
-            --sky: #6853a2;
-            --horizon: #ffae73;
-        }
-        [data-sky="night"] .sun, .local-time:not([data-sky="night"]) .moon {
-            display: none;
+        #clock span {
+            display: inline-block;
         }
         a {
             color: #60a5fa;
@@ -1382,19 +1354,7 @@
     </div>
     <h1>Hi! I am Maaren Aurich, <span class="aka">aka @SSoggyTacoMan</span></h1>
     <p class="intro">I'm a teen from the Netherlands, and I have a passion for technology, coding and AI :D
-        <small class="local-time" data-sky="night">my local time: <time id="clock"></time>
-            <svg width="98" height="40" viewBox="0 0 98 40" aria-hidden="true">
-                <circle class="sun" cx="39" cy="15" r="7" fill="#ffefae"/>
-                <g class="moon" fill="#fff4d4">
-                    <path d="M41 6a7 7 0 1 0 6 10A8 8 0 0 1 41 6"/>
-                    <path d="M24 7h1v1h-1zm5 12h1v1h-1zM53 9h1v1h-1zm18-5h1v1h-1zm20 4h1v1h-1z"/>
-                </g>
-                <path fill="#34375b" d="M6 39V24l6-5 6 5v4h5l4-4 5 4v-3h10v-4h5l6-5 6 5h20v-4h14l5-4v26z"/>
-                <path fill="#161c36" d="M6 40V29h12v-3l7 5h9v-3l6-5 6 5v4h2V19h3v-3h3v-3h4v3h3v3h3v10h2V17h3q5-1 5-9 0 8 5 9h3v11h2v-6l7-7 7 7v18z"/>
-                <path stroke="#ffda91" stroke-width="2" d="M39 29v3m14-11v3m5-3v3m-5 3v3m17-10v3m7-3v3m0 4v3m12-6v3m5 2v3"/>
-                <path stroke="#888ed6" d="M26 36h18m4 0h9m8 2h13m4-2h10m-57 2h4m17 0h5"/>
-            </svg>
-        </small></p>
+        <small>my local time: <time id="clock"></time></small></p>
 
     <p class="intro">
         I am interested in <a href="https://github.com/ssoggytacoman" target="_blank" rel="noopener noreferrer">coding <i>💻👍</i></a>,
@@ -2072,11 +2032,13 @@
             if (document.hidden) return;
             const now = Date.now();
             const time = clockFormat.format(now);
-            const hour = Number(time.slice(0, 2));
-            clock.textContent = time;
+            const before = clock.textContent;
             clock.dateTime = time;
-            clock.parentElement.dataset.sky = hour < 6 || hour >= 21 ? 'night'
-                : hour < 8 || hour >= 18 ? 'twilight' : 'day';
+            clock.replaceChildren(...[...time].map((digit, i) => {
+                const node = el('span', '', digit);
+                if (before && before[i] !== digit && !calm.matches) node.animate([{ transform: 'translateY(-70%)', opacity: 0 }, {}], { duration: 400, easing: 'cubic-bezier(0.2, 0.9, 0.2, 1)' });
+                return node;
+            }));
             clockTimer = setTimeout(updateClock, 60000 - now % 60000);
         }
 
