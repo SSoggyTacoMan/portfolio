@@ -290,7 +290,7 @@
     background: center / cover;
     animation: spin 4s linear infinite paused;
 }
-.playing #np-disc {
+.playing.on #np-disc {
     animation-play-state: running;
 }
 #np-disc::after {

@@ -30,7 +30,10 @@ if (!calm.matches) {
     const pauser = new IntersectionObserver(entries => {
         for (const { target, isIntersecting } of entries) target.classList.toggle('away', !isIntersecting);
     });
-    for (const art of document.querySelectorAll('.tidelight, .ai-art, .projects li:first-child')) pauser.observe(art);
+    for (const art of document.querySelectorAll('.projects li')) {
+        art.classList.add('away');
+        pauser.observe(art);
+    }
 
     const tidelight = document.querySelector('.tidelight');
     setInterval(() => document.hidden || tidelight.classList.contains('away') || tidelight.classList.toggle('is-day'), 9000);
@@ -131,7 +134,7 @@ function letItFall() {
         const depth = Math.random();
         return { x: Math.random(), y: Math.random(), size: snow ? 0.8 + depth * 2.4 : 3 + depth * 3, speed: 18 + depth * 42, sway: Math.random() * 6.3, color: colors[Math.floor(Math.random() * colors.length)] };
     });
-    let width, height, frame, last, wind = 0, gust = 0;
+    let width, height, frame, last, inView = false, wind = 0, gust = 0;
 
     const resize = () => {
         width = canvas.width = canvas.offsetWidth;
@@ -140,7 +143,9 @@ function letItFall() {
     new ResizeObserver(resize).observe(canvas);
 
     function step(now) {
-        const dt = Math.min(0.05, (now - last) / 1000);
+        frame = requestAnimationFrame(step);
+        if (now - last < 1000 / 30) return;
+        const dt = Math.min(0.1, (now - last) / 1000);
         last = now;
         wind += (gust - wind) * 0.04;
         ctx.clearRect(0, 0, width, height);
@@ -156,15 +161,22 @@ function letItFall() {
             else ctx.ellipse(f.x * width, f.y * height, f.size, f.size * (0.25 + 0.35 * Math.abs(Math.sin(now / 700 + f.sway))), now / 1500 + f.sway, 0, 6.3);
             ctx.fill();
         }
-        frame = requestAnimationFrame(step);
     }
 
     // the mouse blows it around
-    addEventListener('pointermove', e => gust = (e.clientX / innerWidth - 0.5) * 5, { passive: true });
-    new IntersectionObserver(([e]) => {
+    addEventListener('pointermove', e => {
+        if (inView) gust = (e.clientX / innerWidth - 0.5) * 5;
+    }, { passive: true });
+    function update() {
         cancelAnimationFrame(frame);
-        if (!e.isIntersecting) return;
+        if (!inView || document.hidden || calm.matches) return;
         last = performance.now();
         frame = requestAnimationFrame(step);
+    }
+    new IntersectionObserver(([e]) => {
+        inView = e.isIntersecting;
+        update();
     }).observe(canvas);
+    document.addEventListener('visibilitychange', update);
+    calm.addEventListener('change', update);
 }

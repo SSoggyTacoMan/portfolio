@@ -253,9 +253,6 @@
 .projects .tidelight.is-day {
     color: #14222a;
 }
-.away, .away * {
-    animation-play-state: paused !important;
-}
 .tidelight > a, .tidelight .langs svg {
     color: inherit;
     fill: currentColor;

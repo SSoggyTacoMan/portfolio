@@ -73,6 +73,7 @@
     color: #a1a1aa;
 }
 .heat {
+    contain: layout;
     display: grid;
     grid-template-rows: 1.4rem repeat(7, auto);
     grid-auto-columns: minmax(0, 1fr);
@@ -93,12 +94,9 @@
     aspect-ratio: 1;
     border-radius: 3px;
     background: #1c1c20;
-    opacity: 0;
 }
-.heat.seen i {
-    opacity: 1;
-    animation: cell 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
-    animation-delay: calc((var(--col) - var(--skip, 0) + var(--row)) * 16ms);
+.heat.seen {
+    animation: cell 0.6s ease-out backwards;
 }
 .heat i:hover {
     outline: 2px solid #ffffff;
@@ -118,7 +116,7 @@
 @keyframes cell {
     from {
         opacity: 0;
-        scale: 0;
+        translate: 0 8px;
     }
 }
 .profile {

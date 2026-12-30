@@ -261,6 +261,11 @@ ul {
     }
 }
 
+.motion-paused *, .motion-paused *::before, .motion-paused *::after,
+.away, .away *, .away::before, .away::after, .away *::before, .away *::after {
+    animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
         animation: none !important;

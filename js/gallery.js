@@ -173,7 +173,13 @@ for (const img of photos) {
     const slot = img.parentElement;
     slotObserver.observe(slot);
     slot.addEventListener('click', () => openPhoto(slot.firstElementChild));
-    slot.addEventListener('pointerenter', () => new Image().src = full(slot.firstElementChild));
+    let preload;
+    slot.addEventListener('pointerenter', () => {
+        preload = setTimeout(() => {
+            if (!calm.matches && !document.hidden) new Image().src = full(slot.firstElementChild);
+        }, 300);
+    });
+    slot.addEventListener('pointerleave', () => clearTimeout(preload));
 }
 viewer.addEventListener('click', closePhoto);
 viewer.addEventListener('cancel', e => {

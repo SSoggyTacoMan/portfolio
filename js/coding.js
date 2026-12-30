@@ -86,13 +86,19 @@ async function loadCommits() {
     heat.addEventListener('pointerover', e => label.textContent = e.target.dataset.day || record);
     heat.addEventListener('pointerleave', () => label.textContent = record);
 
+    let ripple = [];
     heat.addEventListener('click', e => {
         if (!e.target.dataset.day || calm.matches) return;
+        ripple.forEach(animation => animation.cancel());
+        ripple = [];
         const at = cell => [+cell.style.getPropertyValue('--col'), +cell.style.getPropertyValue('--row')];
         const [x, y] = at(e.target);
-        for (const cell of heat.querySelectorAll('i')) {
+        const visible = [...heat.querySelectorAll('i')].filter(cell => cell.getClientRects().length);
+        for (const cell of visible) {
             const [cx, cy] = at(cell);
-            cell.animate([{}, { transform: 'scale(1.5)', filter: 'brightness(1.8)' }, {}], { duration: 450, delay: Math.hypot(cx - x, cy - y) * 28, easing: 'ease-out' });
+            const distance = Math.hypot(cx - x, cy - y);
+            if (distance > 5) continue;
+            ripple.push(cell.animate([{}, { transform: 'scale(1.35)', opacity: 0.5 }, {}], { duration: 350, delay: distance * 28, easing: 'ease-out' }));
         }
     });
 
