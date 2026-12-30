@@ -44,6 +44,28 @@
         p {
             max-width: 690px;
         }
+        .intro {
+            max-width: none;
+            margin: 0 0 1rem;
+            font-size: 1.25rem;
+            line-height: 1.5;
+            text-wrap: pretty;
+        }
+        .intro a {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .intro i {
+            font-size: 0.8em;
+            font-style: normal;
+            letter-spacing: -0.08em;
+            white-space: nowrap;
+        }
+        .intro small {
+            display: block;
+            font-size: 1rem;
+            color: #a1a1aa;
+        }
         a {
             color: #60a5fa;
             text-decoration: none;
@@ -261,7 +283,12 @@
             grid-row: span 2;
             aspect-ratio: auto;
         }
+        .photo-grid .big {
+            grid-area: span 2 / span 2;
+            aspect-ratio: auto;
+        }
         .footer {
+            max-width: none;
             margin-top: 3rem;
             font-size: 0.9rem;
             color: #a1a1aa;
@@ -312,13 +339,13 @@
 </head>
 <body>
     <h1>Hi! I am Maaren Aurich, aka @SSoggyTacoMan</h1>
-    <p>I'm a teen from the Netherlands, and I have a passion for technology, coding and AI :D</p>
+    <p class="intro">I'm a teen from the Netherlands, and I have a passion for technology, coding and AI :D</p>
 
-    <p>
-        I am interested in <a href="https://github.com/ssoggytacoman" target="_blank" rel="noopener noreferrer">coding 💻👍</a>, 
-        <a href="https://unsplash.com/@maaren" target="_blank" rel="noopener noreferrer">photography 📷✌️</a>, 
-        and I listen to ALOT of music 🎧🥹
-        (go check it out on my <a href="https://stats.fm/ssoggytacoman" target="_blank" rel="noopener noreferrer">stats.fm page 🙏</a>).
+    <p class="intro">
+        I am interested in <a href="https://github.com/ssoggytacoman" target="_blank" rel="noopener noreferrer">coding <i>💻👍</i></a>, 
+        <a href="https://unsplash.com/@maaren" target="_blank" rel="noopener noreferrer">photography <i>📷✌️</i></a>, 
+        and I listen to ALOT of music <i>🎧🥹</i>
+        <small>(go check it out on my <a href="https://stats.fm/ssoggytacoman" target="_blank" rel="noopener noreferrer">stats.fm page <i>🙏</i></a>).</small>
     </p>
 
     <a id="now-playing" href="https://stats.fm/ssoggytacoman" target="_blank" rel="noopener noreferrer">
@@ -336,7 +363,7 @@
 
     <h2>Stuff I've Built</h2>
     <ul class="projects">
-        <li style="--bg: #a3542f"><a href="https://github.com/ssoggytacoman/yamper" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/yamper/HEAD/hardware/images/front.jpg" alt="Yamper robot, front view" loading="lazy">Yamper</a> A small AI voice robot, 3D printed, running on a Raspberry Pi Zero 2 W for V1 and ESP32 for V2.</li>
+        <li style="--bg: #a8480f"><a href="https://github.com/ssoggytacoman/yamper" target="_blank" rel="noopener noreferrer"><img src="images/yamper.webp" alt="Render of Yamper V2, an orange robot with two screen eyes" loading="lazy">Yamper</a> A small AI voice robot, 3D printed, running on a Raspberry Pi Zero 2 W for V1 and ESP32 for V2.</li>
         <li style="--bg: #14532d"><a href="https://github.com/ssoggytacoman/spotifast" target="_blank" rel="noopener noreferrer"><img class="left" src="https://raw.githubusercontent.com/SSoggyTacoMan/spotifast/HEAD/docs/screenshot.png" alt="Spotifast app screenshot" loading="lazy">Spotifast</a> My fork of spotifast (spotify in rust), featuring a more modern design and Spicy Lyrics.</li>
         <li style="--bg: #1e3f8f"><a href="https://github.com/ssoggytacoman/tmx-mac" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/tmx-mac/HEAD/docs/pictures/wheel.jpg" alt="TMX-Mac app showing the steering wheel" loading="lazy">TMX-Mac</a> A macOS driver for the Thrustmaster TMX Steering Wheel.</li>
         <li style="--bg: #0f5a3c"><a href="https://github.com/SSoggyTacoMan/sprig-branch" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/SSoggyTacoMan/sprig-branch/HEAD/docs/review.png" alt="Sprig Branch review queue screenshot" loading="lazy">Sprig Branch</a> Review queue for Sprig game submissions</li>
@@ -345,7 +372,7 @@
         <li style="--bg: #143d85"><a href="https://github.com/SSoggyTacoMan/ssoggy-symbian" target="_blank" rel="noopener noreferrer"><img src="images/symbian.webp" alt="Symchat, Symspot and Symbiscord screens" loading="lazy">SSoggySymbian</a> A collection of 7 apps ported to Symbian, for my Nokia N8 from like 2010.</li>
         <li style="--bg: #0d5450"><a href="https://github.com/SSoggyTacoMan/spicy-lyrics-android" target="_blank" rel="noopener noreferrer"><img src="images/spicy-lyrics.webp" alt="Spicy Lyrics on a WearOS watch: player, lyrics and queue" loading="lazy">Spicy Lyrics (Android)</a> My fork of Spicy Lyrics for Android, including Spotify integration and WearOS app.</li>
         <li style="--bg: #3f444f"><a href="https://github.com/SSoggyTacoMan/online-beleggers-academie" target="_blank" rel="noopener noreferrer"><img src="images/online-beleggers-academie.webp" alt="Budget planner with sample data" loading="lazy">Online Beleggers Academie</a> A platform for financial education and investment management which I made for a client.</li>
-        <li style="--bg: #8a5a12"><a href="https://github.com/SSoggyTacoMan/chicen-nugget-bot" target="_blank" rel="noopener noreferrer"><img src="images/chicen-nugget.webp" alt="Close-up of the Chicen Nugget Bot icon" loading="lazy">Chicen Nugget Bot</a> A Slack App that functions as an AI Agent. Can do alot of stuff.</li>
+        <li style="--bg: #8f1a14"><a href="https://github.com/SSoggyTacoMan/chicen-nugget-bot" target="_blank" rel="noopener noreferrer"><img src="images/chicen-nugget.webp" alt="The Chicen Nugget Bot nugget" loading="lazy">Chicen Nugget Bot</a> A Slack App that functions as an AI Agent. Can do alot of stuff.</li>
         <li style="--bg: #34506e"><a href="https://github.com/SSoggyTacoMan/portfolio" target="_blank" rel="noopener noreferrer"><img src="images/portfolio.webp" alt="Screenshot of this site" loading="lazy">My Portfolio</a> This very advanced site you are looking at right now.</li>
         <li style="--bg: #24292f"><a href="https://github.com/ssoggytacoman" target="_blank" rel="noopener noreferrer">My GitHub Profile</a> All my other repos are here, go check em out!</li>
     </ul>
@@ -381,16 +408,24 @@
 <p>i think that's about it? unless we are gonna be counting stuff like "amazon echo dot 😂✌️"</p>
     <p class="photo-caption">Some of my photos from Unsplash</p>
     <div class="photo-grid">
-        <img class="tall" src="https://images.unsplash.com/photo-1771264755537-f46eaac93ad7?w=600&h=820&fit=crop&auto=format&q=70" alt="Village street with lights in the evening, photo by Maaren Aurich" loading="lazy">
-        <img src="https://images.unsplash.com/photo-1793645965344-3de45ee5cb36?w=600&h=400&fit=crop&auto=format&q=70" alt="Bangkok Air plane on the runway, photo by Maaren Aurich" loading="lazy">
+        <img class="big" src="https://images.unsplash.com/photo-1793645966196-08a6fd1506b0?w=1000&h=680&fit=crop&auto=format&q=70" alt="Plane flying past a golden temple on a hill, photo by Maaren Aurich" loading="lazy">
+        <img class="tall" src="https://images.unsplash.com/photo-1793645973271-cc39522008ec?w=600&h=820&fit=crop&auto=format&q=70" alt="Green guardian statue at the Grand Palace in Bangkok, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1785180233690-d50bd4035f21?w=600&h=400&fit=crop&auto=format&q=70" alt="Flames and light beams at a ski show at night, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1793645967066-fd6ac7f94378?w=600&h=400&fit=crop&auto=format&q=70" alt="Tuk-tuk driving through Bangkok, photo by Maaren Aurich" loading="lazy">
         <img src="https://images.unsplash.com/photo-1785175763455-4d9c4f4ce342?w=600&h=400&fit=crop&auto=format&q=70" alt="Dog lying in the sand, photo by Maaren Aurich" loading="lazy">
         <img class="tall" src="https://images.unsplash.com/photo-1793646102611-e536cd58b90c?w=600&h=820&fit=crop&auto=format&q=70" alt="Sea foam on the beach under a bright sun, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1793645957769-cff89066fde6?w=600&h=400&fit=crop&auto=format&q=70" alt="Red pedestrian light counting down at 67, photo by Maaren Aurich" loading="lazy">
+        <img class="tall" src="https://images.unsplash.com/photo-1771264755537-f46eaac93ad7?w=600&h=820&fit=crop&auto=format&q=70" alt="Village street with lights in the evening, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1793645969696-c7d46c174cc7?w=600&h=400&fit=crop&auto=format&q=70" alt="Elephant spraying water, photo by Maaren Aurich" loading="lazy">
         <img src="https://images.unsplash.com/photo-1793646065066-d3e874d33aed?w=600&h=400&fit=crop&auto=format&q=70" alt="Two shark plushies on a desk chair, photo by Maaren Aurich" loading="lazy">
-        <img src="https://images.unsplash.com/photo-1793645966334-78e2752a68ea?w=600&h=400&fit=crop&auto=format&q=70" alt="Front of a longtail boat on a lake, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1773432682150-2a9ab6f4e35a?w=600&h=400&fit=crop&auto=format&q=70" alt="Halo around the sun above a ski slope, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1793645964650-8f004f013f5d?w=600&h=400&fit=crop&auto=format&q=70" alt="Lamp by the river at sunset, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1778855962493-1abef557e0b5?w=600&h=400&fit=crop&auto=format&q=70" alt="Golden fountain lit up at night, photo by Maaren Aurich" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1793645973620-f47a20765982?w=600&h=400&fit=crop&auto=format&q=70" alt="Monkey eating a banana, photo by Maaren Aurich" loading="lazy">
     </div>
 
         <p> Alright that was it for now! Thanks alot for visiting my site. 🫶</p>
-    <p class="footer">Still a work in progress, maybe more coming soon :D (Last updated: 2026-12-30)</p>
+    <p class="footer">Still a work in progress, maybe more coming soon :D (Last updated: <span id="updated">2026-12-30</span><span id="built" hidden>, built from commit <a id="commit" target="_blank" rel="noopener noreferrer"></a></span>)</p>
 
     <script>
         const np = document.getElementById('now-playing');
@@ -446,6 +481,22 @@
 
         updateNowPlaying();
         setInterval(updateNowPlaying, 30000);
+
+        async function updateFooter() {
+            try {
+                const res = await fetch('https://api.github.com/repos/SSoggyTacoMan/portfolio/commits/main');
+                if (!res.ok) return;
+                const { sha, html_url, commit } = await res.json();
+                const date = new Date(commit.committer.date).toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
+                const link = document.getElementById('commit');
+                link.href = html_url;
+                link.textContent = sha.slice(0, 7);
+                document.getElementById('updated').textContent = date;
+                document.getElementById('built').hidden = false;
+            } catch (e) {}
+        }
+
+        updateFooter();
     </script>
 </body>
 </html>
