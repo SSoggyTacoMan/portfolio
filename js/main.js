@@ -37,3 +37,16 @@ async function updateFooter() {
 }
 
 updateFooter();
+
+const moreProjects = document.querySelector('.more-projects');
+const summary = moreProjects.querySelector('summary');
+const collapse = el('button', '', 'show less');
+collapse.type = 'button';
+collapse.addEventListener('click', () => {
+    const top = collapse.getBoundingClientRect().top;
+    moreProjects.open = false;
+    summary.focus({ preventScroll: true });
+    // Keep the toggle under the same finger after removing nine cards.
+    window.scrollBy(0, summary.getBoundingClientRect().top - top);
+});
+moreProjects.append(collapse);

@@ -331,3 +331,53 @@
         translate: none;
     }
 }
+
+.more-projects {
+    margin-top: 14px;
+}
+.more-projects summary, .more-projects button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: #1c1c20;
+    color: #e4e4e7;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    transition: background 180ms;
+}
+.more-projects summary::-webkit-details-marker,
+.more-projects:not([open]) summary span:last-child,
+.more-projects[open] summary span:first-child {
+    display: none;
+}
+.more-projects summary::after, .more-projects button::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid #60a5fa;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 230ms ease;
+}
+.more-projects[open] summary::after, .more-projects button::after {
+    transform: translateY(2px) rotate(225deg);
+}
+.more-projects .projects, .more-projects button {
+    margin-top: 14px;
+}
+.more-projects summary:hover, .more-projects button:hover {
+    background: #29292f;
+}
+.more-projects summary:focus-visible, .more-projects button:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 3px;
+}
