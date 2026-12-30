@@ -20,6 +20,18 @@ document.getElementById('slides').addEventListener('scroll', () => {
 
 const artwork = new Map();
 let visible, renderer, loaded, frame, last, nearby = false, disabled = false;
+// Wait until the opening shutter settles before compiling WebGL shaders in Safari.
+let warmTimer = setTimeout(() => {
+    warmTimer = null;
+    sync();
+}, 1100);
+function wake() {
+    if (!warmTimer) return;
+    clearTimeout(warmTimer);
+    warmTimer = null;
+    sync();
+}
+document.getElementById('music').addEventListener('pointerdown', wake, { once: true, passive: true });
 
 function stop() {
     cancelAnimationFrame(frame);
@@ -46,13 +58,15 @@ function paint(item) {
 function draw(now) {
     try {
         const current = artwork.get(visible);
+        let painted = false;
         if (current && (last === null || now - last >= 1000 / 30 - 1)) {
             if (last !== null) current.time += Math.min(now - last, 80) / 1000;
             paint(current);
             last = now;
+            painted = true;
         }
-        // Prepare one incoming slide at a time before the first swipe.
-        const next = [...artwork.values()].find(item => !item.canvas.isConnected);
+        // Prepare one incoming slide on a separate frame so WebGL never stalls a swipe or intro.
+        const next = !painted && [...artwork.values()].find(item => !item.canvas.isConnected);
         if (next) paint(next);
         frame = current || next ? requestAnimationFrame(draw) : null;
     } catch {
@@ -66,11 +80,11 @@ async function sync() {
         if (calm.matches) for (const item of artwork.values()) item.canvas.remove();
         return;
     }
-    if (resumeTimer || !artwork.size || frame != null) return;
+    if (warmTimer || resumeTimer || !artwork.size || frame != null) return;
     try {
         if (!renderer) {
             const { Kawarp } = await import('./vendor/kawarp/index.js');
-            if (resumeTimer || disabled || document.hidden || !nearby || calm.matches || renderer) return;
+            if (warmTimer || resumeTimer || disabled || document.hidden || !nearby || calm.matches || renderer) return;
             renderer = new Kawarp(buffer, {
                 blurPasses: 6, saturation: 1.65, transitionDuration: 0
             });

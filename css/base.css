@@ -17,11 +17,14 @@ body {
     z-index: -1;
     overflow: hidden;
 }
-.hero img, .hero canvas, .hero::after {
+.hero picture, .hero img, .hero canvas, .hero::after {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+}
+.hero picture {
+    display: block;
 }
 .hero img {
     object-fit: cover;
@@ -29,23 +32,25 @@ body {
 }
 .hero::after {
     content: "";
-    background: linear-gradient(rgba(17, 17, 19, 0) 35%, rgba(17, 17, 19, 0.72) 70%, #111113);
+    background:
+        linear-gradient(rgba(17, 17, 19, 0.45), transparent 24%),
+        linear-gradient(rgba(17, 17, 19, 0) 35%, rgba(17, 17, 19, 0.72) 70%, #111113);
 }
 @supports (animation-timeline: scroll()) {
-    .hero img {
-        animation: settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1), drift linear both;
-        animation-timeline: auto, scroll(root);
-        animation-range: normal, 0 460px;
+    .hero picture {
+        animation: drift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 460px;
     }
 }
 @keyframes settle {
     from {
-        scale: 1.18;
+        transform: scale(1.18);
     }
 }
 @keyframes drift {
     to {
-        translate: 0 25%;
+        transform: translateY(25%);
     }
 }
 h1, h2 {
@@ -66,8 +71,9 @@ h1 {
         z-index: 1;
         inset: 0 0 50%;
         background: #111113;
+        pointer-events: none;
         transform-origin: top;
-        scale: 1 0;
+        transform: scaleY(0);
         animation: shutter 880ms cubic-bezier(.76, 0, .14, 1) backwards;
     }
     .hero picture::after {
@@ -99,9 +105,9 @@ h1 {
     }
 }
 @keyframes shutter {
-    from { scale: 1 1; }
-    24% { scale: 1 0.96; }
-    to { scale: 1 0; }
+    from { transform: scaleY(1); }
+    24% { transform: scaleY(0.96); }
+    to { transform: scaleY(0); }
 }
 @keyframes greeting-in {
     from {
@@ -214,8 +220,7 @@ ul {
 @keyframes rise {
     from {
         opacity: 0;
-        translate: 0 50px;
-        scale: 0.94;
+        transform: translateY(50px) scale(0.94);
     }
 }
 @keyframes photo-rise {
@@ -320,7 +325,9 @@ ul {
         height: calc(var(--photo-height) + 154px);
     }
     .hero::after {
-        background: linear-gradient(transparent 25%, #111113ad calc(var(--photo-height) + 12px), #111113 98%);
+        background:
+            linear-gradient(rgba(17, 17, 19, 0.45), transparent 28%),
+            linear-gradient(transparent 25%, #111113ad calc(var(--photo-height) + 12px), #111113 98%);
     }
     h1 {
         font-size: min(12vw, 3.75rem);
@@ -367,7 +374,7 @@ ul {
 }
 
 .motion-paused *, .motion-paused *::before, .motion-paused *::after,
-.away, .away *, .away::before, .away::after, .away *::before, .away *::after {
+.away *, .away::before, .away::after, .away *::before, .away *::after {
     animation-play-state: paused !important;
 }
 
@@ -391,16 +398,8 @@ ul {
     line-height: 1.4;
     text-align: right;
     text-wrap: balance;
-    text-shadow: 0 1px 4px #000b;
+    text-shadow: 0 1px 3px #000c, 0 0 12px #0008;
     animation: intro-in 450ms 500ms backwards;
-}
-.banner-caption::before {
-    content: "";
-    position: absolute;
-    inset: -14px -8px;
-    z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(ellipse at right, #000a, transparent 78%);
 }
 .banner-caption::after, .viewer-caption::after {
     content: " ↗";
