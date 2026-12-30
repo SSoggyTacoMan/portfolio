@@ -128,6 +128,7 @@ function letItFall() {
     const season = ['winter', 'spring', 'summer', 'autumn'][Math.floor((new Date().getMonth() + 1) % 12 / 3)];
     if (season === 'summer') return;
     const snow = season === 'winter';
+    if (snow && !document.querySelector('.hero.snowy')) return;
     const colors = { winter: ['#ffffff'], spring: ['#f9c6d3', '#fbdde4'], autumn: ['#c8641e', '#a8441a', '#d99a2b'] }[season];
     const canvas = document.getElementById('season');
     const ctx = canvas.getContext('2d');

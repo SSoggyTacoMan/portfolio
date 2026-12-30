@@ -14,10 +14,58 @@
 </head>
 <body>
     <div class="hero">
-        <picture>
-            <source media="(max-width: 640px)" srcset="https://images.unsplash.com/photo-1771264755517-d40d951373b4?w=900&h=800&fit=crop&auto=format&q=60">
-            <img src="https://images.unsplash.com/photo-1771264755517-d40d951373b4?w=1800&h=828&fit=crop&auto=format&q=60" srcset="https://images.unsplash.com/photo-1771264755517-d40d951373b4?w=1400&h=644&fit=crop&auto=format&q=60 1400w, https://images.unsplash.com/photo-1771264755517-d40d951373b4?w=1800&h=828&fit=crop&auto=format&q=60 1800w, https://images.unsplash.com/photo-1771264755517-d40d951373b4?w=2600&h=1196&fit=crop&auto=format&q=60 2600w" sizes="100vw" alt="" fetchpriority="high">
-        </picture>
+        <noscript><img src="https://images.unsplash.com/photo-1771264755517-d40d951373b4?w=1800&h=828&fit=crop&auto=format&q=60" alt=""></noscript>
+        <script>
+            // Choose before requesting the image so only one banner downloads.
+            (() => {
+                const snowy = [
+                    '1771264755517-d40d951373b4', '1771264755451-a40589bef351',
+                    '1785180233511-775c9944e288', '1785180461050-536f1c510d05',
+                    '1785180233726-b709d21fe1db', '1771264756170-ffbe0d576e28',
+                    '1773432682150-2a9ab6f4e35a',
+                ];
+                const photos = [
+                    ...snowy,
+                    '1773433198769-dfb14ee5af7f', '1793645969156-743bb0df3f76',
+                    '1793645972961-4f9343e35f1f', '1793645966334-78e2752a68ea',
+                    '1793645978901-249e8577107e', '1793645965448-e97a1d99c111',
+                    '1793645969817-c0cdf5b4d066', '1793645969334-b8fdd0024607',
+                    '1793645960509-6e85a7323f77', '1785180522044-aaa6fdec7b6e',
+                    '1785175895564-1abacec57bf4', '1779107417528-2d88b48fbb75',
+                    '1773433184253-072b947e23d8', '1773432682280-21c63a0fa6c8',
+                    '1793645967066-fd6ac7f94378', '1793646102611-e536cd58b90c',
+                    '1778855962493-1abef557e0b5',
+                ];
+                let seen = [];
+                try { seen = (localStorage.getItem('banners') || '').split(',').filter(id => photos.includes(id)); } catch {}
+                if (seen.length >= photos.length) seen = seen.slice(-1);
+                const choices = photos.filter(id => !seen.includes(id));
+                const id = choices[Math.floor(Math.random() * choices.length)];
+                const hero = document.querySelector('.hero');
+                const picture = document.createElement('picture');
+                const mobile = document.createElement('source');
+                const image = new Image();
+                picture.append(mobile, image);
+                mobile.media = '(max-width: 640px)';
+                image.alt = '';
+                image.fetchPriority = 'high';
+                image.sizes = '100vw';
+                function show(photo) {
+                    hero.classList.toggle('snowy', snowy.includes(photo));
+                    const url = (w, h) => `https://images.unsplash.com/photo-${photo}?w=${w}&h=${h}&fit=crop&auto=format&q=60`;
+                    mobile.srcset = url(900, 800);
+                    image.srcset = [1400, 1800, 2600].map(w => url(w, w * 0.46) + ' ' + w + 'w').join(', ');
+                    image.src = url(1800, 828);
+                }
+                image.onerror = () => {
+                    image.onerror = null;
+                    show(id === snowy[0] ? snowy[1] : snowy[0]);
+                };
+                show(id);
+                hero.prepend(picture);
+                try { localStorage.setItem('banners', [...seen, id].join(',')); } catch {}
+            })();
+        </script>
         <canvas id="season" aria-hidden="true"></canvas>
     </div>
     <h1>Hi! I am Maaren Aurich</h1>
