@@ -1,7 +1,7 @@
 .coding {
     display: flex;
     align-items: center;
-    gap: 56px;
+    gap: clamp(28px, 6vw, 56px);
 }
 .hours {
     flex: none;

@@ -2,7 +2,7 @@
     margin: 2.2rem 0 0;
 }
 .music.loading {
-    min-height: 361px;
+    min-height: 374px;
 }
 .slides {
     position: relative;
@@ -18,21 +18,23 @@
     display: none;
 }
 .slide {
-    will-change: transform;
     display: none;
     position: relative;
     overflow: hidden;
     flex: 0 0 100%;
     box-sizing: border-box;
-    min-height: 307px;
+    min-height: 320px;
     align-items: center;
-    gap: 32px;
-    padding: 28px;
+    gap: clamp(18px, 3.2vw, 32px);
+    padding: clamp(20px, 3vw, 28px);
     border-radius: 16px;
     scroll-snap-align: start;
     scroll-snap-stop: always;
     background: #1c1c20;
     color: #ffffff;
+}
+.slide.on, .slides.sliding .slide {
+    will-change: transform;
 }
 .slide:hover {
     text-decoration: none;
@@ -96,8 +98,8 @@
 .top-cover {
     position: relative;
     flex: none;
-    width: 220px;
-    height: 220px;
+    width: clamp(150px, 24vw, 220px);
+    height: clamp(150px, 24vw, 220px);
     object-fit: cover;
     border-radius: 6px;
 }
@@ -105,7 +107,7 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-top: 8px;
+    margin-top: 6px;
     line-height: 1.25;
 }
 .songs .row img {
@@ -138,30 +140,39 @@
 }
 .artists .rows {
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
+    gap: clamp(8px, 1.8vw, 16px);
     margin-top: 10px;
 }
 .artists .row {
+    flex: 1 1 0;
     min-width: 0;
     text-align: center;
     line-height: 1.25;
+}
+.artists .row:first-child {
+    flex: 1.38 1 0;
 }
 .artists .rank {
     display: none;
 }
 .artists .row img {
     display: block;
-    width: 116px;
-    height: 116px;
-    margin: 0 auto 8px;
+    width: min(116px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+    margin: min(44px, 38%) auto 8px;
     object-fit: cover;
     border-radius: 50%;
 }
 .artists .row:first-child img {
-    width: 160px;
-    height: 160px;
+    width: min(160px, 100%);
+    height: auto;
+    margin-top: 0;
+}
+.artists .name b {
+    font-size: clamp(0.84rem, 1.6vw, 1rem);
 }
 .controls {
     display: flex;
@@ -242,21 +253,24 @@
         transform: none;
     }
 }
+#now-playing {
+    --cover-size: clamp(160px, 24vw, 220px);
+}
 .np-art {
     position: relative;
     flex: none;
-    width: 220px;
-    height: 220px;
+    width: var(--cover-size);
+    height: var(--cover-size);
     transition: width 0.8s;
 }
 .playing .np-art {
-    width: 310px;
+    width: calc(var(--cover-size) * 1.41);
 }
 .np-art img {
     position: relative;
     display: block;
-    width: 220px;
-    height: 220px;
+    width: var(--cover-size);
+    height: var(--cover-size);
     object-fit: cover;
     border-radius: 6px;
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
@@ -279,8 +293,8 @@
     position: absolute;
     top: 6px;
     right: 6px;
-    width: 208px;
-    height: 208px;
+    width: calc(var(--cover-size) - 12px);
+    height: calc(var(--cover-size) - 12px);
     border-radius: 50%;
     background: repeating-radial-gradient(#0b0b0c 0 2px, #1d1d20 3px 4px);
 }
@@ -378,10 +392,10 @@
         width: 100%;
     }
     .totals b {
-        font-size: 2rem;
+        font-size: clamp(1.65rem, 7.5vw, 2rem);
     }
     .slide-body .totals {
-        gap: 24px 28px;
+        gap: 16px 24px;
     }
     .songs .row, .artists .row {
         display: flex;
@@ -404,21 +418,16 @@
         flex: 1;
         min-width: 0;
     }
+    .artists .name b {
+        font-size: 1rem;
+    }
     .songs .row img, .artists .row img, .artists .row:first-child img {
         width: 44px;
         height: 44px;
         margin: 0;
     }
-    .np-art, .np-art img {
-        width: var(--cover-size);
-        height: var(--cover-size);
-    }
     .playing .np-art {
         width: calc(var(--cover-size) * 1.4);
-    }
-    .np-record {
-        width: calc(var(--cover-size) - 12px);
-        height: calc(var(--cover-size) - 12px);
     }
 }
 
@@ -489,6 +498,7 @@
     top: calc(100% + 15px);
     right: -8px;
     min-width: 155px;
+    max-width: calc(100vw - 56px);
     background: #1c1c22;
     border: 1px solid #ffffff24;
     border-radius: 14px;

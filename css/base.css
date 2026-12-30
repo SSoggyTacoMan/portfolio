@@ -382,21 +382,25 @@ ul {
     position: absolute;
     top: clamp(6px, 1.5vw, 18px);
     right: clamp(8px, 2vw, 26px);
+    max-width: calc(100% - 2 * clamp(8px, 2vw, 26px));
+    box-sizing: border-box;
     padding: 10px;
     z-index: 1;
     color: #fff;
     font-size: clamp(0.8125rem, 1.1vw, 0.9rem);
     line-height: 1.4;
+    text-align: right;
+    text-wrap: balance;
     text-shadow: 0 1px 4px #000b;
     animation: intro-in 450ms 500ms backwards;
 }
 .banner-caption::before {
     content: "";
     position: absolute;
-    inset: -20px 0;
+    inset: -14px -8px;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(ellipse, #000a, transparent 75%);
+    background: radial-gradient(ellipse at right, #000a, transparent 78%);
 }
 .banner-caption::after, .viewer-caption::after {
     content: " ↗";
