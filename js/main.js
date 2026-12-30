@@ -1,0 +1,39 @@
+import { calm, el } from './shared.js';
+
+const clock = document.getElementById('clock');
+const clockFormat = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' });
+
+let clockTimer;
+function updateClock() {
+    clearTimeout(clockTimer);
+    if (document.hidden) return;
+    const now = Date.now();
+    const time = clockFormat.format(now);
+    const before = clock.textContent;
+    clock.dateTime = time;
+    clock.replaceChildren(...[...time].map((digit, i) => {
+        const node = el('span', '', digit);
+        if (before && before[i] !== digit && !calm.matches) node.animate([{ transform: 'translateY(-70%)', opacity: 0 }, {}], { duration: 400, easing: 'cubic-bezier(0.2, 0.9, 0.2, 1)' });
+        return node;
+    }));
+    clockTimer = setTimeout(updateClock, 60000 - now % 60000);
+}
+
+updateClock();
+document.addEventListener('visibilitychange', updateClock);
+
+async function updateFooter() {
+    try {
+        const res = await fetch('https://api.github.com/repos/SSoggyTacoMan/portfolio/commits/main');
+        if (!res.ok) return;
+        const { sha, html_url, commit } = await res.json();
+        const date = new Date(commit.committer.date).toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
+        const link = document.getElementById('commit');
+        link.href = html_url;
+        link.textContent = sha.slice(0, 7);
+        document.getElementById('updated').textContent = date;
+        document.getElementById('built').hidden = false;
+    } catch (e) {}
+}
+
+updateFooter();

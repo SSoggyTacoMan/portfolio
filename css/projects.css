@@ -1,0 +1,336 @@
+.projects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.projects li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0 20px 20px;
+    border-radius: 12px;
+    background: var(--bg, #1c1c20);
+}
+.projects li.tilting {
+    will-change: transform;
+}
+.glow {
+    position: absolute;
+    top: -260px;
+    left: -260px;
+    z-index: 1;
+    width: 520px;
+    height: 520px;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+.tilting .glow {
+    opacity: 1;
+}
+.projects li > a {
+    display: block;
+    padding-top: 16px;
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+.projects li > a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+.projects li > a:focus-visible {
+    outline: none;
+}
+.projects li:has(> a:focus-visible) {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+}
+.projects img, .projects video {
+    display: block;
+    width: calc(100% + 40px);
+    max-width: none;
+    margin: -16px -20px 16px;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+.projects img, .projects video, .blink {
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.projects li:hover img, .projects li:hover video, .projects li:hover .blink {
+    transform: scale(1.05);
+}
+.blink {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    fill: #101416;
+    opacity: 0;
+    animation: blink 4.5s step-end infinite;
+}
+.blink .lid {
+    fill: none;
+    stroke: #f4f4f2;
+    stroke-width: 10;
+}
+@keyframes blink {
+    0%, 48%, 52%, 100% {
+        opacity: 0;
+    }
+    45%, 49.5% {
+        opacity: 1;
+    }
+}
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 16px;
+}
+.langs {
+    display: flex;
+    gap: 12px;
+}
+.langs svg {
+    position: relative;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    fill: #ffffff;
+    transition: transform 0.3s cubic-bezier(0.2, 2, 0.4, 1);
+}
+.langs svg:hover {
+    transform: scale(1.35) rotate(-8deg);
+}
+.buttons {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+.buttons a, .profile .buttons > span {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.32);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s;
+}
+.buttons a:hover, .profile:hover .buttons > span {
+    background: #ffffff;
+    color: #111113;
+    text-decoration: none;
+}
+.buttons svg {
+    width: 14px;
+    height: 14px;
+    overflow: hidden;
+}
+.buttons use {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.buttons a:hover use, .profile:hover use {
+    animation: fly 0.45s cubic-bezier(0.6, 0, 0.2, 1);
+}
+@keyframes fly {
+    49% {
+        transform: translate(100%, -100%);
+    }
+    50% {
+        transform: translate(-100%, 100%);
+    }
+}
+.status {
+    margin: 1.2rem 0 0;
+    font-size: 0.9rem;
+    color: #a1a1aa;
+}
+
+.ai-art {
+    container-type: inline-size;
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: calc(100% + 40px);
+    aspect-ratio: 3 / 2;
+    margin: -16px -20px 16px;
+    background: #d97757;
+}
+.projects .ai-art img {
+    position: absolute;
+    top: 5cqw;
+    left: 50%;
+    width: 38cqw;
+    margin: 0 0 0 -19cqw;
+    aspect-ratio: auto;
+    border-radius: 2cqw;
+    box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, 0.4);
+}
+.tile {
+    --side: calc(1 - 2 * mod(var(--n), 2));
+    --down: round(down, var(--n) / 2, 1);
+    position: absolute;
+    top: calc(5cqw + var(--down) * 14.5cqw);
+    left: calc(50% - 6cqw - var(--side) * (28cqw + mod(var(--down), 2) * 12cqw));
+    box-sizing: border-box;
+    width: 12cqw;
+    height: 12cqw;
+    padding: 2.6cqw;
+    border-radius: 3cqw;
+    background: #ffffff;
+    will-change: transform;
+    animation: bob 2.6s ease-in-out calc(var(--n) * -0.7s) infinite alternate;
+    transition: transform 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.tile svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+}
+.projects li:hover .tile {
+    transform: translateX(calc(var(--side) * 3cqw)) scale(1.1);
+}
+@keyframes bob {
+    from {
+        translate: 0 -8%;
+        rotate: -5deg;
+    }
+    to {
+        translate: 0 13%;
+        rotate: 5deg;
+    }
+}
+.nugget-stage {
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    width: calc(100% + 40px);
+    margin: 0 -20px;
+    aspect-ratio: 3 / 2;
+    background: linear-gradient(155deg, #343263, #8679bd 60%, #afa6d9);
+}
+.projects .nugget {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+}
+.ask {
+    overflow: hidden;
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.32);
+    font: 0.85rem/1.5 ui-monospace, Menlo, Consolas, monospace;
+    white-space: nowrap;
+}
+.projects .tidelight {
+    grid-column: 1 / -1;
+    justify-content: center;
+    min-height: 330px;
+    padding: 28px 28px 28px calc(50% + 34px);
+    background: #3d3f63;
+    isolation: isolate;
+    color: #ffffff;
+    transition: color 1.4s;
+}
+.projects .tidelight.is-day {
+    color: #14222a;
+}
+.away, .away * {
+    animation-play-state: paused !important;
+}
+.tidelight > a, .tidelight .langs svg {
+    color: inherit;
+    fill: currentColor;
+}
+.projects .tidelight > a {
+    padding: 0;
+    color: inherit;
+    font-size: 2.2rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+.tidelight .meta {
+    margin-top: 0;
+}
+.tide {
+    position: absolute;
+    inset: 0 -1292px 0 0;
+    z-index: -1;
+    background: linear-gradient(rgba(24, 18, 44, 0.25), rgba(24, 18, 44, 0.25)), url('../images/projects/tidelight/tidelight-dark-art.webp') 0 0 / 1292px;
+    will-change: transform;
+    animation: tide 36s linear infinite;
+}
+.tide.day {
+    background: url('../images/projects/tidelight/tidelight-light-art.webp') 0 0 / 1292px;
+}
+.day {
+    opacity: 0;
+    transition: opacity 1.4s;
+}
+.is-day .day {
+    opacity: 1;
+}
+.window {
+    position: absolute;
+    top: 50%;
+    left: 28px;
+    width: calc(50% - 28px);
+    aspect-ratio: 8 / 5;
+    translate: 0 -50%;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+.projects .window img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+@keyframes tide {
+    to {
+        transform: translateX(-1292px);
+    }
+}
+.projects .banner {
+    aspect-ratio: 2 / 1;
+}
+.projects .left {
+    object-position: left;
+}
+
+@media (max-width: 640px) {
+    .projects {
+        grid-template-columns: 1fr;
+    }
+    .projects .tidelight {
+        padding: 20px;
+    }
+    .window {
+        position: relative;
+        top: 0;
+        left: 0;
+        width: 100%;
+        margin-bottom: 16px;
+        translate: none;
+    }
+}
