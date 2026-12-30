@@ -105,37 +105,47 @@
 }
 
 .viewer-meta {
+    outline: none;
     display: flex;
-    flex-wrap: wrap;
+    flex: none;
+    max-width: 100%;
     align-items: center;
     justify-content: center;
-    gap: 6px 12px;
-}
-.viewer-caption {
-    color: #e4e4e7;
-    font-size: 0.9rem;
+    gap: 12px;
     line-height: 1.4;
     text-align: center;
+    animation: intro-in 280ms ease-out backwards;
+}
+.viewer-caption {
+    color: #eeeef2;
+    font-size: 0.875rem;
     text-wrap: balance;
+    border-radius: 4px;
 }
 .viewer-device {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 9px 3px 7px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #d4d4d8;
-    font-size: 0.76rem;
-    font-weight: 500;
-    line-height: 1.2;
+    color: #b4b4bf;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    border-left: 1px solid #ffffff38;
+    padding-left: 12px;
 }
 .viewer-device svg {
-    width: 12px;
-    height: 12px;
     flex: none;
-    opacity: 0.85;
+    width: 14px;
+    height: 14px;
+}
+@media (max-width: 480px) {
+    .viewer-meta {
+        flex-direction: column;
+        gap: 4px;
+    }
+    .viewer-device {
+        border: 0;
+        padding: 0;
+    }
 }
 .tile-caption:empty {
     display: none;

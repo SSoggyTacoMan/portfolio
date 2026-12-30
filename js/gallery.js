@@ -14,6 +14,8 @@ function pageFor(img) {
 function deviceIcon(device) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('width', '14');
+    svg.setAttribute('height', '14');
     svg.setAttribute('aria-hidden', 'true');
     const phone = /Pixel|Galaxy/i.test(device);
     svg.innerHTML = phone
@@ -220,10 +222,13 @@ async function openPhoto(img) {
     big.alt = img.alt;
     morph(viewer.open ? null : img, () => {
         const meta = el('div', 'viewer-meta', photoLink(img, 'viewer-caption'));
+        meta.tabIndex = -1;
+        meta.autofocus = true;
         const badge = deviceBadge(pageFor(img)?.[2], 'viewer-device');
         if (badge) meta.append(badge);
         viewer.replaceChildren(big, meta);
         if (!viewer.open) viewer.showModal();
+        else meta.focus({ preventScroll: true });
     });
 }
 
