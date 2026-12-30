@@ -11,6 +11,24 @@ function pageFor(img) {
     return photoPages[src.split('?')[0].split('/').pop().replace(/^photo-/, '')];
 }
 
+function deviceIcon(device) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('aria-hidden', 'true');
+    const phone = /Pixel|Galaxy/i.test(device);
+    svg.innerHTML = phone
+        ? '<rect x="4.5" y="1.5" width="7" height="13" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.35"/><circle cx="8" cy="12.2" r=".6" fill="currentColor"/>'
+        : '<path d="M2 5.2h2.2l1.1-1.7h5.4l1.1 1.7H14a1.2 1.2 0 0 1 1.2 1.2v5.4A1.2 1.2 0 0 1 14 13H2a1.2 1.2 0 0 1-1.2-1.2V6.4A1.2 1.2 0 0 1 2 5.2Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/>';
+    return svg;
+}
+
+function deviceBadge(device, className) {
+    if (!device) return null;
+    const badge = el('span', className, deviceIcon(device), device);
+    badge.setAttribute('aria-label', 'Shot on ' + device);
+    return badge;
+}
+
 function photoLink(img, className) {
     const entry = pageFor(img);
     if (!entry) return '';
@@ -27,12 +45,14 @@ const banner = document.querySelector('.hero img');
 function linkBanner() {
     const entry = pageFor(banner);
     if (!entry) return;
-    const existing = document.querySelector('.banner-caption');
+    const existing = document.querySelector('.banner-meta');
     // Crossing 640px reloads the banner image; keep the link without replaying its entrance.
-    if (existing?.href === 'https://unsplash.com/photos/' + entry[0]) return;
-    const link = photoLink(banner, 'banner-caption');
+    if (existing?.querySelector('a')?.href === 'https://unsplash.com/photos/' + entry[0]) return;
+    const meta = el('div', 'banner-meta', photoLink(banner, 'banner-caption'));
+    const badge = deviceBadge(entry[2], 'banner-device');
+    if (badge) meta.append(badge);
     existing?.remove();
-    banner.closest('.hero').after(link);
+    banner.closest('.hero').after(meta);
 }
 banner.addEventListener('load', linkBanner);
 if (banner.complete && banner.naturalWidth) linkBanner();
@@ -199,7 +219,10 @@ async function openPhoto(img) {
     if (photo !== img) return;
     big.alt = img.alt;
     morph(viewer.open ? null : img, () => {
-        viewer.replaceChildren(big, photoLink(img, 'viewer-caption'));
+        const meta = el('div', 'viewer-meta', photoLink(img, 'viewer-caption'));
+        const badge = deviceBadge(pageFor(img)?.[2], 'viewer-device');
+        if (badge) meta.append(badge);
+        viewer.replaceChildren(big, meta);
         if (!viewer.open) viewer.showModal();
     });
 }

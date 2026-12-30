@@ -416,21 +416,27 @@ ul {
     }
 }
 
-.banner-caption {
+.banner-meta {
     position: absolute;
     top: clamp(6px, 1.5vw, 18px);
     right: clamp(8px, 2vw, 26px);
     max-width: calc(100% - 2 * clamp(8px, 2vw, 26px));
     box-sizing: border-box;
-    padding: 10px;
     z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    animation: intro-in 450ms 500ms backwards;
+}
+.banner-caption {
+    padding: 8px 10px 4px;
     color: #fff;
     font-size: clamp(0.8125rem, 1.1vw, 0.9rem);
     line-height: 1.4;
     text-align: right;
     text-wrap: balance;
     text-shadow: 0 1px 3px #000c, 0 0 12px #0008;
-    animation: intro-in 450ms 500ms backwards;
 }
 .banner-caption::after, .viewer-caption::after {
     content: " ↗";
@@ -438,6 +444,50 @@ ul {
     margin-left: 0.35em;
     transition: transform 180ms ease;
 }
-.banner-caption:hover::after, .viewer-caption:hover::after {
+.banner-meta:hover .banner-caption::after,
+.banner-caption:hover::after,
+.viewer-caption:hover::after {
     transform: translate(2px, -2px);
+}
+.banner-device {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: 10px;
+    padding: 3px 9px 3px 7px;
+    border-radius: 999px;
+    background: rgba(17, 17, 19, 0.46);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    transform-origin: top right;
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.95);
+    transition: opacity 180ms ease, transform 220ms cubic-bezier(0.4, 0, 1, 1);
+}
+.banner-device svg {
+    width: 12px;
+    height: 12px;
+    flex: none;
+    opacity: 0.85;
+}
+.banner-meta:focus-within .banner-device {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: opacity 240ms ease 25ms, transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+    .banner-meta:hover .banner-device {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition: opacity 240ms ease 25ms, transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
 }
