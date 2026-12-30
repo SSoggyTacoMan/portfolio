@@ -120,4 +120,12 @@ export const photoPages = {
     '1785175858404-50018006552a': ['oUmv82zZ3CQ'],
     '1773432682316-c14810a2c571': ['UT8fV3qQRaQ', 'Okkersbos, Tolhuislaan, Bosch en Duin, Netherlands'],
     '1773432682150-98abb6b79fe3': ['lLUjMVkOWWM', 'Voorstraat, Utrecht, Netherlands'],
+    '1793646102850-fcaecd345b83': ['P83XplICWgM'],
+    '1793645959467-8dc13ba72a3f': ['HBGEpputFjU'],
+    '1785180233363-34db78302d99': ['v4W3kGX3hLo', 'Ischgl, Austria'],
+    '1785180430035-d85032226e55': ['4ZX4tne7qcI', 'Austria'],
+    '1785180233200-ef0e41f9abbc': ['2VOk8EE-6Sw', 'Ischgl, Austria'],
+    '1785175793359-1b5ae3c1b985': ['jMBgFTCWMaQ', 'Okkersbos - Forest, Tolhuislaan, Bosch en Duin, Netherlands'],
+    '1785173807570-f830c4f97086': ['BCPqxBu8cBs', 'Bilthoven, Netherlands'],
+    '1771264755852-107936c29802': ['hYTlDVGxFIA', 'Ischgl, Austria'],
 };
