@@ -99,7 +99,11 @@ export function setArtwork(background, cover) {
     if (disabled) return;
     artwork.get(background)?.canvas.remove();
     artwork.delete(background);
-    if (!cover) return;
+    if (!cover) {
+        observer.unobserve(background);
+        if (visible === background) visible = null;
+        return;
+    }
     const canvas = buffer.cloneNode();
     canvas.className = 'slide-bg warp';
     canvas.setAttribute('aria-hidden', 'true');

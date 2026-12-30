@@ -108,7 +108,9 @@ async function showTrack(track, label, playing) {
 }
 
 function ago(endTime) {
-    const mins = Math.max(1, Math.round((Date.now() - new Date(endTime)) / 60000));
+    const diff = Date.now() - new Date(endTime);
+    if (!Number.isFinite(diff)) return 'recently played';
+    const mins = Math.max(1, Math.round(diff / 60000));
     if (mins < 60) return 'last played ' + mins + ' min ago';
     const hrs = Math.round(mins / 60);
     if (hrs < 48) return 'last played ' + hrs + ' hr ago';
@@ -232,6 +234,7 @@ function goTo(slide, direction) {
 
     sliding.forEach(a => a.cancel());
     slides.style.scrollSnapType = 'none';
+    slides.classList.add('sliding');
     slides.scrollLeft = slide.offsetLeft;
     sliding = [...before].map(([s, x]) => {
         const now = left(s);
@@ -246,8 +249,17 @@ function goTo(slide, direction) {
         if (mine !== sliding) return;
         sliding = [];
         slides.style.scrollSnapType = '';
+        slides.classList.remove('sliding');
         for (const s of list) if (s !== active) s.classList.remove('on');
     }, () => {});
+}
+
+function stopSliding() {
+    if (!sliding.length) return;
+    sliding.forEach(a => a.cancel());
+    sliding = [];
+    slides.style.scrollSnapType = '';
+    slides.classList.remove('sliding');
 }
 
 function enter(slide) {
@@ -322,6 +334,7 @@ for (const event of ['touchstart', 'wheel']) {
         if (event === 'touchstart' || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
             moved = true;
             music.classList.add('manual');
+            stopSliding();
         }
     }, { passive: true });
 }

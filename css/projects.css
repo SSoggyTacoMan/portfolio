@@ -193,9 +193,11 @@
     padding: 2.6cqw;
     border-radius: 3cqw;
     background: #ffffff;
-    will-change: transform;
     animation: bob 2.6s ease-in-out calc(var(--n) * -0.7s) infinite alternate;
     transition: transform 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.projects li:not(.away) .tile, .projects li:not(.away) .tide {
+    will-change: transform;
 }
 .tile svg {
     display: block;
@@ -272,7 +274,6 @@
     inset: 0 -1292px 0 0;
     z-index: -1;
     background: linear-gradient(rgba(24, 18, 44, 0.25), rgba(24, 18, 44, 0.25)), url('../images/projects/tidelight/tidelight-dark-art.webp') 0 0 / 1292px;
-    will-change: transform;
     animation: tide 36s linear infinite;
 }
 .tide.day {

@@ -89,11 +89,11 @@ function tilt(card) {
     }
 
     card.addEventListener('pointerenter', () => {
-        const { left, top } = card.parentElement.getBoundingClientRect();
+        const r = card.getBoundingClientRect();
         box = {
-            left: left + scrollX + card.offsetLeft - card.parentElement.offsetLeft,
-            top: top + scrollY + card.offsetTop - card.parentElement.offsetTop,
-            width: card.offsetWidth, height: card.offsetHeight
+            left: r.left + scrollX,
+            top: r.top + scrollY,
+            width: r.width, height: r.height
         };
         card.classList.add('tilting');
     });
@@ -126,14 +126,18 @@ function letItFall() {
     let width, height, frame, last, inView = false, wind = 0, gust = 0;
 
     const resize = () => {
-        width = canvas.width = canvas.offsetWidth;
-        height = canvas.height = canvas.offsetHeight;
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        width = canvas.offsetWidth;
+        height = canvas.offsetHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     new ResizeObserver(resize).observe(canvas);
 
     function step(now) {
         frame = requestAnimationFrame(step);
-        if (now - last < 1000 / 30) return;
+        if (!width || !height || now - last < 1000 / 30) return;
         const dt = Math.min(0.1, (now - last) / 1000);
         last = now;
         wind += (gust - wind) * 0.04;

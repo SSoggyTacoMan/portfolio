@@ -12,7 +12,9 @@ function pageFor(img) {
 }
 
 function photoLink(img, className) {
-    const [id, location] = pageFor(img);
+    const entry = pageFor(img);
+    if (!entry) return '';
+    const [id, location] = entry;
     const link = el('a', className, location || 'Unsplash');
     link.href = 'https://unsplash.com/photos/' + id;
     link.target = '_blank';
@@ -23,8 +25,13 @@ function photoLink(img, className) {
 
 const banner = document.querySelector('.hero img');
 function linkBanner() {
+    const entry = pageFor(banner);
+    if (!entry) return;
+    const existing = document.querySelector('.banner-caption');
+    // Crossing 640px reloads the banner image; keep the link without replaying its entrance.
+    if (existing?.href === 'https://unsplash.com/photos/' + entry[0]) return;
     const link = photoLink(banner, 'banner-caption');
-    document.querySelector('.banner-caption')?.remove();
+    existing?.remove();
     banner.closest('.hero').after(link);
 }
 banner.addEventListener('load', linkBanner);
@@ -115,7 +122,7 @@ async function rotatePhoto(slot) {
     const queue = slot.matches('.tall') ? portraits : landscapes;
     const [id, description] = queue.shift();
     const previous = slot.firstElementChild;
-    const size = features().includes(slot) ? '1000&h=680' : slot.matches('.tall') ? '600&h=820' : '600&h=400';
+    const size = slot.matches('.big') ? '1000&h=680' : slot.matches('.tall') ? '600&h=820' : '600&h=400';
     const next = new Image();
     next.alt = description + ', photo by Maaren Aurich';
     next.src = `https://images.unsplash.com/${id}?w=${size}&fit=crop&auto=format&q=70`;
@@ -135,7 +142,7 @@ async function rotatePhoto(slot) {
     queue.push([oldId, descriptionOf(previous)]);
     slot.style.backgroundImage = 'url("' + previous.src + '")';
     previous.replaceWith(next);
-    slot.lastElementChild.textContent = pageFor(next)[1] || '';
+    slot.lastElementChild.textContent = pageFor(next)?.[1] || '';
     next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 850, easing: 'ease-in-out' })
         .finished.finally(() => slot.style.backgroundImage = '');
 }
@@ -200,7 +207,7 @@ async function openPhoto(img) {
 function closePhoto() {
     const img = photo;
     photo = null;
-    if (!document.startViewTransition || calm.matches) return viewer.close();
+    if (!img || !document.startViewTransition || calm.matches) return viewer.close();
     document.startViewTransition(() => {
         viewer.close();
         img.style.viewTransitionName = 'photo';
@@ -209,7 +216,7 @@ function closePhoto() {
 
 for (const img of photos) {
     const slot = img.parentElement;
-    const caption = el('span', 'tile-caption', pageFor(img)[1] || '');
+    const caption = el('span', 'tile-caption', pageFor(img)?.[1] || '');
     caption.setAttribute('aria-hidden', 'true');
     slot.append(caption);
     slotObserver.observe(slot);

@@ -29,7 +29,7 @@ async function loadHours() {
     whenSeen(hours, () => countUp(number));
 
     const top = data.languages.filter(l => icons[l.name]).slice(0, 5);
-    if (!top.length) return;
+    if (!top.length || !top[0].total_seconds) return;
     const bars = document.getElementById('bars');
     bars.append(...top.map(({ name, total_seconds, color }, i) => {
         const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -59,7 +59,7 @@ async function loadCommits() {
     const level = count => count && 1 + [0.4, 0.7, 0.9].filter(q => count > busy[Math.floor(busy.length * q)]).length;
 
     const offset = (new Date(days[0].date).getUTCDay() + 6) % 7;
-    const old = Math.ceil((offset + days.length) / 7) - 26;
+    const old = Math.max(0, Math.ceil((offset + days.length) / 7) - 26);
     heat.style.setProperty('--skip-phone', old);
     let month = days[0].date.slice(0, 7);
     days.forEach(({ date, count }, i) => {
@@ -87,13 +87,14 @@ async function loadCommits() {
     heat.addEventListener('pointerleave', () => label.textContent = record);
 
     let ripple = [];
+    const phone = matchMedia('(max-width: 640px)');
     heat.addEventListener('click', e => {
         if (!e.target.dataset.day || calm.matches) return;
         ripple.forEach(animation => animation.cancel());
         ripple = [];
         const at = cell => [+cell.style.getPropertyValue('--col'), +cell.style.getPropertyValue('--row')];
         const [x, y] = at(e.target);
-        const visible = [...heat.querySelectorAll('i')].filter(cell => cell.getClientRects().length);
+        const visible = [...heat.querySelectorAll('i')].filter(cell => !phone.matches || !cell.classList.contains('old'));
         for (const cell of visible) {
             const [cx, cy] = at(cell);
             const distance = Math.hypot(cx - x, cy - y);
