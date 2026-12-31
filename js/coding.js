@@ -29,6 +29,15 @@ function projectLink(source) {
 function watchCoding() {
     const status = document.getElementById('coding-live');
     const recent = 3 * 60 * 1000;
+    const icon = el('link');
+    icon.rel = 'icon';
+    icon.type = 'image/svg+xml';
+    icon.href = 'images/icons/coding.svg';
+    function setLive(live) {
+        status.hidden = !live;
+        if (live && !icon.isConnected) document.head.append(icon);
+        if (!live) icon.remove();
+    }
     const text = status.querySelector('.coding-text');
     let visible = false;
     let shown, checked;
@@ -62,9 +71,9 @@ function watchCoding() {
             const last = Math.max(0, ...spans.map(span => span.end_time * 1000));
             const remaining = last + recent - Date.now();
             clearTimeout(expiry);
-            status.hidden = !(remaining > 0 && remaining <= recent + 10000);
+            setLive(remaining > 0 && remaining <= recent + 10000);
             if (status.hidden) return;
-            expiry = setTimeout(() => status.hidden = true, remaining);
+            expiry = setTimeout(() => setLive(false), remaining);
             // Project timestamps have second precision. Recheck each new session,
             // even when two sessions end within the same second.
             const second = Math.floor(last / 1000);
@@ -80,7 +89,7 @@ function watchCoding() {
             checked = last;
             render(featured?.second === second ? featured.source : null);
         } catch {
-            if (request === controller) status.hidden = true;
+            if (request === controller) setLive(false);
         } finally {
             clearTimeout(timeout);
             if (request === controller && visible && !document.hidden) poll = setTimeout(check, 30000);
@@ -226,7 +235,7 @@ async function refreshProjects() {
         if (!old?.isConnected) addTimeline(card, matches.map(p => p.name), last, duration(seconds));
         if (last > latest) {
             latest = last;
-            current = card.querySelector('a');
+            current = card.querySelector(':scope > a');
         }
     });
     featured = current && { source: current, second: Math.floor(latest / 1000) };
