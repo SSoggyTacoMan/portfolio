@@ -31,3 +31,9 @@ AI was used for parts of making this site, like animations and api stuff
 ## posting on the blog
 
 add a markdown file in [blog/posts](blog/posts) on github, like `2026-12-31-my-portfolio.md`. the date and title in the list come from the filename. use lowercase and dashes. start the post with a # heading. once its on main it shows up on /blog/ without editing any html. vercel updates the [rss feed](https://maarenaurich.com/blog/feed.xml) and post list for me. to preview a new post locally run `node .github/scripts/blog.mjs`.
+
+## tests
+
+`node --test` runs the tests locally. no npm install needed :)
+
+github actions also checks the js syntax, generates the blog feed and checks the links and icons on every pr and push to main. to check the site locally run `python3 tests/site.py`.
