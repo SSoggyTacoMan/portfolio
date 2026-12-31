@@ -1,4 +1,4 @@
-import { coverAction, stopPreviewWithin } from './previews.js?v=10';
+import { coverAction, stopPreviewWithin } from './previews.js?v=13';
 import { calm, countUp, el, rollTo } from './shared.js';
 import { setArtwork } from './music-background.js?v=5';
 
@@ -455,6 +455,7 @@ function closePicker() {
 }
 
 document.addEventListener('pointerdown', e => {
+    if (genreOverlay?.contains(e.target) || genreTrigger?.contains(e.target)) return;
     if (!openPicker?.contains(e.target)) closePicker();
 });
 slides.addEventListener('scroll', closePicker, { passive: true });
@@ -589,13 +590,22 @@ function ensureGenreMenu() {
     header.addEventListener('touchend', endDrag, { passive: true });
     header.addEventListener('touchcancel', endDrag, { passive: true });
 
-    genreList.addEventListener('keydown', e => {
-        const opts = [...genreList.children];
-        const i = opts.indexOf(e.target);
+    genreOverlay.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
             e.preventDefault();
             closeGenreMenu(true);
-        } else if (e.key === 'ArrowDown') {
+        } else if (e.key === 'Tab') {
+            // Resume normal tab order from the trigger, outside the overlay.
+            closeGenreMenu(true);
+        }
+    });
+    genreOverlay.addEventListener('focusout', e => {
+        if (e.relatedTarget && !genreOverlay.contains(e.relatedTarget)) closeGenreMenu();
+    });
+    genreList.addEventListener('keydown', e => {
+        const opts = [...genreList.children];
+        const i = opts.indexOf(e.target);
+        if (e.key === 'ArrowDown') {
             e.preventDefault();
             opts[(i + 1) % opts.length]?.focus();
         } else if (e.key === 'ArrowUp') {
@@ -626,11 +636,11 @@ function positionGenreMenu() {
         return;
     }
     const r = genreTrigger.getBoundingClientRect();
-    const width = Math.min(340, window.innerWidth - 24);
+    const width = Math.min(290, window.innerWidth - 24);
     const spaceBelow = window.innerHeight - r.bottom - 14;
     const spaceAbove = r.top - 14;
-    const flipUp = spaceBelow < 250 && spaceAbove > spaceBelow;
-    const maxHeight = Math.max(180, Math.min(370, flipUp ? spaceAbove : spaceBelow));
+    const flipUp = spaceBelow < 220 && spaceAbove > spaceBelow;
+    const maxHeight = Math.min(250, Math.max(0, flipUp ? spaceAbove : spaceBelow));
     const left = Math.max(12, Math.min(r.left, window.innerWidth - width - 12));
     genreSheet.style.width = width + 'px';
     genreSheet.style.left = left + 'px';
