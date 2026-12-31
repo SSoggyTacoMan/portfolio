@@ -4,13 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>blog · Maaren Aurich</title>
+    <link rel="alternate" type="application/rss+xml" title="Maaren Aurich" href="/blog/feed.xml">
+    <link rel="canonical" href="https://maarenaurich.com/blog/">
     <link rel="icon" href="/favicon.ico">
-    <link rel="stylesheet" href="/css/base.css">
-    <link rel="stylesheet" href="/css/pages.css?v=4">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="/css/base.css?v=9">
+    <link rel="stylesheet" href="/css/pages.css?v=9">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
 </head>
 <body class="page blog">
-    <a class="back-home" href="/">← home</a>
+    <nav class="blog-nav">
+        <a class="back-home" href="/">← home</a>
+        <a class="feed" href="/blog/feed.xml" type="application/rss+xml" aria-label="Subscribe via RSS">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="5" cy="19" r="2" fill="currentColor" stroke="none"/>
+                <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>
+            </svg>
+            RSS
+        </a>
+    </nav>
     <main><h1>blog</h1></main>
     <script type="module" src="/js/blog.js?v=4"></script>
 </body>

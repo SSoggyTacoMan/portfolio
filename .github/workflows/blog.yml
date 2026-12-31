@@ -1,0 +1,31 @@
+name: Update blog feed
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'blog/posts/*.md'
+      - '.github/scripts/blog.mjs'
+      - '.github/workflows/blog.yml'
+      - 'js/vendor/markdown-it/**'
+
+permissions:
+  contents: write
+
+concurrency: blog-feed
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: node .github/scripts/blog.mjs
+      - name: Save updated feed and post list
+        run: |
+          git add blog/feed.xml blog/posts/index.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "update blog feed and post list"
+          git push origin HEAD:main
