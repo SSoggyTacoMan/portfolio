@@ -15,30 +15,132 @@ async function getJson(url) {
     return res.json();
 }
 
-function showProjectHours(projects) {
-    const totals = new Map();
-    for (const { name, total_seconds } of projects) {
-        const key = name.toLowerCase();
-        totals.set(key, (totals.get(key) || 0) + total_seconds);
+const hackatime = 'https://hackatime.hackclub.com/api/v1/users/4651';
+const day = 86400;
+const dateLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+function duration(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    if (!minutes) return seconds ? '<1m' : '0m';
+    return [hours && hours + 'h', minutes % 60 && minutes % 60 + 'm'].filter(Boolean).join(' ');
+}
+
+async function drawTimeline(panel, names, last) {
+    // End on the last active UTC date so older projects still show useful history.
+    const end = (Math.floor(last / 1000 / day) + 1) * day;
+    const start = end - 28 * day;
+    const query = new URLSearchParams({
+        filter_by_project: names.join(','),
+        start_date: new Date(start * 1000).toISOString(),
+        end_date: new Date(end * 1000).toISOString()
+    });
+    const { spans } = await getJson(hackatime + '/heartbeats/spans?' + query);
+    const days = Array(28).fill(0);
+    for (const { start_time, end_time } of spans) {
+        let t = Math.max(start, start_time);
+        while (t < Math.min(end, end_time)) {
+            const i = Math.floor((t - start) / day);
+            const next = Math.min(end_time, start + (i + 1) * day);
+            days[i] += next - t;
+            t = next;
+        }
     }
 
-    for (const card of document.querySelectorAll('[data-hackatime]')) {
-        const names = card.dataset.hackatime.toLowerCase().split('|');
-        const seconds = names.reduce((sum, name) => sum + (totals.get(name) || 0), 0);
-        const minutes = Math.floor(seconds / 60);
-        if (!minutes) continue;
-
-        const hours = Math.floor(minutes / 60);
-        const time = [hours && hours + 'h', minutes % 60 && minutes % 60 + 'm'].filter(Boolean).join(' ');
-        const label = el('span', 'project-time', time);
-        label.title = time + ' tracked on Hackatime';
-        card.append(label);
+    const peak = Math.max(...days);
+    if (!peak) {
+        panel.textContent = 'No recent sessions';
+        return;
     }
+    const label = i => dateLabel.format((start + i * day) * 1000);
+    const count = days.filter(Boolean).length;
+    const total = count + (count === 1 ? ' active day' : ' active days') + ' · 4 weeks';
+    const title = el('div', '', total);
+    const graph = el('div', 'timeline-bars');
+    days.forEach((value, i) => {
+        const bar = el('i');
+        bar.style.setProperty('--height', value / peak * 100 + '%');
+        if (value) bar.style.setProperty('--bar', '#77b6ff');
+        bar.onpointerenter = () => title.textContent = label(i) + ' · ' + duration(value);
+        graph.append(bar);
+    });
+    graph.onpointerleave = e => {
+        if (e.pointerType === 'mouse') title.textContent = total;
+    };
+    panel.replaceChildren(title, graph, el('div', 'timeline-dates', el('span', '', label(0)), el('span', '', label(27))));
+}
+
+let active;
+function addTimeline(card, names, last, time) {
+    const button = el('button', 'project-time', time);
+    button.type = 'button';
+    button.setAttribute('aria-label', time + ' on Hackatime, show activity');
+    button.setAttribute('aria-expanded', 'false');
+    const panel = el('div', 'timeline', 'Loading activity…');
+    panel.setAttribute('aria-live', 'polite');
+    panel.onpointerdown = e => e.preventDefault();
+    const wrap = el('div', 'project-activity', button, panel);
+    const close = () => {
+        wrap.classList.remove('open');
+        button.setAttribute('aria-expanded', 'false');
+        active = null;
+    };
+    let loaded = false;
+    function open() {
+        active?.close();
+        active = { wrap, close };
+        wrap.classList.add('open');
+        button.setAttribute('aria-expanded', 'true');
+        if (loaded) return;
+        loaded = true;
+        drawTimeline(panel, names, last).catch(() => {
+            panel.textContent = 'Activity unavailable';
+            loaded = false;
+        });
+    }
+    wrap.onpointerenter = e => {
+        if (e.pointerType === 'mouse') open();
+    };
+    wrap.onpointerleave = e => {
+        if (e.pointerType === 'mouse' && active?.wrap === wrap) close();
+    };
+    button.onclick = e => {
+        if (active?.wrap !== wrap) open();
+        else if (e.pointerType !== 'mouse' || !e.detail) close();
+    };
+    button.onblur = () => { if (active?.wrap === wrap) close(); };
+    wrap.dataset.last = last;
+    card.append(wrap);
+}
+
+document.addEventListener('pointerdown', e => {
+    if (active && !active.wrap.contains(e.target)) active.close();
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') active?.close();
+});
+
+async function loadProjects() {
+    const cards = [...document.querySelectorAll('[data-hackatime]')];
+    const aliases = cards.map(card => card.dataset.hackatime.split('|'));
+    const query = new URLSearchParams({ projects: aliases.flat().join(',') });
+    const { projects } = await getJson(hackatime + '/projects/details?' + query);
+    cards.forEach((card, i) => {
+        const matches = projects.filter(p => aliases[i].includes(p.name));
+        const seconds = matches.reduce((sum, p) => sum + p.total_seconds, 0);
+        const last = Math.max(...matches.map(p => Date.parse(p.last_heartbeat) || 0));
+        const old = card.querySelector('.project-activity');
+        if (old && old.dataset.last !== String(last)) {
+            if (active?.wrap === old) active.close();
+            old.remove();
+        }
+        if (!seconds || !last) return;
+        if (!old?.isConnected) addTimeline(card, matches.map(p => p.name), last, duration(seconds));
+    });
 }
 
 async function loadHours() {
-    const { data } = await getJson('https://hackatime.hackclub.com/api/v1/users/4651/stats?features=languages,projects');
-    if (data.projects) showProjectHours(data.projects);
+    const { data } = await getJson(hackatime + '/stats?features=languages');
     const icons = { 'JavaScript': 'javascript', 'Python': 'python', 'TypeScript': 'typescript', 'Rust': 'rust', 'CSS': 'css3', 'Java': 'openjdk', 'Kotlin': 'kotlin', 'QML': 'qt', 'HTML': 'html5', 'C++': 'cplusplus', 'C': 'c', 'Swift': 'swift', 'Astro': 'astro', 'OpenSCAD': 'openscad' };
     const total = Math.floor(data.total_seconds / 3600);
     if (!total) return;
@@ -132,4 +234,7 @@ async function loadCommits() {
     whenSeen(heat);
 }
 
-for (const load of [loadHours, loadCommits]) load().catch(() => {});
+for (const load of [loadHours, loadCommits, loadProjects]) load().catch(() => {});
+setInterval(() => {
+    if (!document.hidden) loadProjects().catch(() => {});
+}, 5 * 60 * 1000);
