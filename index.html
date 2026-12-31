@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="css/base.css?v=9">
     <link rel="stylesheet" href="css/pages.css?v=9">
     <link rel="stylesheet" href="css/projects.css?v=9">
-    <link rel="stylesheet" href="css/music.css?v=13">
+    <link rel="stylesheet" href="css/music.css?v=14">
     <link rel="stylesheet" href="css/coding.css">
     <link rel="stylesheet" href="css/gallery.css?v=9">
 </head>
@@ -121,20 +121,31 @@
             <div class="slide" id="now-playing">
                 <a class="stats-link" aria-label="Listening on stats.fm" href="https://stats.fm/ssoggytacoman" target="_blank" rel="noopener noreferrer"></a>
                 <canvas class="slide-bg" id="np-bg" width="96" height="32" aria-hidden="true"></canvas>
-                <span class="np-art">
-                    <span class="np-record"><span id="np-disc"></span></span>
-                    <img id="np-cover" alt="Album cover" decoding="async">
-                </span>
-                <span class="np-text">
-                    <span id="np-label"></span>
-                    <span class="np-song" id="np-song"></span>
-                    <span class="np-artist" id="np-artist"></span>
-                    <span id="np-progress" hidden>
-                        <span id="np-elapsed"></span>
-                        <span class="np-bar"><span id="np-fill"></span></span>
-                        <span id="np-duration"></span>
+                <div class="np-main">
+                    <span class="np-art">
+                        <span class="np-record"><span id="np-disc"></span></span>
+                        <img id="np-cover" alt="Album cover" decoding="async">
                     </span>
-                </span>
+                    <span class="np-text">
+                        <span id="np-label"></span>
+                        <span class="np-song" id="np-song"></span>
+                        <span class="np-artist" id="np-artist"></span>
+                        <span id="np-progress" hidden>
+                            <span id="np-elapsed"></span>
+                            <span class="np-bar"><span id="np-fill"></span></span>
+                            <span id="np-duration"></span>
+                        </span>
+                    </span>
+                </div>
+                <section class="np-history" id="np-history" aria-label="Recently played" hidden>
+                    <div class="np-history-heading">
+                        <span>recently played</span>
+                        <button type="button" id="history-toggle" aria-expanded="false" aria-controls="history-panel" hidden>view all</button>
+                    </div>
+                    <div id="history-panel">
+                        <div><ol id="history-list" aria-label="Listening history"></ol></div>
+                    </div>
+                </section>
             </div>
             <div class="slide" id="weeks">
                 <a class="stats-link" aria-label="Listening stats on stats.fm" href="https://stats.fm/ssoggytacoman" target="_blank" rel="noopener noreferrer"></a>
@@ -146,7 +157,6 @@
                 <a class="stats-link" aria-label="Top artists on stats.fm" href="https://stats.fm/ssoggytacoman" target="_blank" rel="noopener noreferrer"></a>
             </div>
             <div class="slide" id="genres"></div>
-            <div class="slide" id="recent"></div>
         </div>
         <div class="music-tools">
             <div class="controls" id="controls" hidden>
@@ -154,15 +164,6 @@
                 <div class="dots" id="dots"></div>
                 <button type="button" id="next" aria-label="Next slide" aria-keyshortcuts="ArrowRight" title="Next slide (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
             </div>
-            <button type="button" id="history-toggle" aria-expanded="false" aria-controls="history-panel" hidden>
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 5v5h5M3.3 10a9 9 0 1 1 1.5 7M12 7v5l3 2"/>
-                </svg>
-                listening history
-            </button>
-        </div>
-        <div id="history-panel" inert>
-            <div><ol id="history-list" aria-label="Listening history"></ol></div>
         </div>
     </div>
 
@@ -516,7 +517,7 @@
         </details>
     </footer>
 
-    <script type="module" src="js/music.js?v=13"></script>
+    <script type="module" src="js/music.js?v=14"></script>
     <script type="module" src="js/animations.js?v=9"></script>
     <script type="module" src="js/gallery.js?v=9"></script>
     <script type="module" src="js/main.js?v=4"></script>
