@@ -233,7 +233,7 @@ async function updateNowPlaying() {
 const music = document.getElementById('music');
 const slides = document.getElementById('slides');
 const dots = document.getElementById('dots');
-const slideNames = { 'now-playing': 'Now listening', 'weeks': 'Listening stats', 'top-songs': 'Top 5 songs', 'top-artists': 'Top 5 artists', genres: 'Genres', recent: 'Recently played' };
+const slideNames = { 'now-playing': 'Now listening', 'weeks': 'Listening stats', 'top-songs': 'Top 5 songs', 'top-artists': 'Top 5 artists', genres: 'Genres' };
 
 let active = np;
 let moved = false;
@@ -790,7 +790,8 @@ let plays = [];
 
 function renderHistory() {
     const rows = new Map([...historyList.children].map(row => [row.dataset.key, row]));
-    plays.forEach(({ track, endTime }, index) => {
+    const visiblePlays = historyPanel.classList.contains('expanded') ? plays : plays.slice(0, 3);
+    visiblePlays.forEach(({ track, endTime }, index) => {
         const key = track.id + '/' + endTime;
         let row = rows.get(key);
         if (!row) {
@@ -816,11 +817,11 @@ function renderHistory() {
 }
 
 function setHistoryOpen(open) {
-    if (open) renderHistory();
-    else stopPreviewWithin(historyPanel);
-    historyPanel.inert = !open;
     historyToggle.setAttribute('aria-expanded', open);
+    historyToggle.textContent = open ? 'show less' : 'view all';
     historyPanel.classList.toggle('expanded', open);
+    renderHistory();
+    historyList.scrollTop = 0;
 }
 historyToggle.onclick = () => {
     historyToggle.focus({ preventScroll: true });
@@ -833,66 +834,12 @@ music.addEventListener('keydown', event => {
     }
 });
 
-let historyKey;
 function showHistory(items) {
-    const slide = document.getElementById('recent');
     plays = items.filter(item => item.track?.name && item.track.artists?.length && Number.isFinite(Date.parse(item.endTime))).slice(0, 20);
-    historyToggle.hidden = !plays.length;
-    if (!plays.length) setHistoryOpen(false);
-    else if (!historyPanel.inert) renderHistory();
-    const entries = plays.filter(item => item.track.albums?.[0]?.image).slice(0, 7);
-    if (entries.length < 2) {
-        historyKey = null;
-        return showSlide(slide, false);
-    }
-    const key = entries.map(item => item.endTime).join();
-    if (key === historyKey) return;
-    historyKey = key;
-    const fan = el('div', 'cover-fan');
-    const title = el('b'), artist = el('span'), when = el('time');
-    const bg = slide.querySelector('.slide-bg:not(.warp)') || background();
-    let picked = -1;
-    const body = el('div', 'slide-body', el('div', 'stats-heading', 'recently played', when), fan, title, artist);
-    if (!bg.parentNode) slide.prepend(bg);
-    const old = slide.querySelector('.slide-body');
-    if (old) old.replaceWith(body);
-    else slide.append(body);
-    function pick(i) {
-        if (picked === i) return;
-        const animateText = picked !== -1 && !calm.matches;
-        picked = i;
-        const { track, endTime } = entries[i];
-        title.textContent = track.name;
-        artist.textContent = track.artists.map(a => a.name).join(', ');
-        const date = new Date(endTime);
-        when.dateTime = date.toISOString();
-        when.textContent = date.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
-        when.title = 'Amsterdam time';
-        if (animateText) {
-            for (const node of [title, artist, when]) {
-                node.animate?.(
-                    [{ opacity: 0.3, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
-                    { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' }
-                );
-            }
-        }
-        [...fan.children].forEach((button, j) => {
-            button.setAttribute('aria-pressed', i === j);
-            button.style.zIndex = 10 - Math.abs(j - i);
-        });
-        paintBackground(bg, small(track.albums[0].image));
-    }
-    entries.forEach(({ track }, i) => {
-        const button = el('button', '', picture(small(track.albums[0].image), ''));
-        button.setAttribute('aria-label', track.name);
-        button.style.setProperty('--tilt', (i - (entries.length - 1) / 2) * 5 + 'deg');
-        button.onclick = () => pick(i);
-        button.onfocus = () => pick(i);
-        button.onpointerenter = e => { if (e.pointerType === 'mouse') pick(i); };
-        fan.append(button);
-    });
-    pick(0);
-    showSlide(slide, true);
+    document.getElementById('np-history').hidden = !plays.length;
+    historyToggle.hidden = plays.length <= 3;
+    if (plays.length <= 3) setHistoryOpen(false);
+    else renderHistory();
 }
 
 const statsCache = new Map();

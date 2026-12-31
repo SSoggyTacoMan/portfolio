@@ -276,7 +276,93 @@
     }
 }
 #now-playing {
-    --cover-size: clamp(160px, 24vw, 220px);
+    --cover-size: clamp(120px, 17vw, 150px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    text-align: left;
+}
+.np-main {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: clamp(16px, 3vw, 30px);
+}
+.np-main .np-text { flex: 1; }
+.np-history {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid #ffffff1c;
+}
+.np-history-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: #ffffffa6;
+    font-size: .74rem;
+    font-weight: 600;
+}
+#now-playing #history-toggle:not([hidden]) {
+    margin: 0;
+    padding: 4px 8px;
+    min-height: 28px;
+    font-size: .72rem;
+    color: #c5dfff;
+}
+#now-playing #history-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+#now-playing #history-panel > div { transform: none; }
+#now-playing #history-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    max-height: 62px;
+    margin: 5px 0 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    mask-image: none;
+    -webkit-mask-image: none;
+    transition: max-height 360ms cubic-bezier(.22,1,.36,1);
+}
+#now-playing #history-panel.expanded #history-list {
+    grid-template-columns: 1fr;
+    max-height: 190px;
+}
+#now-playing #history-list li {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 48px;
+    padding: 5px 6px;
+    font-size: .76rem;
+    text-align: left;
+}
+#now-playing #history-list li::before { display: none; }
+#now-playing #history-list li > div { min-width: 0; }
+#now-playing #history-list .cover-action,
+#now-playing #history-list .cover-action img { width: 32px; height: 32px; border-radius: 6px; }
+#now-playing #history-list small,
+#now-playing #history-list time { font-size: .65rem; }
+#now-playing #history-panel:not(.expanded) time { display: none; }
+@media (max-width: 640px) {
+    #now-playing { --cover-size: 100px; align-items: stretch; text-align: left; gap: 14px; }
+    .np-main { gap: 14px; }
+    #now-playing .np-song { font-size: 1.15rem; }
+    #now-playing .np-artist { font-size: .85rem; }
+    #now-playing #history-list { grid-template-columns: 1fr; max-height: 166px; gap: 2px; }
+    #now-playing #history-panel:not(.expanded) time { display: block; }
+    #now-playing #history-panel.expanded #history-list { max-height: 210px; }
+    #now-playing #history-toggle:not([hidden]) { min-height: 36px; }
 }
 .np-art {
     position: relative;
@@ -424,11 +510,10 @@
         padding: 20px;
     }
     #now-playing {
-        flex-direction: column;
-        align-items: center;
+        align-items: stretch;
         justify-content: center;
-        text-align: center;
-        --cover-size: min(47vw, 185px);
+        text-align: left;
+        --cover-size: 100px;
     }
     #now-playing::after {
         content: "";
