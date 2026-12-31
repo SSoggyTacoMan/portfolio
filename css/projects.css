@@ -193,7 +193,7 @@
 .projects img, .projects video, .blink {
     transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.projects li:hover img, .projects li:hover video, .projects li:hover .blink {
+.projects li:hover img:not(.symbian img), .projects li:hover video, .projects li:hover .blink {
     transform: scale(1.05);
 }
 .blink {
@@ -547,61 +547,55 @@
     }
 }
 
-.nokia-demo {
+.symbian {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(12px, 4vw, 36px);
     z-index: 1;
-    background: radial-gradient(ellipse at 30% 65%, #4185ca, #174891 68%);
     margin: 0 -20px;
-    padding: 18px 0;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    touch-action: pan-y;
 }
-.nokia {
-    background: linear-gradient(110deg, #45454b, #111216 16%, #1d1e23 80%, #494a50);
-    box-shadow: inset 0 0 0 1px #ffffff5c, 0 9px 16px #091a3d80;
-    border-radius: 12px;
-    padding: 0 8px 7px;
-    width: clamp(108px, 32vw, 133px);
+.projects .symbian img {
+    width: 100%;
+    margin: 0;
+    pointer-events: none;
+    transition: transform 360ms cubic-bezier(.2,.8,.2,1);
+    clip-path: inset(var(--crop, 0));
+    transform: translateX(var(--shift, 0%)) scale(var(--zoom, 1));
 }
-.nokia::before {
-    content: 'NOKIA';
-    display: block;
-    font: bold 10px/21px sans-serif;
-    letter-spacing: 1px;
-    text-align: center;
-    color: #ceced4;
-}
-.n8-screen { aspect-ratio: 9/16; overflow: hidden; touch-action: pan-y; background: #101013; }
-.n8-preview, .n8-menu { height: 100%; }
-.n8-preview { background: url('../images/projects/symbian.webp') center / 343% 129%; }
-.n8-menu:not([hidden]) {
-    background: linear-gradient(transparent, #000b), url('../images/share.jpg') center / cover;
+.app-choices {
+    position: absolute;
+    inset: 9% 2% 0;
     display: flex;
-    justify-content: end;
-    flex-direction: column;
-    padding: 8px;
-    gap: 5px;
-    box-sizing: border-box;
 }
-.nokia-demo button { cursor: pointer; color: white; border: 0; }
-.n8-menu button { border-radius: 6px; background: #111116df; padding: 9px 0; font: bold 12px sans-serif; }
-.nokia .n8-home {
-    display: block;
-    margin: 6px 0 0 3px;
-    border-radius: 4px;
-    width: 34px;
-    height: 11px;
-    background: linear-gradient(#48484d, #202027);
-    border: 1px solid #888;
-    position: relative;
+.app-choices[hidden] { display: none; }
+.symbian button {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: .8rem;
+    cursor: pointer;
+    color: #d3e6ff;
 }
-.n8-home::after { content: ''; position: absolute; inset: -6px -9px; }
-.n8-controls { width: 103px; text-align: center; }
-.n8-controls button { border-radius: 50%; width: 39px; height: 39px; background: #0c193f88; font-size: 24px; margin: 10px 0; }
-.nokia-demo button:hover { background-color: #3764a6; }
-.n8-controls a, .archive a { font-size: .85rem; color: #bedfff; }
+.app-choices button {
+    flex: 1;
+    padding: 0 0 3%;
+    background: linear-gradient(transparent 65%, #051024 97%);
+    display: grid;
+    align-items: end;
+    border-radius: 6px;
+    transition: background .2s;
+}
+.app-choices button:hover { background-color: #ffffff10; color: white; }
+.app-controls {
+    position: absolute;
+    inset: 0 0 0 55%;
+    align-content: center;
+    text-align: center;
+}
+.app-controls a { display: block; color: white; font-size: .9rem; }
+.app-controls button { font-size: 1.4rem; width: 44px; height: 44px; }
+.archive a { font-size: .85rem; color: #bedfff; }
 .archive { position: relative; z-index: 1; font-size: .85rem; margin-top: 8px; }
 .archive summary { width: fit-content; cursor: pointer; }
 .archive a { display: inline-block; margin-right: 10px; }
