@@ -1,3 +1,4 @@
+import { timeDifference } from './time.js';
 import { calm, el } from './shared.js';
 
 const clock = document.getElementById('clock');
@@ -7,26 +8,12 @@ const times = document.getElementById('times');
 const compare = document.getElementById('compare');
 const local = new Intl.DateTimeFormat('nl-NL', { hour: '2-digit', minute: '2-digit' });
 const city = local.resolvedOptions().timeZone?.split('/').pop().replaceAll('_', ' ') || 'your time';
-const amsterdam = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Amsterdam', hourCycle: 'h23',
-    year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'
-});
 
 function compareTimes(now) {
-    // Compare wall clocks on the same UTC scale, including the date across midnight.
-    const date = new Date(now);
-    const parts = Object.fromEntries(amsterdam.formatToParts(date).map(p => [p.type, Number(p.value)]));
-    const there = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
-    const here = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes());
-    const diff = (here - there) / 60000;
-    const hours = Math.floor(Math.abs(diff) / 60);
-    const minutes = Math.abs(diff) % 60;
-    const length = [hours && hours + 'h', minutes && minutes + 'm'].filter(Boolean).join(' ');
-    const direction = diff > 0 ? ' ahead of me' : ' behind me';
     times.replaceChildren(
         el('div', '', 'Amsterdam', el('b', '', clockFormat.format(now))),
         el('div', '', city, el('b', '', local.format(now))),
-        el('small', '', diff ? "you're " + length + direction : 'same time :D')
+        el('small', '', timeDifference(now))
     );
 }
 
