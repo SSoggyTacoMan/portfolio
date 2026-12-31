@@ -501,6 +501,7 @@
     background: white;
     box-shadow: 0 0 10px #ffffff66;
     transform: translateX(-100%);
+    transform-origin: left;
 }
 .np-times {
     display: flex;
