@@ -9,7 +9,8 @@
     flex-direction: column;
     overflow: hidden;
     padding: 0 20px 20px;
-    border-radius: 12px;
+    border-radius: 16px;
+    transition: transform .36s cubic-bezier(.2,.8,.2,1);
     background: var(--bg, #1c1c20);
 }
 .project-heading {
@@ -146,7 +147,7 @@
     opacity: 0.85;
 }
 .projects li.tilting {
-    will-change: transform;
+    transition-duration: .16s;
 }
 .glow {
     position: absolute;
@@ -156,9 +157,9 @@
     width: 520px;
     height: 520px;
     pointer-events: none;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), transparent);
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.14), transparent);
     opacity: 0;
-    transition: opacity 0.4s;
+    transition: opacity .25s, transform .15s ease-out;
 }
 .tilting .glow {
     opacity: 1;
@@ -190,11 +191,13 @@
     aspect-ratio: 3 / 2;
     object-fit: cover;
 }
-.projects img, .projects video, .blink {
-    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.projects li:hover img:not(.symbian img), .projects li:hover video, .projects li:hover .blink {
-    transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+    .projects img, .projects video, .blink {
+        transition: transform .48s cubic-bezier(.2,.8,.2,1);
+    }
+    .projects li.tilting img:not(.symbian img), .projects li.tilting video, .projects li.tilting .blink {
+        transform: scale(1.035);
+    }
 }
 .blink {
     position: absolute;
@@ -258,9 +261,10 @@
     color: #ffffff;
     font-size: 0.9rem;
     font-weight: 700;
-    transition: background 0.2s, color 0.2s;
+    transition: background .2s, color .2s, transform .2s;
 }
-.buttons a:hover, .profile:hover .buttons > span {
+.buttons a:active, .profile:active .buttons > span { transform: scale(.95); }
+.buttons a:is(:hover, :focus-visible), .profile:hover .buttons > span {
     background: #ffffff;
     color: #111113;
     text-decoration: none;

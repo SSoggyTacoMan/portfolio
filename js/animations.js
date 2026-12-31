@@ -61,12 +61,12 @@ if (!calm.matches) {
 
     const revealer = new IntersectionObserver(entries => {
         entries.filter(e => e.isIntersecting).forEach(({ target }, i) => {
-            const delay = target.matches('.photo-grid button') ? Math.min(i, 3) * 28 : Math.min(i, 3) * 55;
+            const delay = Math.min(i, 3) * (target.matches('.photo-grid button') ? 24 : 42);
             target.style.setProperty('--d', delay + 'ms');
             target.classList.add('in');
             revealer.unobserve(target);
         });
-    }, { rootMargin: '0px 0px 48px' });
+    }, { rootMargin: '0px 0px 96px' });
     for (const target of document.querySelectorAll('h2, .projects li, .status, .profile, .socials li, .gear > li, .photo-grid button')) {
         target.classList.add('reveal');
         revealer.observe(target);
@@ -77,46 +77,39 @@ if (!calm.matches) {
     }
 }
 
+// Update once per pointer frame. CSS handles settling after the pointer stops.
 function tilt(card) {
     const glow = el('span', 'glow');
     card.append(glow);
-    const now = { x: 0, y: 0, lift: 0 }, goal = { x: 0, y: 0, lift: 0 };
-    let box, frame;
-
-    function step() {
-        let rest = true;
-        for (const k in now) {
-            now[k] += (goal[k] - now[k]) * 0.16;
-            if (Math.abs(goal[k] - now[k]) > 0.002) rest = false;
-        }
-        const { x, y, lift } = now;
-        card.style.transform = rest && !goal.lift ? '' : `perspective(900px) rotateX(${(0.5 - y) * 7 * lift}deg) rotateY(${(x - 0.5) * 7 * lift}deg)`;
-        glow.style.transform = `translate(${x * box.width}px, ${y * box.height}px)`;
-        frame = rest ? 0 : requestAnimationFrame(step);
-    }
-
-    card.addEventListener('pointerenter', () => {
-        const r = card.getBoundingClientRect();
-        box = {
-            left: r.left + scrollX,
-            top: r.top + scrollY,
-            width: r.width, height: r.height
-        };
-        card.classList.add('tilting');
-    });
-    card.addEventListener('pointermove', e => {
-        if (!box) return;
-        goal.x = (e.pageX - box.left) / box.width;
-        goal.y = (e.pageY - box.top) / box.height;
-        if (!goal.lift && now.lift < 0.01) Object.assign(now, { x: goal.x, y: goal.y });
-        goal.lift = 1;
-        frame ||= requestAnimationFrame(step);
-    });
-    card.addEventListener('pointerleave', () => {
-        goal.lift = 0;
+    let box, frame, pointer;
+    function reset() {
+        cancelAnimationFrame(frame);
+        frame = null;
+        box = null;
         card.classList.remove('tilting');
-        if (box) frame ||= requestAnimationFrame(step);
+        card.style.transform = '';
+    }
+    function paint() {
+        frame = null;
+        if (document.hidden || calm.matches || card.classList.contains('away')) return reset();
+        if (!box) {
+            const rect = card.getBoundingClientRect();
+            box = { left: rect.left + scrollX, top: rect.top + scrollY, width: rect.width, height: rect.height };
+        }
+        const x = pointer.pageX - box.left;
+        const y = pointer.pageY - box.top;
+        card.classList.add('tilting');
+        card.style.transform = `perspective(1000px) rotateX(${(.5 - y / box.height) * 5}deg) rotateY(${(x / box.width - .5) * 5}deg)`;
+        glow.style.transform = `translate(${x}px, ${y}px)`;
+    }
+    card.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse' || calm.matches) return;
+        pointer = event;
+        frame ??= requestAnimationFrame(paint);
     });
+    card.addEventListener('pointerleave', reset);
+    card.addEventListener('pointercancel', reset);
+    calm.addEventListener('change', reset);
 }
 
 // some petals in spring, some leaves in autumn, nothing in winter or summer
