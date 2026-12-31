@@ -171,8 +171,8 @@ function ago(endTime) {
 }
 
 async function recentTracks() {
-    const res = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/recent', { signal: AbortSignal.timeout(10000) });
-    if (!res.ok) throw new Error();
+    const res = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/recent', { signal: AbortSignal.timeout?.(10000) });
+    if (!res.ok) throw new Error('stats.fm returned ' + res.status);
     const { items = [] } = await res.json();
     showHistory(items);
     return items;
@@ -185,7 +185,7 @@ async function updateNowPlaying() {
     let delay = 30000;
     try {
         const res = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/current');
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error('stats.fm returned ' + res.status);
         const body = await res.text();
         const data = body ? JSON.parse(body) : null;
         if (data && data.item && data.item.track && data.item.isPlaying) {
@@ -437,7 +437,9 @@ function picture(url, className, forMix = false) {
     return img;
 }
 
-const small = url => url.replace('768x768bb', '200x200bb').replace('ab67616d0000b273', 'ab67616d00001e02');
+const small = url => url.replace('768x768bb', '200x200bb')
+    .replace('ab67616d0000b273', 'ab67616d00001e02')
+    .replace('ab6761610000e5eb', 'ab67616100005174');
 
 function background(url) {
     const canvas = el('canvas', 'slide-bg');
@@ -582,18 +584,23 @@ function showHistory(items) {
     if (key === historyKey) return;
     historyKey = key;
     const fan = el('div', 'cover-fan');
-    const title = el('b'), artist = el('span'), when = el('small');
-    const bg = background();
+    const title = el('b'), artist = el('span'), when = el('time');
+    const bg = slide.querySelector('.slide-bg:not(.warp)') || background();
     let picked = -1;
     const body = el('div', 'slide-body', el('div', 'stats-heading', 'recently played', when), fan, title, artist);
-    slide.replaceChildren(bg, body);
+    if (!bg.parentNode) slide.prepend(bg);
+    const old = slide.querySelector('.slide-body');
+    if (old) old.replaceWith(body);
+    else slide.append(body);
     function pick(i) {
         if (picked === i) return;
         picked = i;
         const { track, endTime } = entries[i];
         title.textContent = track.name;
         artist.textContent = track.artists.map(a => a.name).join(', ');
-        when.textContent = new Date(endTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
+        const date = new Date(endTime);
+        when.dateTime = date.toISOString();
+        when.textContent = date.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
         when.title = 'Amsterdam time';
         [...fan.children].forEach((button, j) => {
             button.setAttribute('aria-pressed', i === j);
@@ -619,9 +626,9 @@ async function loadStats(range) {
     if (statsCache.has(range)) return statsCache.get(range);
     const get = async path => {
         const res = await fetch(`https://api.stats.fm/api/v1/users/ssoggytacoman/${path}range=${range}`, {
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout?.(10000)
         });
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error('stats.fm returned ' + res.status);
         return (await res.json()).items;
     };
     const [totals, songs, artists, genres] = await Promise.allSettled([get('streams/stats?'), get('top/tracks?limit=100&'), get('top/artists?limit=5&'), get('top/genres?limit=20&')]);
@@ -634,7 +641,7 @@ async function loadStats(range) {
             name: track.name, by: track.artists.map(a => a.name).join(', '), image: track.albums?.[0]?.image, streams
         }))
     };
-    if (data.totals?.count && data.artists.length && data.songs.length) statsCache.set(range, data);
+    if (Array.isArray(genres.value) && data.totals?.count && data.artists.length && data.songs.length) statsCache.set(range, data);
     return data;
 }
 
@@ -687,7 +694,7 @@ async function changePeriod(range, initial = false) {
     try {
         const { totals, songs, artists, genres, tracks } = await loadStats(range);
         // Keep the previous period intact if any part of a switch fails.
-        if (!initial && !statsCache.has(range)) throw new Error();
+        if (!initial && !statsCache.has(range)) throw new Error('Incomplete period');
         selected = range;
         if (totals?.count) {
             const { count, playedMs, cardinality } = totals;
