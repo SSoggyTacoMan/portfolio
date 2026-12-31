@@ -13,6 +13,7 @@ let fadeToken = 0;
 let fadeFrame = 0;
 let scrubbing = false;
 let lastTimeText = '';
+let artworkAnims = [];
 
 let dock = null;
 let dockBg, dockArt, dockSong, dockArtist, dockStatusText, dockTime, dockToggle, dockRingFill, dockScrub, dockScrubFill, dockThumbPos;
@@ -76,7 +77,8 @@ const fmtTime = sec => {
 };
 
 function ensureDock() {
-    if (dock || !document.body?.append) return null;
+    if (dock) return dock;
+    if (!document.body?.append) return null;
     dock = document.createElement('aside');
     dock.id = 'preview-dock';
     dock.className = 'preview-dock';
@@ -100,7 +102,7 @@ function ensureDock() {
 
     dockToggle.onclick = () => {
         if (!active) return;
-        if (activePaused) resumeActive();
+        if (activePaused) void resumeActive();
         else pauseActive();
     };
     dock.querySelector('.dock-close').onclick = () => stop(true);
@@ -115,7 +117,7 @@ function ensureDock() {
         setProgressInstant(ratio, dur);
     };
     dockScrub.addEventListener('pointerdown', e => {
-        if (!active || !Number.isFinite(player.duration) || player.duration <= 0) return;
+        if (!active || dock.dataset.state === 'loading' || !Number.isFinite(player.duration) || player.duration <= 0) return;
         scrubbing = true;
         dock.classList.add('is-scrubbing');
         dockScrub.setPointerCapture?.(e.pointerId);
@@ -134,10 +136,11 @@ function ensureDock() {
     dockScrub.addEventListener('pointercancel', endScrub);
     dockScrub.addEventListener('keydown', e => {
         const dur = player.duration;
-        if (!active || !Number.isFinite(dur) || dur <= 0) return;
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        if (!active || dock.dataset.state === 'loading' || !Number.isFinite(dur) || dur <= 0) return;
+        if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
             e.preventDefault();
-            player.currentTime = Math.min(dur, Math.max(0, player.currentTime + (e.key === 'ArrowRight' ? 2 : -2)));
+            player.currentTime = e.key === 'Home' ? 0 : e.key === 'End' ? dur :
+                Math.min(dur, Math.max(0, player.currentTime + (e.key === 'ArrowRight' ? 2 : -2)));
             syncProgress();
         }
     });
@@ -181,6 +184,9 @@ function showDock(track, state) {
     const changed = activeTrack?.id !== track?.id || dockSong.textContent !== (track?.name || '');
     activeTrack = track;
     if (changed) {
+        for (const anim of artworkAnims) anim.cancel();
+        artworkAnims = [];
+        setProgressInstant(0);
         dockSong.textContent = track?.name || '';
         dockArtist.textContent = (track?.artists || []).map(a => a.name).join(', ');
         if (cover) {
@@ -193,14 +199,16 @@ function showDock(track, state) {
             dockBg.hidden = true;
         }
         if (!calm.matches && dock.classList.contains('open')) {
-            dockSong.parentElement.animate?.(
-                [{ opacity: 0.25, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
-                { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' }
-            );
-            dockArt.parentElement.animate?.(
-                [{ transform: 'scale(.84)', opacity: 0.5 }, { transform: 'scale(1)', opacity: 1 }],
-                { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' }
-            );
+            artworkAnims = [
+                dockSong.parentElement.animate?.(
+                    [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }],
+                    { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }
+                ),
+                dockArt.parentElement.animate?.(
+                    [{ transform: 'scale(.94)', opacity: 0.3 }, { transform: 'scale(1)', opacity: 1 }],
+                    { duration: 400, easing: 'cubic-bezier(.22,1,.36,1)' }
+                )
+            ].filter(Boolean);
         }
     }
     dock.dataset.state = state;
@@ -229,15 +237,18 @@ function hideDock() {
 
 function updateTimeReadout() {
     if (!dockTime) return;
-    const dur = player.duration;
-    const cur = player.currentTime || 0;
+    const loading = dock?.dataset.state === 'loading';
+    const dur = loading ? 0 : player.duration;
+    const cur = loading ? 0 : player.currentTime || 0;
     const text = Number.isFinite(dur) && dur > 0 ? `${fmtTime(cur)} / ${fmtTime(dur)}` : fmtTime(cur);
+    dockScrub?.setAttribute('aria-disabled', String(loading));
+    dockScrub?.setAttribute('aria-valuetext', `${fmtTime(cur)} of ${fmtTime(dur)}`);
     if (text !== lastTimeText) {
         lastTimeText = text;
         dockTime.textContent = text;
     }
-    if (dockScrub && Number.isFinite(dur) && dur > 0) {
-        dockScrub.setAttribute('aria-valuemax', String(Math.round(dur)));
+    if (dockScrub) {
+        dockScrub.setAttribute('aria-valuemax', String(Number.isFinite(dur) && dur > 0 ? Math.round(dur) : 30));
         dockScrub.setAttribute('aria-valuenow', String(Math.round(cur)));
     }
 }
@@ -439,7 +450,10 @@ function stop(fade = false, keepDock = false) {
     }
     activeHost?.classList?.remove('is-previewing', 'is-paused');
     activeHost = null;
-    if (!keepDock) hideDock();
+    if (!keepDock) {
+        if (dock?.contains(document.activeElement)) active?.focus?.({ preventScroll: true });
+        hideDock();
+    }
     if (!active) return;
     active.setAttribute('aria-pressed', 'false');
     active.removeAttribute('aria-busy');
@@ -465,7 +479,21 @@ document.addEventListener('visibilitychange', () => {
 
 const safeUrl = url => typeof url === 'string' && url.startsWith('https://');
 const normalize = s => (s || '').toLowerCase().normalize('NFKD').replace(/\p{M}+/gu, '').replace(/[^\p{L}\p{N}]+/gu, '');
-const stripParens = s => (s || '').replace(/\s*[([].*?[)\]]/g, '').trim();
+function stripParens(s = '') {
+    const parts = [];
+    let start = 0;
+    let open = -1;
+    for (let i = 0; i < s.length; i++) {
+        const c = s[i];
+        if (open < 0 && (c === '(' || c === '[')) open = i;
+        else if (open >= 0 && (c === ')' || c === ']')) {
+            parts.push(s.slice(start, open).trimEnd());
+            start = i + 1;
+            open = -1;
+        }
+    }
+    return (parts.join('') + s.slice(start)).trim();
+}
 
 function trackKey(track) {
     return track.id ?? track.externalIds?.spotify?.[0] ?? `${track.name}\0${track.artists?.[0]?.name || ''}`;
@@ -671,8 +699,9 @@ export function coverAction(track) {
     button.onclick = () => {
         const same = active === button;
         if (same) {
-            if (activePaused) resumeActive();
-            else stop(true);
+            if (activePaused) void resumeActive();
+            else if (button.getAttribute('aria-busy') === 'true') stop(true);
+            else pauseActive();
             return;
         }
         stop(false, Boolean(dock?.classList.contains('open')));
@@ -680,7 +709,9 @@ export function coverAction(track) {
         active = button;
         button.setAttribute('aria-busy', 'true');
         showDock(track, 'loading');
-        playWithFallback(track, button, mine);
+        playWithFallback(track, button, mine).catch(() => {
+            if (mine === attempt) stop();
+        });
     };
     return button;
 }
