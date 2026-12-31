@@ -71,7 +71,8 @@ function draw(now) {
             buffer.animate([{ opacity: 0 }, { opacity: .5 }], { duration: 300 });
             live = current;
             last = now;
-        } else if (last == null || now - last >= 49) {
+        } else if (last == null || now - last >= 80) {
+            // A blurred backdrop doesn't need 20fps; leave more frame budget for the page.
             if (last != null) current.time += Math.min(now - last, 100) / 1000;
             render(current);
             last = now;
@@ -97,7 +98,7 @@ async function sync() {
             const { Kawarp } = await import('./vendor/kawarp/index.js');
             if (warmTimer || resumeTimer || disabled || document.hidden || !nearby || calm.matches || renderer) return;
             renderer = new Kawarp(buffer, {
-                blurPasses: 6, saturation: 1.65, transitionDuration: 0
+                blurPasses: 4, saturation: 1.65, transitionDuration: 0
             });
         }
         frame = requestAnimationFrame(draw);

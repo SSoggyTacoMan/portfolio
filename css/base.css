@@ -167,7 +167,7 @@ h1 {
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            animation: coding-shimmer 7s 450ms ease-in-out infinite;
+            animation: coding-shimmer 7s 450ms ease-in-out 1 both;
         }
     }
 }

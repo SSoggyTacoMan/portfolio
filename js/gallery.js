@@ -89,12 +89,13 @@ function moveFeature() {
     const choices = features().filter(tile => visibleSlots.has(tile) && !tile.matches('.big') && tile.firstElementChild.naturalWidth);
     if (!choices.length) return;
 
-    // Measure both layouts once, then let the browser animate just the transforms.
-    const bounds = () => tiles.map(tile => tile.getBoundingClientRect());
+    // Only measure and animate tiles on screen; offscreen tiles can jump without a frame.
+    const visible = tiles.filter(tile => visibleSlots.has(tile));
+    const bounds = () => visible.map(tile => tile.getBoundingClientRect());
     const before = bounds();
     feature(choices[Math.floor(Math.random() * choices.length)]);
     const after = bounds();
-    tiles.forEach((tile, i) => {
+    visible.forEach((tile, i) => {
         const from = before[i], to = after[i];
         const x = from.left - to.left, y = from.top - to.top;
         if (!x && !y && from.width === to.width) return;
@@ -162,7 +163,7 @@ const slotObserver = new IntersectionObserver(entries => {
         if (isIntersecting) visibleSlots.add(target);
         else visibleSlots.delete(target);
     }
-    if (visibleSlots.size && !shuffleTimer) shuffleTimer = setInterval(shufflePhotos, 8000);
+    if (visibleSlots.size && !shuffleTimer) shuffleTimer = setInterval(shufflePhotos, 12000);
     if (!visibleSlots.size) {
         clearInterval(shuffleTimer);
         shuffleTimer = null;
