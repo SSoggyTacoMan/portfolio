@@ -80,7 +80,59 @@ async function mixArtists(rows) {
 
 let song = '', turn = 0;
 
-async function showTrack(track, label, playing) {
+const progress = document.getElementById('np-progress');
+const elapsed = document.getElementById('np-elapsed');
+const duration = document.getElementById('np-duration');
+const fill = document.getElementById('np-fill');
+let playback, tickTimer, refreshTimer, bar;
+let inView = false, refreshing = false;
+
+function timestamp(ms) {
+    const seconds = Math.floor(ms / 1000);
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+function syncProgress() {
+    clearTimeout(tickTimer);
+    if (bar) {
+        bar.pause();
+        if (playback && (!inView || document.hidden)) return;
+        bar.cancel();
+        bar = null;
+    }
+    if (!playback || document.hidden || !inView) return;
+    const { start, length } = playback;
+    const position = Math.min(length, performance.now() - start);
+    if (!calm.matches && position < length) {
+        bar = fill.animate([
+            { transform: `scaleX(${position / length})` },
+            { transform: 'scaleX(1)' }
+        ], { duration: length - position, fill: 'forwards' });
+    }
+    function tick() {
+        const ms = Math.min(length, performance.now() - start);
+        elapsed.textContent = timestamp(ms);
+        if (calm.matches || ms === length) fill.style.transform = `scaleX(${ms / length})`;
+        if (ms < length) tickTimer = setTimeout(tick, Math.min(1000 - ms % 1000, length - ms));
+    }
+    tick();
+}
+
+function setProgress(start, length) {
+    playback = Number.isFinite(start) && Number.isFinite(length) && length > 0 ? { start, length } : null;
+    progress.hidden = !playback;
+    if (playback) duration.textContent = timestamp(length);
+    syncProgress();
+}
+
+new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncProgress();
+}).observe(np);
+calm.addEventListener('change', syncProgress);
+document.addEventListener('visibilitychange', syncProgress);
+
+async function showTrack(track, label, playing, start) {
     const cover = track.albums && track.albums[0] ? track.albums[0].image : '';
     const changed = song && song !== track.name + cover;
     song = track.name + cover;
@@ -103,6 +155,7 @@ async function showTrack(track, label, playing) {
     npCover.alt = 'Album cover for ' + track.name;
     npLabel.textContent = label;
     npSong.textContent = track.name;
+    setProgress(start, track.durationMs);
     npArtist.textContent = track.artists.map(a => a.name).join(', ');
     showSlide(np, true);
 }
@@ -118,25 +171,37 @@ function ago(endTime) {
 }
 
 async function updateNowPlaying() {
+    clearTimeout(refreshTimer);
+    if (document.hidden || refreshing) return;
+    refreshing = true;
+    let delay = 30000;
     try {
         const res = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/current');
         if (!res.ok) throw new Error();
         const body = await res.text();
         const data = body ? JSON.parse(body) : null;
         if (data && data.item && data.item.track && data.item.isPlaying) {
-            showTrack(data.item.track, 'now listening', true);
+            const { track, progressMs } = data.item;
+            const start = Number.isFinite(progressMs) && progressMs >= 0 ? performance.now() - progressMs : null;
+            await showTrack(track, 'now listening', true, start);
+            if (playback) delay = Math.min(delay, Math.max(5000, start + track.durationMs - performance.now() + 1000));
             return;
         }
         const recentRes = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/recent');
         if (!recentRes.ok) throw new Error();
         const recent = await recentRes.json();
         if (recent && recent.items && recent.items[0] && recent.items[0].track) {
-            showTrack(recent.items[0].track, ago(recent.items[0].endTime), false);
+            await showTrack(recent.items[0].track, ago(recent.items[0].endTime), false);
             return;
         }
+        setProgress();
         showSlide(np, false);
     } catch (e) {
+        setProgress();
         showSlide(np, false);
+    } finally {
+        refreshing = false;
+        if (!document.hidden) refreshTimer = setTimeout(updateNowPlaying, delay);
     }
 }
 
@@ -574,5 +639,4 @@ async function changePeriod(range, initial = false) {
 
 music.classList.add('loading');
 Promise.allSettled([changePeriod(selected, true), updateNowPlaying()]).then(() => music.classList.remove('loading'));
-setInterval(() => document.hidden || updateNowPlaying(), 30000);
-document.addEventListener('visibilitychange', () => document.hidden || updateNowPlaying());
+document.addEventListener('visibilitychange', updateNowPlaying);

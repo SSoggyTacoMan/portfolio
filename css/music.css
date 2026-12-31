@@ -335,7 +335,7 @@
     position: relative;
     min-width: 0;
 }
-.np-text span {
+.np-text span:not([hidden]) {
     display: block;
     overflow-wrap: anywhere;
 }
@@ -350,7 +350,35 @@
     font-size: 1.15rem;
 }
 
+#np-progress:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    width: min(100%, 360px);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    color: #eeeef4;
+}
+.np-text:has(#np-progress:not([hidden])) {
+    width: 100%;
+}
+.np-bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #ffffff40;
+}
+#np-fill {
+    height: 100%;
+    background: white;
+    transform-origin: left;
+}
 @media (max-width: 640px) {
+    #np-progress {
+        margin: 10px auto 0;
+    }
     .music {
         margin-top: 1.45rem;
     }
