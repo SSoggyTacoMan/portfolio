@@ -1262,6 +1262,7 @@ body.genre-sheet-open { overflow: hidden; }
     -webkit-tap-highlight-color: transparent;
 }
 .cover-action:focus-visible { outline: 2px solid #8bc2ff; outline-offset: 2px; }
+#top-songs .cover-action { z-index: 1; }
 #history-list .cover-action, .cover-action img { display: block; width: 44px; height: 44px; border-radius: 8px; }
 #history-list .cover-action img {
     object-fit: cover;

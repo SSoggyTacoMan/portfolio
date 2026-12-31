@@ -39,7 +39,6 @@ function watchCoding() {
         if (!live) icon.remove();
     }
     const text = status.querySelector('.coding-text');
-    let visible = false;
     let shown, checked;
     function render(source) {
         if (shown === source) return;
@@ -52,9 +51,9 @@ function watchCoding() {
 
     async function check() {
         clearTimeout(poll);
+        clearTimeout(expiry);
         request?.abort();
         request = null;
-        if (!visible || document.hidden) return;
 
         const controller = new AbortController();
         request = controller;
@@ -73,7 +72,8 @@ function watchCoding() {
             clearTimeout(expiry);
             setLive(remaining > 0 && remaining <= recent + 10000);
             if (status.hidden) return;
-            expiry = setTimeout(() => setLive(false), remaining);
+            // Recheck at expiry so newer activity can keep the favicon live.
+            expiry = setTimeout(check, remaining);
             // Project timestamps have second precision. Recheck each new session,
             // even when two sessions end within the same second.
             const second = Math.floor(last / 1000);
@@ -92,14 +92,12 @@ function watchCoding() {
             if (request === controller) setLive(false);
         } finally {
             clearTimeout(timeout);
-            if (request === controller && visible && !document.hidden) poll = setTimeout(check, 30000);
+            if (request === controller) poll = setTimeout(check, 30000);
         }
     }
 
-    new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        check();
-    }, { rootMargin: '120px' }).observe(status.parentElement);
+    // Keep polling for the favicon even when the header is offscreen or the tab is hidden.
+    new IntersectionObserver(check, { rootMargin: '120px' }).observe(status.parentElement);
     document.addEventListener('visibilitychange', check);
 }
 watchCoding();
