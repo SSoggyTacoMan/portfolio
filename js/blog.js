@@ -4,7 +4,7 @@ import MarkdownIt from './vendor/markdown-it/markdown-it.esm.min.mjs';
 const md = new MarkdownIt({ html: false });
 const main = document.querySelector('main');
 const valid = /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md$/;
-const first = '2026-12-31-my-portfolio.md';
+const localPosts = ['2026-12-31-my-portfolio.md'];
 const date = file => el('time', '', file.slice(0, 10));
 let version = 0;
 
@@ -14,7 +14,7 @@ async function posts() {
         if (!response.ok) throw new Error();
         return (await response.json()).map(item => item.name).filter(name => valid.test(name)).sort().reverse();
     } catch {
-        return [first];
+        return localPosts;
     }
 }
 

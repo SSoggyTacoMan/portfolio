@@ -11,7 +11,9 @@ function compareTimes(now) {
     const offset = amsterdam.formatToParts(now).find(part => part.type === 'timeZoneName').value;
     const diff = -new Date(now).getTimezoneOffset() - Number(offset.slice(3, 6)) * 60;
     const distance = Math.abs(diff);
-    const length = [Math.floor(distance / 60) + 'h', distance % 60 ? distance % 60 + 'm' : ''].join(' ').trim().replace(/^0h /, '');
+    const hours = Math.floor(distance / 60);
+    const minutes = distance % 60;
+    const length = [hours && hours + 'h', minutes && minutes + 'm'].filter(Boolean).join(' ');
     const city = local.resolvedOptions().timeZone.split('/').pop().replaceAll('_', ' ');
     times.replaceChildren(
         el('div', '', 'Amsterdam', el('b', '', clockFormat.format(now))),

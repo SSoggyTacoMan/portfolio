@@ -574,16 +574,22 @@ let historyKey;
 function showHistory(items) {
     const slide = document.getElementById('recent');
     const entries = items.filter(item => item.track?.albums?.[0]?.image).slice(0, 7);
-    if (entries.length < 2) return showSlide(slide, false);
+    if (entries.length < 2) {
+        historyKey = null;
+        return showSlide(slide, false);
+    }
     const key = entries.map(item => item.endTime).join();
     if (key === historyKey) return;
     historyKey = key;
     const fan = el('div', 'cover-fan');
     const title = el('b'), artist = el('span'), when = el('small');
     const bg = background();
+    let picked = -1;
     const body = el('div', 'slide-body', el('div', 'stats-heading', 'recently played', when), fan, title, artist);
     slide.replaceChildren(bg, body);
     function pick(i) {
+        if (picked === i) return;
+        picked = i;
         const { track, endTime } = entries[i];
         title.textContent = track.name;
         artist.textContent = track.artists.map(a => a.name).join(', ');
