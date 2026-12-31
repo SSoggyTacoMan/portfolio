@@ -339,6 +339,17 @@
     display: block;
     overflow-wrap: anywhere;
 }
+#now-playing:not(.playing, .changing) #np-label:not(:empty)::before {
+    content: "";
+    display: inline-block;
+    width: 0.22em;
+    height: 0.8em;
+    margin-right: 0.95em;
+    vertical-align: -0.035em;
+    border-radius: 0.07em;
+    background: currentColor;
+    box-shadow: 0.4em 0 currentColor;
+}
 .np-song {
     margin: 6px 0 10px;
     font-size: clamp(1.7rem, 4vw, 2.6rem);
