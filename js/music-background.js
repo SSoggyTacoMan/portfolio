@@ -1,21 +1,20 @@
 import { calm } from './shared.js';
 
-// One live Kawarp WebGL canvas mounted directly in the active slide so Safari
-// never does a per-frame GPU->CPU drawImage readback. Offscreen slides keep a
-// single frozen 2D snapshot so both sides of a swipe still show their artwork.
+// Each slide already has a static backdrop. Only animate the visible one.
 const buffer = document.createElement('canvas');
 buffer.width = 192;
 buffer.height = 96;
 buffer.className = 'slide-bg warp';
 buffer.setAttribute('aria-hidden', 'true');
 
-const artwork = new Map();
+const artwork = new WeakMap();
+const slides = document.getElementById('slides');
 let visible, live, renderer, loaded, frame, last, nearby = false, disabled = false;
 
-// Keep the last frame on screen during scroll. Only copy it when another
-// slide actually needs the WebGL canvas.
+// Leave the current frame alone until scrolling settles.
 let resumeTimer;
 function pauseForScroll() {
+    if (!nearby) return;
     if (!resumeTimer) pause();
     clearTimeout(resumeTimer);
     resumeTimer = setTimeout(() => {
@@ -23,7 +22,7 @@ function pauseForScroll() {
         sync();
     }, 150);
 }
-document.getElementById('slides').addEventListener('scroll', pauseForScroll, { passive: true });
+slides.addEventListener('scroll', pauseForScroll, { passive: true });
 addEventListener('scroll', pauseForScroll, { passive: true });
 
 // Wait until the opening shutter settles before compiling WebGL shaders in Safari.
@@ -47,23 +46,6 @@ function render(item) {
     renderer.renderFrame(item.time);
 }
 
-function detachLive() {
-    if (!live) return;
-    try {
-        if (renderer && buffer.isConnected) {
-            render(live);
-            live.ctx.drawImage(buffer, 0, 0);
-            live.prepared = true;
-            buffer.replaceWith(live.canvas);
-        } else {
-            buffer.remove();
-        }
-    } catch {
-        buffer.remove();
-    }
-    live = null;
-}
-
 function pause() {
     cancelAnimationFrame(frame);
     frame = null;
@@ -75,44 +57,26 @@ function fallback() {
     pause();
     live = null;
     buffer.remove();
-    for (const item of artwork.values()) item.canvas.remove();
-}
-
-function snapshot(item) {
-    render(item);
-    item.ctx.drawImage(buffer, 0, 0);
-    item.prepared = true;
-    if (!item.canvas.isConnected && live !== item) item.background.after(item.canvas);
 }
 
 function draw(now) {
+    frame = null;
+    const current = artwork.get(visible);
+    if (!current || slides.classList.contains('sliding')) return;
     try {
-        const current = artwork.get(visible);
-        let painted = false;
-        if (current && (last === null || now - last >= 1000 / 20 - 1)) {
-            if (live !== current) {
-                detachLive();
-                // Ensure the incoming slide has its own canvas slot before swapping in WebGL.
-                if (!current.canvas.isConnected) current.background.after(current.canvas);
-                render(current);
-                current.canvas.replaceWith(buffer);
-                live = current;
-                last = now;
-                painted = true;
-            } else {
-                if (last !== null) current.time += Math.min(now - last, 100) / 1000;
-                render(current);
-                last = now;
-                painted = true;
-            }
+        if (live !== current) {
+            buffer.remove();
+            current.background.after(buffer);
+            render(current);
+            buffer.animate([{ opacity: 0 }, { opacity: .5 }], { duration: 300 });
+            live = current;
+            last = now;
+        } else if (last == null || now - last >= 49) {
+            if (last != null) current.time += Math.min(now - last, 100) / 1000;
+            render(current);
+            last = now;
         }
-        // Snapshot one unprepared offscreen slide on an idle frame so swipes never flash.
-        const next = !painted && [...artwork.values()].find(item => !item.prepared && item !== live);
-        if (next) {
-            detachLive();
-            snapshot(next);
-        }
-        frame = current || next ? requestAnimationFrame(draw) : null;
+        frame = requestAnimationFrame(draw);
     } catch {
         fallback();
     }
@@ -124,14 +88,10 @@ async function sync() {
         if (calm.matches) {
             buffer.remove();
             live = null;
-            for (const item of artwork.values()) {
-                item.canvas.remove();
-                item.prepared = false;
-            }
         }
         return;
     }
-    if (warmTimer || resumeTimer || !artwork.size || frame != null) return;
+    if (warmTimer || resumeTimer || !artwork.has(visible) || slides.classList.contains('sliding') || frame != null) return;
     try {
         if (!renderer) {
             const { Kawarp } = await import('./vendor/kawarp/index.js');
@@ -155,10 +115,12 @@ const observer = new IntersectionObserver(entries => {
     sync();
 }, { threshold: 0.5 });
 
+new MutationObserver(sync).observe(slides, { attributes: true, attributeFilter: ['class'] });
+
 new IntersectionObserver(([entry]) => {
     nearby = entry.isIntersecting;
     sync();
-}, { rootMargin: '150px 0px' }).observe(document.getElementById('music'));
+}).observe(document.getElementById('music'));
 
 export function setArtwork(background, cover) {
     if (disabled) return;
@@ -168,7 +130,7 @@ export function setArtwork(background, cover) {
             buffer.remove();
             live = null;
         }
-        prev.canvas.remove();
+        if (loaded === prev.cover) loaded = null;
         artwork.delete(background);
     }
     if (!cover) {
@@ -176,12 +138,7 @@ export function setArtwork(background, cover) {
         if (visible === background) visible = null;
         return;
     }
-    const canvas = document.createElement('canvas');
-    canvas.width = buffer.width;
-    canvas.height = buffer.height;
-    canvas.className = 'slide-bg warp';
-    canvas.setAttribute('aria-hidden', 'true');
-    artwork.set(background, { background, cover, canvas, ctx: canvas.getContext('2d'), time: 0, prepared: false });
+    artwork.set(background, { background, cover, time: 0 });
     observer.observe(background);
     sync();
 }

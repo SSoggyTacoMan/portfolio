@@ -1,5 +1,5 @@
 import { calm, countUp, el, rollTo } from './shared.js';
-import { setArtwork } from './music-background.js';
+import { setArtwork } from './music-background.js?v=5';
 
 const np = document.getElementById('now-playing');
 const npBg = document.getElementById('np-bg');
@@ -16,6 +16,7 @@ function paintBackground(canvas, url) {
     setArtwork(canvas, null);
     if (!url) return canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
     const cover = new Image();
+    cover.decoding = 'async';
     cover.crossOrigin = 'anonymous';
     cover.onerror = () => {
         // Some artwork hosts allow display but not WebGL texture uploads.
@@ -366,6 +367,16 @@ function showSlide(slide, visible) {
     const display = visible ? 'flex' : 'none';
     if (slide.style.display === display) return;
     slide.style.display = display;
+    // The stats response can add four slides at once. Rebuild controls once.
+    if (!controlsQueued) {
+        controlsQueued = true;
+        queueMicrotask(refreshControls);
+    }
+}
+
+let controlsQueued = false;
+function refreshControls() {
+    controlsQueued = false;
     const list = shown();
     dots.replaceChildren(...list.map(s => {
         const dot = document.createElement('button');
@@ -424,6 +435,7 @@ for (const slide of slides.children) slideWatcher.observe(slide);
 
 function picture(url, className, forMix = false) {
     const img = el('img', className);
+    img.decoding = 'async';
     if (forMix) {
         img.crossOrigin = 'anonymous';
         img.onerror = () => {
