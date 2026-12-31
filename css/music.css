@@ -634,9 +634,9 @@
 .genre-detail b, .genre-detail small, #recent .slide-body > :is(b,span) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .genre-tracks > div { margin-top: 6px; font-size: .93rem; line-height: 1.3; }
 .genre-tracks img { float: left; width: 34px; height: 34px; margin-right: 10px; border-radius: 5px; }
-.genre-tracks small, #recent small { color: #e4e4eb; font-size: .8rem; font-weight: 500; letter-spacing: normal; }
+.genre-tracks small, #recent time { color: #e4e4eb; font-size: .8rem; font-weight: 500; letter-spacing: normal; }
 #recent .slide-body { text-align: center; }
-#recent .slide-body > b { font-size: 1.2rem; }
+#recent .slide-body > b { font-size: 1.2rem; margin-bottom: 5px; }
 .cover-fan {
     display: flex;
     justify-content: center;
@@ -684,7 +684,6 @@
     line-height: 1.24;
     overflow-wrap: anywhere;
 }
-#recent .slide-body > b { margin-bottom: 5px; }
 @media (max-width: 640px) {
     .genre-artists b { min-height: 2.48em; }
     .genre-tracks > div { min-height: 34px; }
