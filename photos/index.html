@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>photos · Maaren Aurich</title>
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="/css/gallery.css">
+</head>
+<body class="page photos">
+    <nav class="site-nav" aria-label="Main"><a href="/">← home</a><a href="/photos/" aria-current="page">photos</a><a href="/blog/">blog</a></nav>
+    <main>
+        <h1>photos</h1>
+        <div class="filters" aria-label="Albums"></div>
+        <div class="places" hidden></div>
+        <div class="album"></div>
+    </main>
+    <dialog id="viewer" aria-label="Photo"></dialog>
+    <script type="module" src="/js/albums.js"></script>
+</body>
+</html>

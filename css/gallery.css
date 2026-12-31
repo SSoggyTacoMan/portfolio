@@ -171,3 +171,49 @@
         opacity: 1;
     }
 }
+
+.photo-caption > a { color: inherit; }
+.viewer-controls { position: absolute; top: 12px; right: 12px; display: flex; gap: 5px; }
+.viewer-controls button, .filters button, .places button {
+    border: 0;
+    background: #22232a;
+    color: #e4e4e7;
+    border-radius: 20px;
+    font-size: .87rem; font-weight: 600;
+    font-family: inherit;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: color .18s, background .18s, transform .2s;
+}
+.viewer-controls button { font-size: 24px; width: 40px; height: 40px; padding: 0; }
+#viewer .settings { color: #b6b6bf; font-variant-numeric: tabular-nums; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0; }
+.filters button[aria-pressed=true], .filters button[aria-expanded=true], .places button:hover { color: #111113; background: #91c6ff; }
+.map-toggle { margin-left: auto; }
+.places {
+    position: relative;
+    aspect-ratio: 920 / 380;
+    margin-bottom: 18px;
+    background: #181d26 url('../images/places.svg') center / cover;
+    border-radius: 14px;
+    animation: arrive .25s ease-out;
+}
+.places button { position: absolute; transform: translate(-50%, 8px); background: #101015ed; padding: 5px 9px; font-size: clamp(11px, 2vw, 14px); }
+.places button:first-child { transform: translate(-40%, calc(-100% - 8px)); }
+.places button:last-child { transform: translate(-50%, calc(-100% - 8px)); }
+.places button::before { content: ''; position: absolute; width: 8px; height: 8px; background: #8bc2ff; border-radius: 50%; left: calc(50% - 4px); top: -12px; }
+.places button:not(:nth-child(2))::before { top: calc(100% + 4px); }
+.places button:first-child::before { left: calc(40% - 4px); }
+.album { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.album button { border: 0; padding: 0; background: #212126; border-radius: 10px; overflow: hidden; aspect-ratio: 640/520; cursor: zoom-in; animation: arrive .35s var(--delay) backwards; }
+.album img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.album button:hover img { transform: scale(1.045); }
+@media (max-width: 640px) {
+    .album { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .filters button { font-size: .78rem; padding: 8px; }
+    #viewer { padding: 58px 12px 12px; }
+    .settings { font-size: .75rem; }
+}
+@media (max-width: 700px) {
+    .places { margin-top: 32px; }
+}

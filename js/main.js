@@ -3,11 +3,40 @@ import { calm, el } from './shared.js';
 const clock = document.getElementById('clock');
 const clockFormat = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' });
 
+const times = document.getElementById('times');
+const local = new Intl.DateTimeFormat('nl-NL', { hour: '2-digit', minute: '2-digit' });
+const amsterdam = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', timeZoneName: 'longOffset' });
+
+function compareTimes(now) {
+    const offset = amsterdam.formatToParts(now).find(part => part.type === 'timeZoneName').value;
+    const diff = -new Date(now).getTimezoneOffset() - Number(offset.slice(3, 6)) * 60;
+    const distance = Math.abs(diff);
+    const length = [Math.floor(distance / 60) + 'h', distance % 60 ? distance % 60 + 'm' : ''].join(' ').trim().replace(/^0h /, '');
+    const city = local.resolvedOptions().timeZone.split('/').pop().replaceAll('_', ' ');
+    times.replaceChildren(
+        el('div', '', 'Amsterdam', el('b', '', clockFormat.format(now))),
+        el('div', '', city, el('b', '', local.format(now))),
+        el('small', '', diff ? "you're " + length + (diff > 0 ? ' ahead of me' : ' behind me') : 'same time :D')
+    );
+}
+
+function positionTimes() {
+    const rect = clock.getBoundingClientRect();
+    times.style.left = Math.max(10, Math.min(innerWidth - 250, rect.left - 100)) + 'px';
+    times.style.top = (rect.bottom + 12 + 142 < innerHeight ? rect.bottom + 12 : Math.max(8, rect.top - 154)) + 'px';
+}
+times.addEventListener('beforetoggle', e => {
+    if (e.newState === 'open') positionTimes();
+});
+addEventListener('resize', () => { if (times.matches(':popover-open')) positionTimes(); });
+addEventListener('scroll', () => { if (times.matches(':popover-open')) times.hidePopover(); }, { passive: true });
+
 let clockTimer;
 function updateClock() {
     clearTimeout(clockTimer);
     if (document.hidden) return;
     const now = Date.now();
+    compareTimes(now);
     const time = clockFormat.format(now);
     const before = clock.dateTime;
     clock.dateTime = time;
@@ -39,9 +68,17 @@ document.addEventListener('visibilitychange', updateClock);
 
 async function updateFooter() {
     try {
-        const res = await fetch('https://api.github.com/repos/SSoggyTacoMan/portfolio/commits/main');
+        const res = await fetch('https://api.github.com/repos/SSoggyTacoMan/portfolio/commits?sha=main&per_page=5');
         if (!res.ok) return;
-        const { sha, html_url, commit } = await res.json();
+        const recent = await res.json();
+        const { sha, html_url, commit } = recent[0];
+        const changes = document.getElementById('changes');
+        for (const item of recent) {
+            const row = el('a', '', item.commit.message.split('\n')[0]);
+            row.href = item.html_url;
+            changes.querySelector('ul').append(el('li', '', row));
+        }
+        changes.hidden = false;
         const date = new Date(commit.committer.date).toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
         const link = document.getElementById('commit');
         link.href = html_url;
@@ -65,3 +102,15 @@ collapse.addEventListener('click', () => {
     window.scrollBy(0, summary.getBoundingClientRect().top - top);
 });
 moreProjects.append(collapse);
+
+const nav = document.querySelector('.floating');
+let previousY = 0;
+function followScroll() {
+    const y = Math.max(0, scrollY);
+    if (Math.abs(y - previousY) < 10 && y > 0) return;
+    nav.classList.toggle('scrolled', y > 80);
+    nav.classList.toggle('tucked', y > 80 && y > previousY);
+    previousY = y;
+}
+addEventListener('scroll', followScroll, { passive: true });
+followScroll();

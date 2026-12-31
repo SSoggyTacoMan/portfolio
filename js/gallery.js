@@ -1,46 +1,13 @@
 import { calm, el } from './shared.js';
 import { landscapes, portraits, photoPages } from './photos.js';
 
-const viewer = document.getElementById('viewer');
+import { viewing, deviceBadge, photoLink, openPhoto } from './viewer.js';
+
 const grid = document.querySelector('.photo-grid');
 const photos = grid.getElementsByTagName('img');
-let photo;
-
 function pageFor(img) {
     const src = img.currentSrc || img.src;
     return photoPages[src.split('?')[0].split('/').pop().replace(/^photo-/, '')];
-}
-
-function deviceIcon(device) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 16 16');
-    svg.setAttribute('width', '14');
-    svg.setAttribute('height', '14');
-    svg.setAttribute('aria-hidden', 'true');
-    const phone = /Pixel|Galaxy/i.test(device);
-    svg.innerHTML = phone
-        ? '<rect x="4.5" y="1.5" width="7" height="13" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.35"/><circle cx="8" cy="12.2" r=".6" fill="currentColor"/>'
-        : '<path d="M2 5.2h2.2l1.1-1.7h5.4l1.1 1.7H14a1.2 1.2 0 0 1 1.2 1.2v5.4A1.2 1.2 0 0 1 14 13H2a1.2 1.2 0 0 1-1.2-1.2V6.4A1.2 1.2 0 0 1 2 5.2Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/>';
-    return svg;
-}
-
-function deviceBadge(device, className) {
-    if (!device) return null;
-    const badge = el('span', className, deviceIcon(device), device);
-    badge.setAttribute('aria-label', 'Shot on ' + device);
-    return badge;
-}
-
-function photoLink(img, className) {
-    const entry = pageFor(img);
-    if (!entry) return '';
-    const [id, location] = entry;
-    const link = el('a', className, location || 'Unsplash');
-    link.href = 'https://unsplash.com/photos/' + id;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.setAttribute('aria-label', location ? location + ' on Unsplash' : 'View photo on Unsplash');
-    return link;
 }
 
 const banner = document.querySelector('.hero img');
@@ -86,7 +53,7 @@ addEventListener('scroll', () => {
     }, 200);
 }, { passive: true });
 
-const paused = () => scrollTimer || document.hidden || calm.matches || photo || viewer.open || grid.querySelector(':focus-visible');
+const paused = () => scrollTimer || document.hidden || calm.matches || viewing() || grid.querySelector(':focus-visible');
 const available = slot => visibleSlots.has(slot) && !slot.matches(':hover, :active');
 
 // With portraits at 1, 5 and 7, these landscape slots can expand to 2x2
@@ -203,45 +170,6 @@ const slotObserver = new IntersectionObserver(entries => {
     }
 });
 
-// the clicked photo grows into the big one, and shrinks back when you close it
-function morph(from, change) {
-    if (!document.startViewTransition || calm.matches) return change();
-    if (from) from.style.viewTransitionName = 'photo';
-    document.startViewTransition(() => {
-        if (from) from.style.viewTransitionName = '';
-        change();
-    });
-}
-
-async function openPhoto(img) {
-    photo = img;
-    const big = new Image();
-    big.src = full(img);
-    await big.decode().catch(() => big.src = img.src);
-    if (photo !== img) return;
-    big.alt = img.alt;
-    morph(viewer.open ? null : img, () => {
-        const meta = el('div', 'viewer-meta', photoLink(img, 'viewer-caption'));
-        meta.tabIndex = -1;
-        meta.autofocus = true;
-        const badge = deviceBadge(pageFor(img)?.[2], 'viewer-device');
-        if (badge) meta.append(badge);
-        viewer.replaceChildren(big, meta);
-        if (!viewer.open) viewer.showModal();
-        else meta.focus({ preventScroll: true });
-    });
-}
-
-function closePhoto() {
-    const img = photo;
-    photo = null;
-    if (!img || !document.startViewTransition || calm.matches) return viewer.close();
-    document.startViewTransition(() => {
-        viewer.close();
-        img.style.viewTransitionName = 'photo';
-    }).finished.finally(() => img.style.viewTransitionName = '');
-}
-
 for (const img of photos) {
     const slot = img.parentElement;
     const caption = el('span', 'tile-caption', pageFor(img)?.[1] || '');
@@ -258,14 +186,3 @@ for (const img of photos) {
     });
     slot.addEventListener('pointerleave', () => clearTimeout(preload));
 }
-viewer.addEventListener('click', e => {
-    if (!e.target.closest('a')) closePhoto();
-});
-viewer.addEventListener('cancel', e => {
-    e.preventDefault();
-    closePhoto();
-});
-viewer.addEventListener('keydown', e => {
-    const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (by && photo) openPhoto(photos[([...photos].indexOf(photo) + by + photos.length) % photos.length]);
-});

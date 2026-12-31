@@ -21,12 +21,21 @@
     <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png" sizes="180x180">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/pages.css">
     <link rel="stylesheet" href="css/projects.css">
     <link rel="stylesheet" href="css/music.css?v=2">
     <link rel="stylesheet" href="css/coding.css">
     <link rel="stylesheet" href="css/gallery.css?v=2">
 </head>
-<body>
+<body id="home">
+    <nav class="site-nav floating" aria-label="Main">
+        <a href="#home">home</a>
+        <a class="section-link" href="#music">music</a>
+        <a class="section-link" href="#projects">projects</a>
+        <a class="section-link" href="#gear">gear</a>
+        <a href="/photos/">photos</a>
+        <a href="/blog/">blog</a>
+    </nav>
     <div class="hero">
         <noscript><img src="https://images.unsplash.com/photo-1771264755517-d40d951373b4?w=1800&h=828&fit=crop&auto=format&q=60" alt=""></noscript>
         <script>
@@ -92,9 +101,10 @@
     <h1><span class="greeting">Hi! I am</span> <span>Maaren Aurich</span></h1>
     <div class="byline">
         <span>aka <strong>@SSoggyTacoMan</strong></span>
-        <small>my local time: <time id="clock"></time></small>
+        <small><button id="compare" popovertarget="times">my local time: <time id="clock"></time> <span aria-hidden="true">⌄</span></button></small>
         <span id="coding-live" hidden title="Recent activity on Hackatime"><span class="prompt" aria-hidden="true">&gt;<i>_</i></span><span class="coding-text">coding right now</span></span>
     </div>
+    <div id="times" popover></div>
     <p class="intro">I'm a teen from the Netherlands, and I have a passion for technology, coding and AI :D</p>
 
     <p class="intro">
@@ -139,7 +149,7 @@
         </div>
     </div>
 
-    <div class="project-heading">
+    <div class="project-heading" id="projects">
         <h2>Stuff I've Built</h2>
         <span id="building" hidden></span>
     </div>
@@ -421,7 +431,7 @@
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="images/icons/sprite.svg#email"/></svg><span>Email: <a href="mailto:hi@maarenaurich.com">hi@maarenaurich.com</a></span></li>
     </ul>
 
-    <h2>My gear</h2>
+    <h2 id="gear">My gear</h2>
     <ul class="gear">
         <li>MacBook Air M2 16/512GB</li>
         <li>Google Pixel 9 128GB</li>
@@ -441,7 +451,7 @@
         </li>
     </ul>
     <p>i think that's about it? unless we are gonna be counting stuff like "amazon echo dot 😂✌️"</p>
-    <h2 class="photo-caption">Some of my photos <span>from <a href="https://unsplash.com/@maaren" target="_blank" rel="noopener noreferrer">Unsplash <svg aria-hidden="true"><use href="images/icons/sprite.svg#arrow"/></svg></a></span></h2>
+    <h2 class="photo-caption"><a href="/photos/">Some of my photos</a> <span>from <a href="https://unsplash.com/@maaren" target="_blank" rel="noopener noreferrer">Unsplash <svg aria-hidden="true"><use href="images/icons/sprite.svg#arrow"/></svg></a></span></h2>
     <div class="photo-grid">
         <button type="button" class="big"><img src="https://images.unsplash.com/photo-1793645966196-08a6fd1506b0?w=1000&h=680&fit=crop&auto=format&q=70" alt="Plane flying past a golden temple on a hill, photo by Maaren Aurich" loading="lazy" decoding="async"></button>
         <button type="button" class="tall"><img src="https://images.unsplash.com/photo-1793645973271-cc39522008ec?w=600&h=820&fit=crop&auto=format&q=70" alt="Green guardian statue at the Grand Palace in Bangkok, photo by Maaren Aurich" loading="lazy" decoding="async"></button>
@@ -464,11 +474,15 @@
         <p>Alright that was it for now! <span>Thanks alot for visiting my site. 🫶</span></p>
         <p>Still a work in progress, maybe more coming soon :D</p>
         <p>Last updated: <span id="updated">2026-12-30</span><span id="built" hidden>, built from commit <a id="commit" target="_blank" rel="noopener noreferrer"></a></span></p>
+        <details id="changes" hidden>
+            <summary>recent changes</summary>
+            <ul></ul>
+        </details>
     </footer>
 
     <script type="module" src="js/music.js"></script>
     <script type="module" src="js/animations.js"></script>
-    <script type="module" src="js/gallery.js?v=2"></script>
+    <script type="module" src="js/gallery.js?v=3"></script>
     <script type="module" src="js/main.js"></script>
     <script type="module" src="js/coding.js"></script>
 </body>
