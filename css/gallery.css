@@ -187,8 +187,15 @@
 }
 .viewer-controls button { font-size: 24px; width: 40px; height: 40px; padding: 0; }
 #viewer .settings { color: #b6b6bf; font-variant-numeric: tabular-nums; }
-.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0; }
-.filters button[aria-pressed=true], .filters button[aria-expanded=true], .places button:hover { color: #111113; background: #91c6ff; }
+.album-head, .filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.album-head { margin-bottom: 20px; justify-content: space-between; }
+.album-head h1 { margin: 0; }
+.album-picker { font: inherit; font-size: .88rem; color: #eee; border: 0; background: transparent; padding: 8px 0; cursor: pointer; }
+.album-picker option { background: #22232a; }
+.album > a { display: block; aspect-ratio: 640 / 520; }
+.more-photos { display: inline-block; margin-top: 20px; }
+
+.places button[aria-pressed=true], .filters button[aria-expanded=true], .places button:hover { color: #111113; background: #91c6ff; }
 .map-toggle { margin-left: auto; }
 .places {
     position: relative;

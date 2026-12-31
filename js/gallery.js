@@ -1,7 +1,7 @@
 import { calm, el } from './shared.js';
-import { landscapes, portraits, photoPages } from './photos.js';
+import { landscapes, portraits, photoPages } from './photos.js?v=4';
 
-import { viewing, deviceBadge, photoLink, openPhoto } from './viewer.js';
+import { viewing, deviceBadge, photoLink, openPhoto } from './viewer.js?v=4';
 
 const grid = document.querySelector('.photo-grid');
 const photos = grid.getElementsByTagName('img');
@@ -27,7 +27,6 @@ banner.addEventListener('load', linkBanner);
 if (banner.complete && banner.naturalWidth) linkBanner();
 
 const descriptionOf = img => img.alt.replace(/, photo by Maaren Aurich$/, '');
-const full = img => img.src.split('?')[0] + '?w=1800&h=1800&fit=max&auto=format&q=75';
 
 // Keep separate queues so portraits never get cropped into wide slots.
 function shuffle(items) {
@@ -177,12 +176,4 @@ for (const img of photos) {
     slot.append(caption);
     slotObserver.observe(slot);
     slot.addEventListener('click', () => openPhoto(slot.firstElementChild));
-    let preload;
-    slot.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'touch') return;
-        preload = setTimeout(() => {
-            if (!paused() && slot.matches(':hover')) new Image().src = full(slot.firstElementChild);
-        }, 320);
-    });
-    slot.addEventListener('pointerleave', () => clearTimeout(preload));
 }
