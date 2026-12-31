@@ -1,3 +1,4 @@
+import { coverAction, stopPreviewWithin } from './previews.js?v=10';
 import { calm, countUp, el, rollTo } from './shared.js';
 import { setArtwork } from './music-background.js?v=5';
 
@@ -31,19 +32,25 @@ function paintBackground(canvas, url) {
     cover.src = url;
 }
 
+// These tiny, synchronous passes can share scratch space across all slides.
+const blurSteps = [[64, 64], [16, 16], [6, 4], [12, 8], [24, 16], [48, 24]].map(([w, h]) => {
+    const step = document.createElement('canvas');
+    step.width = w;
+    step.height = h;
+    const ctx = step.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.globalCompositeOperation = 'copy';
+    return ctx;
+});
+
 function drawBackground(canvas, cover, animate) {
     if (animate) setArtwork(canvas, cover);
     const paint = canvas.getContext('2d');
     const { width, height } = canvas;
     let from = cover;
-    for (const [w, h] of [[64, 64], [16, 16], [6, 4], [12, 8], [24, 16], [48, 24]]) {
-        const step = document.createElement('canvas');
-        step.width = w;
-        step.height = h;
-        const ctx = step.getContext('2d');
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(from, 0, 0, w, h);
-        from = step;
+    for (const ctx of blurSteps) {
+        ctx.drawImage(from, 0, 0, ctx.canvas.width, ctx.canvas.height);
+        from = ctx.canvas;
     }
     paint.imageSmoothingQuality = 'high';
     paint.drawImage(from, 0, 0, width, height);
@@ -147,6 +154,14 @@ async function showTrack(track, label, playing, start) {
         await Promise.all([next.decode().catch(() => {}), new Promise(done => setTimeout(done, 700))]);
         if (mine !== turn) return;
     }
+    const art = npCover.parentElement;
+    if (art.dataset.track !== String(track.id)) {
+        art.dataset.track = track.id;
+        stopPreviewWithin(art);
+        art.querySelector('.cover-action')?.remove();
+        const action = cover && coverAction(track);
+        if (action) art.append(action);
+    }
     npCover.hidden = !cover;
     if (cover && npCover.src !== cover) npCover.src = cover;
     paintBackground(npBg, cover);
@@ -161,14 +176,16 @@ async function showTrack(track, label, playing, start) {
     showSlide(np, true);
 }
 
-function ago(endTime) {
-    const diff = Date.now() - new Date(endTime);
-    if (!Number.isFinite(diff)) return 'recently played';
-    const mins = Math.max(1, Math.round(diff / 60000));
-    if (mins < 60) return 'last played ' + mins + ' min ago';
-    const hrs = Math.round(mins / 60);
-    if (hrs < 48) return 'last played ' + hrs + ' hr ago';
-    return 'last played ' + Math.round(hrs / 24) + ' days ago';
+function ago(endTime, compact = false) {
+    const mins = Math.max(0, Math.floor((Date.now() - new Date(endTime)) / 60000));
+    if (!Number.isFinite(mins)) return 'recently played';
+    const prefix = compact ? '' : 'last played ';
+    if (!mins) return prefix + 'just now';
+    if (mins < 60) return prefix + mins + (compact ? 'm ago' : ' min ago');
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return prefix + hours + (compact ? 'h ago' : ' hr ago');
+    const days = Math.floor(hours / 24);
+    return prefix + days + (compact ? 'd ago' : days === 1 ? ' day ago' : ' days ago');
 }
 
 async function recentTracks() {
@@ -225,75 +242,29 @@ const shown = () => [...slides.children].filter(s => s.style.display === 'flex')
 
 let sliding = [];
 
-// Drive the lift from slide position, including partial and reversed swipes.
-const mobile = matchMedia('(max-width: 640px), (pointer: coarse)');
-let liftFrame;
-function queueLift() {
-    if (mobile.matches) return;
-    liftFrame ??= requestAnimationFrame(updateLift);
+// Let the browser animate incoming artwork without polling slide positions.
+function liftItems(slide) {
+    if (calm.matches) return;
+    const items = slide.querySelectorAll('.row, .totals > span, .np-art, .top-cover, .genre-artists > div, .cover-fan');
+    items.forEach((item, index) => {
+        const cover = item.matches('.np-art, .top-cover');
+        item.animate([
+            { transform: 'translateY(24px) scale(.94)' + (cover ? ' rotate(-5deg)' : '') },
+            { transform: 'translateY(-2px) scale(1.012)', offset: .74 },
+            { transform: 'none' }
+        ], { duration: 440, delay: index * 32, fill: 'backwards', easing: 'cubic-bezier(.22,.72,.24,1)' });
+    });
 }
-
-// Keep a short follow-through even when a quick flick snaps into place.
-const liftProgress = new WeakMap();
-let lastLiftTime = 0;
-function updateLift(now) {
-    liftFrame = null;
-    if (mobile.matches) return;
-    const box = slides.getBoundingClientRect();
-    if (!box.width) return;
-    const dt = Math.min(32, now - lastLiftTime);
-    lastLiftTime = now;
-    const positions = shown().map(s => [s, s.getBoundingClientRect().left - box.left]);
-    for (const [slide, x] of positions) {
-        const target = Math.abs(x) < 1 ? 1 : Math.max(0, 1 - Math.abs(x) / box.width);
-        const previous = liftProgress.get(slide);
-        let progress = target;
-        if (!calm.matches && previous != null && target > 0) {
-            progress += (previous - target) * Math.exp(-dt / 85);
-            if (Math.abs(progress - target) > 0.002) queueLift();
-            else progress = target;
-        }
-        liftProgress.set(slide, progress);
-        if (previous === progress && !calm.matches) continue;
-
-        const items = slide.querySelectorAll('.row, .totals > span, .np-art, .top-cover');
-        items.forEach((item, i) => {
-            if (calm.matches || progress === 1) {
-                item.style.transform = '';
-                return;
-            }
-            const cover = item.matches('.np-art, .top-cover');
-            const delay = cover ? 0 : i * 0.085;
-            const t = Math.max(0, (progress - delay) / (1 - delay));
-            // Ease into a springy overshoot, then settle back at full size.
-            const rest = 1 - t * t * (3 - 2 * t);
-            const lift = rest * rest * (3.4 * rest - 2.4);
-            const tilt = cover ? ' rotate(' + (-9 * lift) + 'deg)' : '';
-            item.style.transform = `translateY(${38 * lift}px) scale(${1 - 0.18 * lift})` + tilt;
-        });
-    }
-    if (sliding.length && !calm.matches) queueLift();
-}
-
-slides.addEventListener('scroll', queueLift, { passive: true });
-mobile.addEventListener('change', () => {
-    for (const slide of slides.children) {
-        liftProgress.delete(slide);
-        for (const item of slide.querySelectorAll('.row, .totals > span, .np-art, .top-cover')) {
-            item.style.transform = '';
-        }
-    }
-    queueLift();
-});
-calm.addEventListener('change', () => {
-    for (const slide of slides.children) liftProgress.delete(slide);
-    queueLift();
-});
 
 // jump to the slide right away, then slide everything into place from where it was
 function goTo(slide, direction) {
     moved = true;
-    if (calm.matches) return slides.scrollTo({ left: slide.offsetLeft });
+    if (calm.matches) {
+        stopSliding();
+        slides.scrollTo({ left: slide.offsetLeft });
+        markActive(slide);
+        return;
+    }
     if (slide === active) return;
 
     const list = shown();
@@ -309,11 +280,10 @@ function goTo(slide, direction) {
     slides.style.scrollSnapType = 'none';
     slides.classList.add('sliding');
     slides.scrollLeft = slide.offsetLeft;
-    sliding = [...before].map(([s, x]) => {
-        const now = left(s);
-        return s.animate([{ transform: `translateX(${x - now}px)` }, { transform: `translateX(${x - distance - now}px)` }], { duration: 750, easing: 'cubic-bezier(0.35, 0, 0.1, 1)' });
+    const positions = [...before].map(([s, x]) => [s, x, left(s)]);
+    sliding = positions.map(([s, x, now]) => {
+        return s.animate([{ transform: `translateX(${x - now}px)` }, { transform: `translateX(${x - distance - now}px)` }], { duration: 540, easing: 'cubic-bezier(.26,.06,.12,1)' });
     });
-    queueLift();
     enter(slide);
     markActive(slide);
 
@@ -338,17 +308,7 @@ function stopSliding() {
 function enter(slide) {
     if (slide.classList.contains('on')) return;
     slide.classList.add('on');
-    // Keep touch scrolling native. Animate incoming rows once, without
-    // measuring every card or writing inline transforms on every frame.
-    if (mobile.matches && !calm.matches) {
-        slide.querySelectorAll('.row, .totals > span, .np-art').forEach((item, i) => {
-            item.animate([
-                { transform: 'translateY(22px) scale(.93)' },
-                { transform: 'translateY(-3px) scale(1.015)', offset: 0.72 },
-                { transform: 'none' }
-            ], { duration: 380, delay: i * 28, fill: 'backwards', easing: 'ease-out' });
-        });
-    }
+    liftItems(slide);
     slide.querySelectorAll('[data-count]').forEach(number => {
         countUp(number);
         delete number.dataset.count;
@@ -356,6 +316,7 @@ function enter(slide) {
 }
 
 function markActive(slide) {
+    if (active !== slide) stopPreviewWithin(active);
     active = slide;
     for (const dot of dots.children) {
         dot.classList.toggle('active', dot.dataset.slide === slide.id);
@@ -366,6 +327,7 @@ function markActive(slide) {
 function showSlide(slide, visible) {
     const display = visible ? 'flex' : 'none';
     if (slide.style.display === display) return;
+    if (!visible) stopPreviewWithin(slide);
     slide.style.display = display;
     // The stats response can add four slides at once. Rebuild controls once.
     if (!controlsQueued) {
@@ -385,16 +347,17 @@ function refreshControls() {
         dot.setAttribute('aria-label', slideNames[s.id]);
         dot.append(document.createElement('i'));
         dot.onclick = () => {
+            dot.focus({ preventScroll: true });
             music.classList.add('manual');
             goTo(s);
         };
         return dot;
     }));
+    music.tabIndex = list.length > 1 ? 0 : -1;
     document.getElementById('controls').hidden = list.length < 2;
     if (!list.length) return;
     if (!moved || !list.includes(active)) active = list[0];
     slides.scrollLeft = active.offsetLeft;
-    queueLift();
     markActive(active);
 }
 
@@ -404,11 +367,28 @@ function move(by) {
 }
 
 for (const [id, by] of [['prev', -1], ['next', 1]]) {
-    document.getElementById(id).onclick = () => {
+    document.getElementById(id).onclick = event => {
+        event.currentTarget.focus({ preventScroll: true });
         music.classList.add('manual');
         move(by);
     };
 }
+
+music.addEventListener('keydown', event => {
+    const { key, target } = event;
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
+    if (target.closest('select, input, textarea, .period-picker, .genre-choice, #history-panel, #history-toggle') || target.isContentEditable) return;
+    const list = shown();
+    if (list.length < 2) return;
+    event.preventDefault();
+    music.classList.add('manual');
+    if (slides.contains(target)) music.focus({ preventScroll: true });
+    if (key === 'Home') goTo(list[0]);
+    else if (key === 'End') goTo(list.at(-1));
+    else move(key === 'ArrowRight' ? 1 : -1);
+    if (dots.contains(target)) dots.querySelector('.active')?.focus({ preventScroll: true });
+});
 
 // the active dot fills up, then the next slide comes in
 dots.addEventListener('animationend', () => move(1));
@@ -467,6 +447,7 @@ let selected = 'weeks';
 let openPicker;
 
 function closePicker() {
+    closeGenreMenu();
     if (!openPicker) return;
     openPicker.firstElementChild.setAttribute('aria-expanded', 'false');
     openPicker.lastElementChild.inert = true;
@@ -536,58 +517,320 @@ function statsHeading(title, id) {
 }
 
 function topList(items, forMix = false) {
-    return el('span', 'rows', ...items.map(({ name, by, image, streams }, i) => {
+    return el('span', 'rows', ...items.map(({ name, by, image, streams, track }, i) => {
         const num = el('span', 'num', streams.toLocaleString('en'));
         num.dataset.value = String(streams);
+        let art = image ? picture(small(image), '', forMix) : null;
+        if (track && image) {
+            const action = coverAction(track);
+            if (action) {
+                action.append(art);
+                art = action;
+            }
+        }
         return el('span', 'row',
             el('span', 'rank', i + 1),
-            ...(image ? [picture(small(image), '', forMix)] : []),
+            ...(art ? [art] : []),
             el('span', 'name', el('b', '', name), ...(by ? [el('span', '', by)] : [])),
             el('span', 'plays', num, ' plays')
         );
     }));
 }
 
-function genreExplorer(genres, tracks) {
-    const select = el('select', 'genre-choice');
-    select.setAttribute('aria-label', 'Explore a genre');
-    for (const { genre, streams } of genres) {
-        select.append(el('option', '', genre.tag + ' · ' + streams.toLocaleString('en') + ' plays'));
+let genreOverlay, genreSheet, genreList, genreTrigger, genreOnPick;
+
+function ensureGenreMenu() {
+    if (genreOverlay) return;
+    const backdrop = el('div', 'genre-backdrop');
+    backdrop.setAttribute('aria-hidden', 'true');
+    const handle = el('span', 'genre-handle');
+    handle.setAttribute('aria-hidden', 'true');
+    const closeBtn = el('button', 'genre-close');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close genre picker');
+    closeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+    const header = el('div', 'genre-sheet-header', handle, el('span', '', 'explore a genre'), closeBtn);
+    genreList = el('div', 'genre-list');
+    genreList.id = 'genre-listbox';
+    genreList.setAttribute('role', 'listbox');
+    genreList.setAttribute('aria-label', 'Explore a genre');
+    genreSheet = el('div', 'genre-sheet', header, genreList);
+    genreOverlay = el('div', 'genre-overlay', backdrop, genreSheet);
+    genreOverlay.inert = true;
+    genreOverlay.setAttribute('aria-hidden', 'true');
+    document.body.append(genreOverlay);
+
+    backdrop.onclick = () => closeGenreMenu(true);
+    closeBtn.onclick = () => closeGenreMenu(true);
+
+    let dragStart = null;
+    header.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) return;
+        dragStart = { y: e.touches[0].clientY, t: performance.now(), dy: 0 };
+        genreSheet.style.transition = 'none';
+    }, { passive: true });
+    header.addEventListener('touchmove', e => {
+        if (!dragStart) return;
+        const dy = Math.max(0, e.touches[0].clientY - dragStart.y);
+        dragStart.dy = dy;
+        genreSheet.style.transform = `translateY(${dy}px)`;
+        backdrop.style.opacity = String(Math.max(0, 1 - dy / 260));
+    }, { passive: true });
+    const endDrag = () => {
+        if (!dragStart) return;
+        const { dy, t } = dragStart;
+        const velocity = dy / Math.max(1, performance.now() - t);
+        dragStart = null;
+        genreSheet.style.transition = '';
+        genreSheet.style.transform = '';
+        backdrop.style.opacity = '';
+        if (dy > 76 || velocity > 0.55) closeGenreMenu(true);
+    };
+    header.addEventListener('touchend', endDrag, { passive: true });
+    header.addEventListener('touchcancel', endDrag, { passive: true });
+
+    genreList.addEventListener('keydown', e => {
+        const opts = [...genreList.children];
+        const i = opts.indexOf(e.target);
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeGenreMenu(true);
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            opts[(i + 1) % opts.length]?.focus();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            opts[(i - 1 + opts.length) % opts.length]?.focus();
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            opts[0]?.focus();
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            opts.at(-1)?.focus();
+        }
+    });
+    document.addEventListener('scroll', e => {
+        if (!genreOverlay.classList.contains('open') || genreOverlay.contains(e.target)) return;
+        if (window.innerWidth > 640) closeGenreMenu(false);
+    }, { passive: true, capture: true });
+    window.addEventListener('resize', () => {
+        if (genreOverlay.classList.contains('open')) positionGenreMenu();
+    }, { passive: true });
+}
+
+function positionGenreMenu() {
+    if (!genreOverlay || !genreTrigger) return;
+    if (window.innerWidth <= 640) {
+        genreSheet.style.cssText = '';
+        genreSheet.dataset.placement = 'sheet';
+        return;
     }
+    const r = genreTrigger.getBoundingClientRect();
+    const width = Math.min(340, window.innerWidth - 24);
+    const spaceBelow = window.innerHeight - r.bottom - 14;
+    const spaceAbove = r.top - 14;
+    const flipUp = spaceBelow < 250 && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(180, Math.min(370, flipUp ? spaceAbove : spaceBelow));
+    const left = Math.max(12, Math.min(r.left, window.innerWidth - width - 12));
+    genreSheet.style.width = width + 'px';
+    genreSheet.style.left = left + 'px';
+    genreSheet.style.maxHeight = maxHeight + 'px';
+    if (flipUp) {
+        genreSheet.style.top = 'auto';
+        genreSheet.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+        genreSheet.dataset.placement = 'top';
+    } else {
+        genreSheet.style.bottom = 'auto';
+        genreSheet.style.top = (r.bottom + 8) + 'px';
+        genreSheet.dataset.placement = 'bottom';
+    }
+}
+
+function closeGenreMenu(restoreFocus = false) {
+    if (!genreOverlay || !genreOverlay.classList.contains('open')) return;
+    const returnTo = restoreFocus ? genreTrigger : null;
+    genreOverlay.classList.remove('open');
+    genreOverlay.inert = true;
+    genreOverlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('genre-sheet-open');
+    genreTrigger?.setAttribute('aria-expanded', 'false');
+    genreSheet.style.transform = '';
+    genreSheet.style.transition = '';
+    if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+}
+
+function openGenreMenu(trigger, genres, current, onPick) {
+    ensureGenreMenu();
+    closePicker();
+    music.classList.add('manual');
+    genreTrigger = trigger;
+    genreOnPick = onPick;
+    const maxStreams = Math.max(1, ...genres.map(g => g.streams));
+    genreList.replaceChildren(...genres.map(({ genre, streams, previewArtists }, i) => {
+        const option = el('button', 'genre-option');
+        option.type = 'button';
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', String(i === current));
+        option.style.setProperty('--share', (streams / maxStreams).toFixed(3));
+        option.style.setProperty('--i', Math.min(i, 9));
+        const img = previewArtists.find(p => p.artist?.image)?.artist.image;
+        const avatar = img ? picture(small(img), 'genre-opt-avatar') : el('span', 'genre-opt-avatar fallback', genre.tag[0]?.toUpperCase() || '#');
+        const name = el('span', 'genre-opt-name', genre.tag);
+        const count = el('span', 'genre-opt-count', streams.toLocaleString('en'), el('small', '', ' plays'));
+        const check = el('span', 'genre-opt-check');
+        check.setAttribute('aria-hidden', 'true');
+        check.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg>';
+        option.append(avatar, name, count, check);
+        option.onclick = () => {
+            closeGenreMenu(true);
+            genreOnPick?.(i);
+        };
+        return option;
+    }));
+    positionGenreMenu();
+    genreOverlay.inert = false;
+    genreOverlay.setAttribute('aria-hidden', 'false');
+    genreOverlay.classList.add('open');
+    document.body.classList.toggle('genre-sheet-open', window.innerWidth <= 640);
+    trigger.setAttribute('aria-expanded', 'true');
+    const selectedOpt = genreList.children[current];
+    if (selectedOpt) {
+        selectedOpt.scrollIntoView({ block: 'nearest' });
+        selectedOpt.focus({ preventScroll: true });
+    }
+}
+
+function genreExplorer(genres, tracks) {
+    let selectedIndex = 0;
+    const trigger = el('button', 'genre-choice');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', 'genre-listbox');
+    trigger.setAttribute('aria-label', 'Explore a genre');
+    const avatarWrap = el('span', 'genre-choice-avatar');
+    const nameEl = el('span', 'genre-choice-name');
+    const countEl = el('span', 'genre-choice-count');
+    const chevron = el('span', 'genre-choice-chevron');
+    chevron.setAttribute('aria-hidden', 'true');
+    chevron.innerHTML = '<svg viewBox="0 0 12 8"><path d="M1.5 1.75L6 6.25l4.5-4.5"/></svg>';
+    trigger.append(avatarWrap, nameEl, countEl, chevron);
+
     const detail = el('div', 'genre-detail');
-    function explore() {
-        const { previewArtists } = genres[select.selectedIndex];
+    function updateTrigger() {
+        const { genre, streams, previewArtists } = genres[selectedIndex];
+        const image = previewArtists.find(p => p.artist?.image)?.artist.image;
+        avatarWrap.replaceChildren(image ? picture(small(image), '') : el('span', 'fallback', genre.tag[0]?.toUpperCase() || '#'));
+        nameEl.textContent = genre.tag;
+        countEl.textContent = streams.toLocaleString('en') + ' plays';
+        trigger.setAttribute('aria-label', `Explore a genre: ${genre.tag}, ${streams.toLocaleString('en')} plays`);
+    }
+    function explore(animate = true) {
+        updateTrigger();
+        const { previewArtists } = genres[selectedIndex];
         const ids = new Set(previewArtists.map(({ artist }) => artist.id));
         const songs = tracks.filter(({ track }) => track.artists.some(a => ids.has(a.id))).slice(0, 3);
         const artists = el('div', 'genre-artists');
-        for (const { artist } of previewArtists.slice(0, 4)) {
+        previewArtists.slice(0, 4).forEach(({ artist }, i) => {
             const item = el('div', '', el('b', '', artist.name));
+            item.style.setProperty('--i', i);
             if (artist.image) item.prepend(picture(small(artist.image), ''));
             artists.append(item);
-        }
+        });
         const list = el('div', 'genre-tracks', el('small', '', 'songs by these artists in my top 100'));
-        for (const { track } of songs) {
+        songs.forEach(({ track }, i) => {
             const text = el('div', '', el('b', '', track.name), el('small', '', track.artists.map(a => a.name).join(', ')));
+            text.style.setProperty('--i', i);
             const cover = track.albums?.[0]?.image;
             if (cover) text.prepend(picture(small(cover), ''));
             list.append(text);
-        }
+        });
         if (!songs.length) list.replaceChildren(el('small', '', 'no tracks in my top 100'));
         detail.replaceChildren(artists, list);
+        if (animate && !calm.matches) {
+            avatarWrap.animate?.([{ transform: 'scale(.72)', opacity: .4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
+        }
         const image = previewArtists.find(p => p.artist.image)?.artist.image;
         const bg = document.querySelector('#genres .slide-bg:not(.warp)');
         if (bg && image) paintBackground(bg, small(image));
     }
-    select.onchange = explore;
-    select.onfocus = () => music.classList.add('manual');
-    explore();
-    return el('div', 'genre-explorer', select, detail);
+    const open = () => openGenreMenu(trigger, genres, selectedIndex, idx => {
+        if (idx === selectedIndex) return;
+        selectedIndex = idx;
+        explore(true);
+    });
+    trigger.onclick = () => {
+        if (genreOverlay?.classList.contains('open') && genreTrigger === trigger) closeGenreMenu(true);
+        else open();
+    };
+    trigger.onkeydown = e => {
+        if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+            e.preventDefault();
+            open();
+        }
+    };
+    explore(false);
+    return el('div', 'genre-explorer', trigger, detail);
 }
+
+const historyToggle = document.getElementById('history-toggle');
+const historyPanel = document.getElementById('history-panel');
+const historyList = document.getElementById('history-list');
+let plays = [];
+
+function renderHistory() {
+    const rows = new Map([...historyList.children].map(row => [row.dataset.key, row]));
+    plays.forEach(({ track, endTime }, index) => {
+        const key = track.id + '/' + endTime;
+        let row = rows.get(key);
+        if (!row) {
+            const cover = track.albums?.[0]?.image;
+            const art = coverAction(track) || el('span', 'cover-action');
+            if (cover) art.append(picture(small(cover), ''));
+            const info = el('div', '', el('b', '', track.name), el('small', '', track.artists.map(a => a.name).join(', ')));
+            const time = el('time');
+            time.dateTime = endTime;
+            time.title = new Date(endTime).toLocaleString();
+            row = el('li', '', art, info, time);
+            row.dataset.key = key;
+        }
+        rows.delete(key);
+        row.style.setProperty('--i', Math.min(index, 8));
+        row.lastElementChild.textContent = ago(endTime, true);
+        if (historyList.children[index] !== row) historyList.insertBefore(row, historyList.children[index] || null);
+    });
+    for (const row of rows.values()) {
+        stopPreviewWithin(row);
+        row.remove();
+    }
+}
+
+function setHistoryOpen(open) {
+    if (open) renderHistory();
+    else stopPreviewWithin(historyPanel);
+    historyPanel.inert = !open;
+    historyToggle.setAttribute('aria-expanded', open);
+    historyPanel.classList.toggle('expanded', open);
+}
+historyToggle.onclick = () => {
+    historyToggle.focus({ preventScroll: true });
+    setHistoryOpen(!historyPanel.classList.contains('expanded'));
+};
+music.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && historyPanel.classList.contains('expanded')) {
+        setHistoryOpen(false);
+        historyToggle.focus({ preventScroll: true });
+    }
+});
 
 let historyKey;
 function showHistory(items) {
     const slide = document.getElementById('recent');
-    const entries = items.filter(item => item.track?.albums?.[0]?.image).slice(0, 7);
+    plays = items.filter(item => item.track?.name && item.track.artists?.length && Number.isFinite(Date.parse(item.endTime))).slice(0, 20);
+    historyToggle.hidden = !plays.length;
+    if (!plays.length) setHistoryOpen(false);
+    else if (!historyPanel.inert) renderHistory();
+    const entries = plays.filter(item => item.track.albums?.[0]?.image).slice(0, 7);
     if (entries.length < 2) {
         historyKey = null;
         return showSlide(slide, false);
@@ -606,6 +849,7 @@ function showHistory(items) {
     else slide.append(body);
     function pick(i) {
         if (picked === i) return;
+        const animateText = picked !== -1 && !calm.matches;
         picked = i;
         const { track, endTime } = entries[i];
         title.textContent = track.name;
@@ -614,6 +858,14 @@ function showHistory(items) {
         when.dateTime = date.toISOString();
         when.textContent = date.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
         when.title = 'Amsterdam time';
+        if (animateText) {
+            for (const node of [title, artist, when]) {
+                node.animate?.(
+                    [{ opacity: 0.3, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+                    { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' }
+                );
+            }
+        }
         [...fan.children].forEach((button, j) => {
             button.setAttribute('aria-pressed', i === j);
             button.style.zIndex = 10 - Math.abs(j - i);
@@ -650,7 +902,7 @@ async function loadStats(range) {
         tracks: songs.value || [],
         artists: (artists.value || []).slice(0, 5).map(({ artist, streams }) => ({ name: artist.name, image: artist.image, streams })),
         songs: (songs.value || []).slice(0, 5).map(({ track, streams }) => ({
-            name: track.name, by: track.artists.map(a => a.name).join(', '), image: track.albums?.[0]?.image, streams
+            name: track.name, by: track.artists.map(a => a.name).join(', '), image: track.albums?.[0]?.image, streams, track
         }))
     };
     if (Array.isArray(genres.value) && data.totals?.count && data.artists.length && data.songs.length) statsCache.set(range, data);
@@ -692,7 +944,6 @@ function renderStats(id, title, image, content) {
             });
         }
     } else body.append(content);
-    liftProgress.delete(slide);
     showSlide(slide, true);
 }
 
@@ -740,7 +991,6 @@ async function changePeriod(range, initial = false) {
         if (genres.length) {
             renderStats('genres', 'genres', genres[0].previewArtists[0].artist.image, genreExplorer(genres, tracks));
         } else showSlide(document.getElementById('genres'), false);
-        queueLift();
     } catch {
         if (!initial) periodStatus.textContent = "couldn’t load " + periods[range] + ", try again";
     } finally {
