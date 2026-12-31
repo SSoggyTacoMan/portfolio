@@ -125,6 +125,8 @@ async function loadProjects() {
     const aliases = cards.map(card => card.dataset.hackatime.split('|'));
     const query = new URLSearchParams({ projects: aliases.flat().join(',') });
     const { projects } = await getJson(hackatime + '/projects/details?' + query);
+    let latest = 0;
+    let current;
     cards.forEach((card, i) => {
         const matches = projects.filter(p => aliases[i].includes(p.name));
         const seconds = matches.reduce((sum, p) => sum + p.total_seconds, 0);
@@ -136,7 +138,19 @@ async function loadProjects() {
         }
         if (!seconds || !last) return;
         if (!old?.isConnected) addTimeline(card, matches.map(p => p.name), last, duration(seconds));
+        if (last > latest) {
+            latest = last;
+            current = card.querySelector('a');
+        }
     });
+    const building = document.getElementById('building');
+    building.hidden = !current || Date.now() - latest > 7 * day * 1000;
+    if (building.hidden || building.querySelector('a')?.href === current.href) return;
+    const link = el('a', '', current.textContent.trim());
+    link.href = current.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    building.replaceChildren('currently building ', link);
 }
 
 async function loadHours() {

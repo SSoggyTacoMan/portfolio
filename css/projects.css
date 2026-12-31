@@ -12,6 +12,39 @@
     border-radius: 12px;
     background: var(--bg, #1c1c20);
 }
+.project-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 16px;
+    margin: 4rem 0 1.2rem;
+}
+.project-heading h2 {
+    margin: 0;
+}
+#building {
+    font-size: 0.875rem;
+    color: #a1a1aa;
+}
+#building::before {
+    content: "›_";
+    margin-right: 0.5em;
+    color: #77b6ff;
+    font: bold 1em monospace;
+}
+#building a {
+    font-weight: 600;
+}
+#building a::after {
+    content: " ↗";
+    font-size: 0.85em;
+}
+@media (max-width: 640px) {
+    .project-heading {
+        margin: 2.5rem 0 1rem;
+    }
+}
 .project-activity {
     position: absolute;
     z-index: 2;
