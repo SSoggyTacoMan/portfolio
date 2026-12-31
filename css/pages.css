@@ -71,3 +71,7 @@ body.blog { max-width: 680px; }
 #changes summary { cursor: pointer; width: fit-content; color: #a1a1aa; }
 #changes li { margin-top: 6px; animation: arrive .23s ease-out; }
 .blog main:focus { outline: none; }
+@media (max-width: 355px) {
+    .byline small::before { content: none; }
+    .byline small { flex-basis: 100%; }
+}
