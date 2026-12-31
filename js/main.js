@@ -4,21 +4,29 @@ const clock = document.getElementById('clock');
 const clockFormat = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' });
 
 const times = document.getElementById('times');
+const compare = document.getElementById('compare');
 const local = new Intl.DateTimeFormat('nl-NL', { hour: '2-digit', minute: '2-digit' });
-const amsterdam = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', timeZoneName: 'longOffset' });
+const city = local.resolvedOptions().timeZone?.split('/').pop().replaceAll('_', ' ') || 'your time';
+const amsterdam = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Amsterdam', hourCycle: 'h23',
+    year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'
+});
 
 function compareTimes(now) {
-    const offset = amsterdam.formatToParts(now).find(part => part.type === 'timeZoneName').value;
-    const diff = -new Date(now).getTimezoneOffset() - Number(offset.slice(3, 6)) * 60;
-    const distance = Math.abs(diff);
-    const hours = Math.floor(distance / 60);
-    const minutes = distance % 60;
+    // Compare wall clocks on the same UTC scale, including the date across midnight.
+    const date = new Date(now);
+    const parts = Object.fromEntries(amsterdam.formatToParts(date).map(p => [p.type, Number(p.value)]));
+    const there = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
+    const here = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes());
+    const diff = (here - there) / 60000;
+    const hours = Math.floor(Math.abs(diff) / 60);
+    const minutes = Math.abs(diff) % 60;
     const length = [hours && hours + 'h', minutes && minutes + 'm'].filter(Boolean).join(' ');
-    const city = local.resolvedOptions().timeZone.split('/').pop().replaceAll('_', ' ');
+    const direction = diff > 0 ? ' ahead of me' : ' behind me';
     times.replaceChildren(
         el('div', '', 'Amsterdam', el('b', '', clockFormat.format(now))),
         el('div', '', city, el('b', '', local.format(now))),
-        el('small', '', diff ? "you're " + length + (diff > 0 ? ' ahead of me' : ' behind me') : 'same time :D')
+        el('small', '', diff ? "you're " + length + direction : 'same time :D')
     );
 }
 
@@ -28,17 +36,19 @@ function positionTimes() {
     times.style.top = (rect.bottom + 12 + 142 < innerHeight ? rect.bottom + 12 : Math.max(8, rect.top - 154)) + 'px';
 }
 times.addEventListener('beforetoggle', e => {
-    if (e.newState === 'open') positionTimes();
+    if (e.newState !== 'open') return;
+    compareTimes(Date.now());
+    positionTimes();
 });
-addEventListener('resize', () => { if (times.matches(':popover-open')) positionTimes(); });
-addEventListener('scroll', () => { if (times.matches(':popover-open')) times.hidePopover(); }, { passive: true });
+addEventListener('resize', () => { if (!compare.disabled && times.matches(':popover-open')) positionTimes(); });
+addEventListener('scroll', () => { if (!compare.disabled && times.matches(':popover-open')) times.hidePopover(); }, { passive: true });
 
 let clockTimer;
 function updateClock() {
     clearTimeout(clockTimer);
     if (document.hidden) return;
     const now = Date.now();
-    compareTimes(now);
+    if (!compare.disabled && times.matches(':popover-open')) compareTimes(now);
     const time = clockFormat.format(now);
     const before = clock.dateTime;
     clock.dateTime = time;
@@ -66,6 +76,7 @@ function updateClock() {
 }
 
 updateClock();
+compare.disabled = typeof times.showPopover !== 'function';
 document.addEventListener('visibilitychange', updateClock);
 
 async function updateFooter() {
