@@ -231,11 +231,6 @@ p {
     letter-spacing: -0.08em;
     white-space: nowrap;
 }
-.intro small {
-    display: block;
-    font-size: 1rem;
-    color: #a1a1aa;
-}
 #clock {
     color: #ffffff;
     font-weight: 700;
@@ -447,10 +442,6 @@ ul {
     }
     .intro + .intro {
         text-wrap: balance;
-    }
-    .intro small {
-        font-size: 0.9rem;
-        margin-top: 0.25rem;
     }
     h2 {
         font-size: 1.55rem;
