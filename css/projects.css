@@ -28,13 +28,13 @@
     color: #a1a1aa;
 }
 #building::before {
-    content: "›_";
-    margin-right: 0.5em;
-    padding: 0.18em 0.32em 0.24em;
-    border-radius: 0.35em;
-    background: #77b6ff21;
-    color: #8bc2ff;
-    font: bold 0.95em/1 monospace;
+    content: "";
+    display: inline-block;
+    width: 1.35em;
+    height: 1.35em;
+    margin-right: .45em;
+    vertical-align: -.29em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238bc2ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 7-5 5 5 5M14.5 4l-5 16M18 7l5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 #building a {
     font-weight: 600;
