@@ -1,5 +1,5 @@
 import { calm, el } from './shared.js';
-import { photoPages, settings } from './photos.js';
+import { photoPages, settings } from './photos.js?v=4';
 
 const viewer = document.getElementById('viewer');
 let photo;
@@ -41,7 +41,10 @@ export function photoLink(img, className) {
     return link;
 }
 
-const full = img => img.src.split('?')[0] + '?w=1800&h=1800&fit=max&auto=format&q=75';
+function full(img) {
+    const size = Math.min(1800, Math.ceil(Math.max(innerWidth, innerHeight) * devicePixelRatio));
+    return img.src.split('?')[0] + '?w=' + size + '&h=' + size + '&fit=max&auto=format&q=75';
+}
 
 // the clicked photo grows into the big one, and shrinks back when you close it
 function morph(from, change) {
@@ -53,14 +56,18 @@ function morph(from, change) {
     });
 }
 
-export async function openPhoto(img) {
+export function openPhoto(img) {
     photo = img;
     const big = new Image();
-    big.src = full(img);
-    await big.decode().catch(() => big.src = img.src);
-    if (photo !== img) return;
+    const original = full(img);
+    big.src = img.currentSrc || img.src;
     big.alt = img.alt;
     morph(viewer.open ? null : img, () => {
+        if (photo !== img) return;
+        if (!img.isConnected) {
+            photo = null;
+            return;
+        }
         const meta = el('div', 'viewer-meta', photoLink(img, 'viewer-caption'));
         meta.tabIndex = -1;
         meta.autofocus = true;
@@ -68,8 +75,8 @@ export async function openPhoto(img) {
         if (badge) meta.append(badge);
         const info = settings[pageFor(img)?.[0]];
         const controls = el('div', 'viewer-controls');
-        for (const [label, by] of [['previous', -1], ['next', 1], ['close', 0]]) {
-            const button = el('button', '', by === 0 ? '×' : by > 0 ? '›' : '‹');
+        for (const [label, by, symbol] of [['previous', -1, '‹'], ['next', 1, '›'], ['close', 0, '×']]) {
+            const button = el('button', '', symbol);
             button.setAttribute('aria-label', label);
             button.onclick = () => by ? step(by) : closePhoto();
             controls.append(button);
@@ -78,6 +85,11 @@ export async function openPhoto(img) {
         if (info) viewer.append(el('small', 'settings', info));
         if (!viewer.open) viewer.showModal();
         else meta.focus({ preventScroll: true });
+        const highRes = new Image();
+        highRes.onload = () => {
+            if (photo === img && big.isConnected) big.src = original;
+        };
+        highRes.src = original;
     });
 }
 
@@ -85,14 +97,15 @@ function closePhoto() {
     const img = photo;
     photo = null;
     if (!img || !document.startViewTransition || calm.matches) return viewer.close();
+    const done = () => { img.style.viewTransitionName = ''; };
     document.startViewTransition(() => {
         viewer.close();
         img.style.viewTransitionName = 'photo';
-    }).finished.finally(() => img.style.viewTransitionName = '');
+    }).finished.then(done, done);
 }
 
 viewer.addEventListener('click', e => {
-    if (!e.target.closest('a,button')) closePhoto();
+    if (e.target === viewer) closePhoto();
 });
 viewer.addEventListener('cancel', e => {
     e.preventDefault();
@@ -104,7 +117,8 @@ viewer.addEventListener('keydown', e => {
 });
 
 function step(by) {
-    if (!photo) return;
-    const photos = [...photo.closest('.photo-grid, .album').querySelectorAll('img')];
+    const grid = photo?.closest('.photo-grid, .album');
+    if (!grid?.isConnected) return;
+    const photos = [...grid.querySelectorAll('img')];
     openPhoto(photos[(photos.indexOf(photo) + by + photos.length) % photos.length]);
 }
