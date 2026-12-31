@@ -104,13 +104,17 @@ collapse.addEventListener('click', () => {
 moreProjects.append(collapse);
 
 const nav = document.querySelector('.floating');
-let previousY = 0;
+let previousY = 0, scrollFrame = null;
 function followScroll() {
-    const y = Math.max(0, scrollY);
-    if (Math.abs(y - previousY) < 10 && y > 0) return;
-    nav.classList.toggle('scrolled', y > 80);
-    nav.classList.toggle('tucked', y > 80 && y > previousY);
-    previousY = y;
+    if (scrollFrame != null) return;
+    scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = null;
+        const y = Math.max(0, scrollY);
+        if (Math.abs(y - previousY) < 10 && y > 0) return;
+        nav.classList.toggle('scrolled', y > 80);
+        nav.classList.toggle('tucked', y > 80 && y > previousY);
+        previousY = y;
+    });
 }
 addEventListener('scroll', followScroll, { passive: true });
 followScroll();

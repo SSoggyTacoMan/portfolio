@@ -126,7 +126,7 @@ function letItFall() {
     let width, height, frame, last, inView = false, wind = 0, gust = 0;
 
     const resize = () => {
-        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const dpr = Math.min(devicePixelRatio || 1, 1.5);
         width = canvas.offsetWidth;
         height = canvas.offsetHeight;
         canvas.width = Math.round(width * dpr);
@@ -137,7 +137,7 @@ function letItFall() {
 
     function step(now) {
         frame = requestAnimationFrame(step);
-        if (!width || !height || now - last < 1000 / 30) return;
+        if (!width || !height || now - last < 1000 / 24) return;
         const dt = Math.min(0.1, (now - last) / 1000);
         last = now;
         wind += (gust - wind) * 0.04;

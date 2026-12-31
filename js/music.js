@@ -1,6 +1,6 @@
-import { coverAction, stopPreviewWithin } from './previews.js?v=20';
+import { coverAction, stopPreviewWithin } from './previews.js?v=23';
 import { calm, countUp, el, rollTo } from './shared.js';
-import { setArtwork } from './music-background.js?v=5';
+import { setArtwork } from './music-background.js?v=6';
 
 const np = document.getElementById('now-playing');
 const npBg = document.getElementById('np-bg');
