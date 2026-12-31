@@ -280,7 +280,10 @@ async function loadHours() {
 async function loadCommits() {
     const { total, contributions: days } = await getJson('https://github-contributions-api.jogruber.de/v4/SSoggyTacoMan?y=last');
     if (!days.length) return;
-    const nice = date => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const nice = date => dateLabel.format(new Date(date));
+    const monthLabel = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
+    const counts = new Intl.NumberFormat('en');
+    const cells = document.createDocumentFragment();
     const heat = document.getElementById('heat');
     const label = document.getElementById('commits-day');
 
@@ -298,18 +301,19 @@ async function loadCommits() {
             node.style.setProperty('--col', col);
             node.style.setProperty('--row', row);
             node.classList.toggle('old', col <= old);
-            heat.append(node);
+            cells.append(node);
         };
         if (date.slice(0, 7) !== month) {
             month = date.slice(0, 7);
-            place(el('span', '', new Date(date).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3)), 1);
+            place(el('span', '', monthLabel.format(new Date(date)).slice(0, 3)), 1);
         }
         const cell = el('i');
         cell.dataset.level = level(count);
-        cell.dataset.day = count.toLocaleString('en') + ' on ' + nice(date);
+        cell.dataset.day = counts.format(count) + ' on ' + nice(date);
         place(cell, (offset + i) % 7 + 2);
     });
 
+    heat.append(cells);
     const best = days.reduce((a, b) => b.count > a.count ? b : a);
     const record = 'most in one day: ' + best.count.toLocaleString('en') + ' on ' + nice(best.date);
     label.textContent = record;
