@@ -15,8 +15,30 @@ async function getJson(url) {
     return res.json();
 }
 
+function showProjectHours(projects) {
+    const totals = new Map();
+    for (const { name, total_seconds } of projects) {
+        const key = name.toLowerCase();
+        totals.set(key, (totals.get(key) || 0) + total_seconds);
+    }
+
+    for (const card of document.querySelectorAll('[data-hackatime]')) {
+        const names = card.dataset.hackatime.toLowerCase().split('|');
+        const seconds = names.reduce((sum, name) => sum + (totals.get(name) || 0), 0);
+        const minutes = Math.floor(seconds / 60);
+        if (!minutes) continue;
+
+        const hours = Math.floor(minutes / 60);
+        const time = [hours && hours + 'h', minutes % 60 && minutes % 60 + 'm'].filter(Boolean).join(' ');
+        const label = el('span', 'project-time', time);
+        label.title = time + ' tracked on Hackatime';
+        card.append(label);
+    }
+}
+
 async function loadHours() {
-    const { data } = await getJson('https://hackatime.hackclub.com/api/v1/users/4651/stats?features=languages');
+    const { data } = await getJson('https://hackatime.hackclub.com/api/v1/users/4651/stats?features=languages,projects');
+    if (data.projects) showProjectHours(data.projects);
     const icons = { 'JavaScript': 'javascript', 'Python': 'python', 'TypeScript': 'typescript', 'Rust': 'rust', 'CSS': 'css3', 'Java': 'openjdk', 'Kotlin': 'kotlin', 'QML': 'qt', 'HTML': 'html5', 'C++': 'cplusplus', 'C': 'c', 'Swift': 'swift', 'Astro': 'astro', 'OpenSCAD': 'openscad' };
     const total = Math.floor(data.total_seconds / 3600);
     if (!total) return;
