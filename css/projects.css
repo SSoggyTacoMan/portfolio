@@ -30,8 +30,11 @@
 #building::before {
     content: "›_";
     margin-right: 0.5em;
-    color: #77b6ff;
-    font: bold 1em monospace;
+    padding: 0.18em 0.32em 0.24em;
+    border-radius: 0.35em;
+    background: #77b6ff21;
+    color: #8bc2ff;
+    font: bold 0.95em/1 monospace;
 }
 #building a {
     font-weight: 600;

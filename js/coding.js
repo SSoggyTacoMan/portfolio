@@ -16,6 +16,85 @@ async function getJson(url) {
 }
 
 const hackatime = 'https://hackatime.hackclub.com/api/v1/users/4651';
+// Match the latest session to a public card, never display raw Hackatime names.
+let featured;
+function projectLink(source) {
+    const link = el('a', '', source.textContent.trim());
+    link.href = source.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+}
+
+function watchCoding() {
+    const status = document.getElementById('coding-live');
+    const recent = 3 * 60 * 1000;
+    const text = status.querySelector('.coding-text');
+    let visible = false;
+    let shown, checked;
+    function render(source) {
+        if (shown === source) return;
+        shown = source;
+        if (source) text.replaceChildren('coding on ', projectLink(source), ' rn');
+        else text.textContent = 'coding right now';
+    }
+
+    let poll, expiry, request;
+
+    async function check() {
+        clearTimeout(poll);
+        request?.abort();
+        request = null;
+        if (!visible || document.hidden) return;
+
+        const controller = new AbortController();
+        request = controller;
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+            // Include the preceding session even if only its end falls in the live window.
+            const start = new Date(Date.now() - recent - 120000).toISOString();
+            const res = await fetch(hackatime + '/heartbeats/spans?start_date=' + start, {
+                signal: controller.signal, cache: 'no-store'
+            });
+            if (!res.ok) throw new Error();
+            const { spans } = await res.json();
+            if (controller.signal.aborted) return;
+            const last = Math.max(0, ...spans.map(span => span.end_time * 1000));
+            const remaining = last + recent - Date.now();
+            clearTimeout(expiry);
+            status.hidden = !(remaining > 0 && remaining <= recent + 10000);
+            if (status.hidden) return;
+            expiry = setTimeout(() => status.hidden = true, remaining);
+            // Project timestamps have second precision. Recheck each new session,
+            // even when two sessions end within the same second.
+            const second = Math.floor(last / 1000);
+            if (checked !== last && (checked != null || featured?.second !== second)) {
+                try {
+                    await loadProjects();
+                } catch {
+                    if (!controller.signal.aborted) render(null);
+                    return;
+                }
+                if (controller.signal.aborted) return;
+            }
+            checked = last;
+            render(featured?.second === second ? featured.source : null);
+        } catch {
+            if (request === controller) status.hidden = true;
+        } finally {
+            clearTimeout(timeout);
+            if (request === controller && visible && !document.hidden) poll = setTimeout(check, 30000);
+        }
+    }
+
+    new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        check();
+    }, { rootMargin: '120px' }).observe(status.parentElement);
+    document.addEventListener('visibilitychange', check);
+}
+watchCoding();
+
 const day = 86400;
 const dateLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
@@ -120,7 +199,14 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') active?.close();
 });
 
-async function loadProjects() {
+let loadingProjects;
+function loadProjects() {
+    // Share the first request between the header and the project cards.
+    loadingProjects ??= refreshProjects().finally(() => loadingProjects = null);
+    return loadingProjects;
+}
+
+async function refreshProjects() {
     const cards = [...document.querySelectorAll('[data-hackatime]')];
     const aliases = cards.map(card => card.dataset.hackatime.split('|'));
     const query = new URLSearchParams({ projects: aliases.flat().join(',') });
@@ -143,14 +229,11 @@ async function loadProjects() {
             current = card.querySelector('a');
         }
     });
+    featured = current && { source: current, second: Math.floor(latest / 1000) };
     const building = document.getElementById('building');
     building.hidden = !current || Date.now() - latest > 7 * day * 1000;
     if (building.hidden || building.querySelector('a')?.href === current.href) return;
-    const link = el('a', '', current.textContent.trim());
-    link.href = current.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    building.replaceChildren('currently building ', link);
+    building.replaceChildren('currently building ', projectLink(current));
 }
 
 async function loadHours() {
