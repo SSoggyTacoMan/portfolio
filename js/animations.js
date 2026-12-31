@@ -77,7 +77,7 @@ if (!calm.matches) {
     }
 }
 
-// Update once per pointer frame. CSS handles settling after the pointer stops.
+// Update once per pointer frame; the edge dead zone keeps the hit target stable.
 function tilt(card) {
     const glow = el('span', 'glow');
     card.append(glow);
@@ -88,6 +88,7 @@ function tilt(card) {
         box = null;
         card.classList.remove('tilting');
         card.style.transform = '';
+        glow.style.transform = '';
     }
     function paint() {
         frame = null;
@@ -96,11 +97,18 @@ function tilt(card) {
             const rect = card.getBoundingClientRect();
             box = { left: rect.left + scrollX, top: rect.top + scrollY, width: rect.width, height: rect.height };
         }
+        if (!box.width || !box.height) return reset();
         const x = pointer.pageX - box.left;
         const y = pointer.pageY - box.top;
+        // Keep the hit target still near the edges so tilting can't cause a leave/enter loop.
+        const edge = Math.min(28, box.width / 4, box.height / 4);
+        if (x < edge || y < edge || x > box.width - edge || y > box.height - edge) {
+            reset();
+            return;
+        }
         card.classList.add('tilting');
         card.style.transform = `perspective(1000px) rotateX(${(.5 - y / box.height) * 5}deg) rotateY(${(x / box.width - .5) * 5}deg)`;
-        glow.style.transform = `translate(${x}px, ${y}px)`;
+        glow.style.transform = `translate(${Math.max(0, Math.min(box.width, x))}px, ${Math.max(0, Math.min(box.height, y))}px)`;
     }
     card.addEventListener('pointermove', event => {
         if (event.pointerType !== 'mouse' || calm.matches) return;
