@@ -26,13 +26,15 @@ async function posts() {
     throw new Error('Missing post list');
 }
 
-async function render() {
-    const turn = ++version;
+async function render(turn) {
     const file = location.hash.slice(1) + '.md';
     const nodes = [];
     if (!valid.test(file)) {
         const list = el('div', 'post-list');
-        listing ??= posts();
+        listing ??= posts().catch(error => {
+            listing = null;
+            throw error;
+        });
         for (const name of await listing) {
             const link = el('a', '', name.slice(11, -3).replaceAll('-', ' '), date(name));
             link.href = '#' + name.slice(0, -3);
@@ -68,8 +70,9 @@ async function render() {
     if (!calm.matches) main.animate([{ opacity: 0, transform: 'translateX(10px)' }, { opacity: 1, transform: 'none' }], { duration: 230 });
 }
 function navigate() {
-    render().catch(() => {
-        listing = null;
+    const turn = ++version;
+    render(turn).catch(() => {
+        if (turn !== version) return;
         main.textContent = 'couldn’t load the blog';
     });
 }
