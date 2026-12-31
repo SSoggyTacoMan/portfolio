@@ -31,10 +31,15 @@ async function render(turn) {
     const nodes = [];
     if (!valid.test(file)) {
         const list = el('div', 'post-list');
-        listing ??= posts().catch(error => {
-            listing = null;
-            throw error;
-        });
+        if (!listing) {
+            const request = posts();
+            listing = request;
+            // Clear only this failed request, without letting an older navigation
+            // discard a newer request or preventing a later retry.
+            request.catch(() => {
+                if (listing === request) listing = null;
+            });
+        }
         for (const name of await listing) {
             const link = el('a', '', name.slice(11, -3).replaceAll('-', ' '), date(name));
             link.href = '#' + name.slice(0, -3);

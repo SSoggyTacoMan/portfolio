@@ -114,7 +114,8 @@ function closePhoto() {
 }
 
 viewer.addEventListener('click', e => {
-    if (e.target === viewer) closePhoto();
+    if (e.target.closest?.('a, .viewer-controls')) return;
+    closePhoto();
 });
 viewer.addEventListener('cancel', e => {
     e.preventDefault();

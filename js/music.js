@@ -1,4 +1,4 @@
-import { coverAction, stopPreviewWithin } from './previews.js?v=13';
+import { coverAction, stopPreviewWithin } from './previews.js?v=18';
 import { calm, countUp, el, rollTo } from './shared.js';
 import { setArtwork } from './music-background.js?v=5';
 
@@ -447,7 +447,6 @@ let selected = 'weeks';
 let openPicker;
 
 function closePicker() {
-    closeGenreMenu();
     if (!openPicker) return;
     openPicker.firstElementChild.setAttribute('aria-expanded', 'false');
     openPicker.lastElementChild.inert = true;
@@ -891,6 +890,7 @@ function renderStats(id, title, image, content) {
     const previous = body.children[1];
     if (previous) {
         const oldCounts = [...previous.querySelectorAll('.plays .num')].map(n => Number(n.dataset.value));
+        stopPreviewWithin(previous);
         previous.replaceWith(content);
         if (!calm.matches && slide === active) {
             content.animate([

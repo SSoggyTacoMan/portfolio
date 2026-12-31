@@ -601,5 +601,16 @@
 .app-controls button { font-size: 1.4rem; width: 44px; height: 44px; }
 .archive a { font-size: .85rem; color: #bedfff; }
 .archive { position: relative; z-index: 1; font-size: .85rem; margin-top: 8px; }
-.archive summary { width: fit-content; cursor: pointer; }
-.archive a { display: inline-block; margin-right: 10px; }
+.archive summary {
+    width: fit-content;
+    min-height: 44px;
+    padding-block: 11px;
+    cursor: pointer;
+}
+.archive a {
+    display: inline-block;
+    box-sizing: border-box;
+    min-height: 44px;
+    margin-right: 10px;
+    padding-block: 11px;
+}
