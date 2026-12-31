@@ -1,7 +1,9 @@
 import { calm, el } from './shared.js';
 
 const videos = document.querySelectorAll('.projects video');
+let updatePrompt;
 function updateVideo(video) {
+    if (video.classList.contains('nugget')) updatePrompt?.();
     if (video.inView && !document.hidden && !calm.matches) video.play().catch(() => {});
     else video.pause();
 }
@@ -35,20 +37,25 @@ if (!calm.matches) {
 
     const ask = document.getElementById('ask');
     const asks = ['@nugget tldr', '@nugget review my pr', '/nugget reminder 10m stretch', '@nugget run this code', '/nugget poll "lunch?" "pizza" "tacos"'];
-    let turnAsk = 0, typed = asks[0].length, wait = 25;
-    setInterval(() => {
-        if (document.hidden || !nugget.inView || wait-- > 0) return;
+    let turnAsk = 0, typed = asks[0].length, timer;
+    updatePrompt = () => {
+        clearTimeout(timer);
+        if (!document.hidden && nugget.inView && !calm.matches) {
+            timer = setTimeout(typePrompt, typed === asks[turnAsk].length ? 2100 : 70);
+        }
+    };
+    function typePrompt() {
         const text = asks[turnAsk];
         if (typed < text.length) {
             ask.textContent = text.slice(0, ++typed);
             ask.scrollLeft = 999;
-            if (typed === text.length) wait = 30;
         } else {
             turnAsk = (turnAsk + 1) % asks.length;
             typed = 0;
             ask.textContent = '\u00a0';
         }
-    }, 70);
+        updatePrompt();
+    }
 
     letItFall();
 

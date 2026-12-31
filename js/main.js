@@ -128,51 +128,62 @@ function followScroll() {
 addEventListener('scroll', followScroll, { passive: true });
 followScroll();
 
-// The existing project image contains the three screens side by side.
-const demo = document.querySelector('.nokia-demo');
-const screenArea = demo.querySelector('.n8-screen');
-const menu = demo.querySelector('.n8-menu');
-const preview = demo.querySelector('.n8-preview');
-const source = demo.querySelector('a');
-const apps = ['whatsapp', 'spotify', 'discord'];
+// Zoom into the selected screen in the original three-app screenshot.
+const demo = document.querySelector('.symbian');
+const choices = demo.querySelector('.app-choices');
+const controls = demo.querySelector('.app-controls');
+const source = controls.querySelector('a');
 let currentApp = -1;
-function openApp(index, direction = 1) {
-    const name = menu.children[index]?.textContent || 'Nokia N8';
+function selectApp(index) {
+    const button = choices.children[index];
+    const previous = currentApp;
     currentApp = index;
-    menu.hidden = index !== -1;
-    preview.hidden = index === -1;
-    preview.style.backgroundPositionX = ['4.7%', '50%', '95.3%'][index] || '0%';
-    preview.setAttribute('aria-label', name + ' screenshot');
-    demo.querySelector('strong').textContent = name;
-    source.href = 'https://github.com/SSoggyTacoMan/ssoggy-symbian/tree/main/apps/' + (apps[index] || '');
-    source.textContent = index === -1 ? 'apps ↗' : 'source ↗';
-    if (!calm.matches) (index === -1 ? menu : preview).animate([
-        { opacity: .35, transform: 'translateX(' + direction * 24 + 'px)' }, { opacity: 1, transform: 'none' }
-    ], { duration: 230, easing: 'ease-out' });
+    choices.hidden = !!button;
+    controls.hidden = !button;
+    if (button) {
+        demo.style.setProperty('--crop', ['10% 67% 10% 3%', '10% 35% 10% 35%', '10% 3% 10% 67%'][index]);
+        demo.style.setProperty('--shift', ['15%', '-22%', '-59%'][index]);
+        demo.style.setProperty('--zoom', '1.15');
+        source.href = 'https://github.com/SSoggyTacoMan/ssoggy-symbian/tree/main/apps/' + button.dataset.folder;
+        source.textContent = button.textContent + ' ↗';
+        if (previous < 0) controls.firstElementChild.focus({ preventScroll: true });
+    } else {
+        demo.style.removeProperty('--crop');
+        demo.style.removeProperty('--shift');
+        demo.style.removeProperty('--zoom');
+        choices.children[previous]?.focus({ preventScroll: true });
+    }
 }
-
 function stepApp(by) {
-    const index = currentApp === -1 && by < 0 ? 2 : (currentApp + by + apps.length) % apps.length;
-    openApp(index, by);
+    const count = choices.childElementCount;
+    selectApp(currentApp < 0 ? (by > 0 ? 0 : count - 1) : (currentApp + by + count) % count);
 }
-for (const button of menu.children) button.onclick = () => {
-    demo.querySelector('.n8-home').focus({ preventScroll: true });
-    openApp(Number(button.dataset.app));
-};
-demo.querySelector('.n8-home').onclick = () => openApp(-1, -1);
-demo.querySelectorAll('.n8-controls button').forEach((button, i) => button.onclick = () => stepApp(i ? 1 : -1));
+[...choices.children].forEach((button, index) => button.onclick = () => selectApp(index));
+controls.firstElementChild.onclick = () => selectApp(-1);
+controls.lastElementChild.onclick = () => stepApp(1);
 demo.onkeydown = e => {
+    if (e.key === 'Escape') selectApp(-1);
+    if (e.target.closest('a') || e.altKey || e.metaKey || e.ctrlKey) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
         stepApp(e.key === 'ArrowLeft' ? -1 : 1);
     }
 };
-let startX;
-screenArea.onpointerdown = e => { startX = e.clientX; };
-screenArea.onpointercancel = () => { startX = null; };
-screenArea.onpointerup = e => {
+let startX, swiped;
+demo.onpointerdown = e => {
+    swiped = false;
+    startX = e.clientX;
+};
+demo.addEventListener('click', event => {
+    if (!swiped || !event.detail) return;
+    event.preventDefault();
+    event.stopPropagation();
+}, true);
+demo.onpointercancel = () => { startX = null; };
+demo.onpointerup = e => {
     if (startX != null && Math.abs(e.clientX - startX) > 30) {
         stepApp(e.clientX < startX ? 1 : -1);
+        swiped = true;
     }
     startX = null;
 };
