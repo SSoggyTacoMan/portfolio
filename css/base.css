@@ -160,6 +160,21 @@ h1 {
     color: #8bc2ff;
     font-weight: 700;
 }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+        .coding-text:not(:has(a)), .coding-text a {
+            background: linear-gradient(110deg, currentColor 40%, #fff 50%, currentColor 60%) 100% 0 / 300% 100% no-repeat;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: coding-shimmer 7s 450ms ease-in-out infinite;
+        }
+    }
+}
+@keyframes coding-shimmer {
+    0% { background-position: 100% 0; }
+    22%, 100% { background-position: 0 0; }
+}
 @media (max-width: 640px) {
     #coding-live:not([hidden]) {
         flex-basis: 100%;
