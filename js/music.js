@@ -170,6 +170,14 @@ function ago(endTime) {
     return 'last played ' + Math.round(hrs / 24) + ' days ago';
 }
 
+async function recentTracks() {
+    const res = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/recent', { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error();
+    const { items = [] } = await res.json();
+    showHistory(items);
+    return items;
+}
+
 async function updateNowPlaying() {
     clearTimeout(refreshTimer);
     if (document.hidden || refreshing) return;
@@ -184,14 +192,13 @@ async function updateNowPlaying() {
             const { track, progressMs } = data.item;
             const start = Number.isFinite(progressMs) && progressMs >= 0 ? performance.now() - progressMs : null;
             await showTrack(track, 'now listening', true, start);
+            await recentTracks().catch(() => {});
             if (playback) delay = Math.min(delay, Math.max(5000, start + track.durationMs - performance.now() + 1000));
             return;
         }
-        const recentRes = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/recent');
-        if (!recentRes.ok) throw new Error();
-        const recent = await recentRes.json();
-        if (recent && recent.items && recent.items[0] && recent.items[0].track) {
-            await showTrack(recent.items[0].track, ago(recent.items[0].endTime), false);
+        const [last] = await recentTracks();
+        if (last?.track) {
+            await showTrack(last.track, ago(last.endTime), false);
             return;
         }
         setProgress();
@@ -208,7 +215,7 @@ async function updateNowPlaying() {
 const music = document.getElementById('music');
 const slides = document.getElementById('slides');
 const dots = document.getElementById('dots');
-const slideNames = { 'now-playing': 'Now listening', 'weeks': 'Listening stats', 'top-songs': 'Top 5 songs', 'top-artists': 'Top 5 artists' };
+const slideNames = { 'now-playing': 'Now listening', 'weeks': 'Listening stats', 'top-songs': 'Top 5 songs', 'top-artists': 'Top 5 artists', genres: 'Genres', recent: 'Recently played' };
 
 let active = np;
 let moved = false;
@@ -527,6 +534,80 @@ function topList(items, forMix = false) {
     }));
 }
 
+function genreExplorer(genres, tracks) {
+    const select = el('select', 'genre-choice');
+    select.setAttribute('aria-label', 'Explore a genre');
+    for (const { genre, streams } of genres) {
+        select.append(el('option', '', genre.tag + ' · ' + streams.toLocaleString('en') + ' plays'));
+    }
+    const detail = el('div', 'genre-detail');
+    function explore() {
+        const { previewArtists } = genres[select.selectedIndex];
+        const ids = new Set(previewArtists.map(({ artist }) => artist.id));
+        const songs = tracks.filter(({ track }) => track.artists.some(a => ids.has(a.id))).slice(0, 3);
+        const artists = el('div', 'genre-artists');
+        for (const { artist } of previewArtists.slice(0, 4)) {
+            const item = el('div', '', el('b', '', artist.name));
+            if (artist.image) item.prepend(picture(small(artist.image), ''));
+            artists.append(item);
+        }
+        const list = el('div', 'genre-tracks', el('small', '', 'songs by these artists in my top 100'));
+        for (const { track } of songs) {
+            const text = el('div', '', el('b', '', track.name), el('small', '', track.artists.map(a => a.name).join(', ')));
+            const cover = track.albums?.[0]?.image;
+            if (cover) text.prepend(picture(small(cover), ''));
+            list.append(text);
+        }
+        if (!songs.length) list.replaceChildren(el('small', '', 'no tracks in my top 100'));
+        detail.replaceChildren(artists, list);
+        const image = previewArtists.find(p => p.artist.image)?.artist.image;
+        const bg = document.querySelector('#genres .slide-bg:not(.warp)');
+        if (bg && image) paintBackground(bg, small(image));
+    }
+    select.onchange = explore;
+    select.onfocus = () => music.classList.add('manual');
+    explore();
+    return el('div', 'genre-explorer', select, detail);
+}
+
+let historyKey;
+function showHistory(items) {
+    const slide = document.getElementById('recent');
+    const entries = items.filter(item => item.track?.albums?.[0]?.image).slice(0, 7);
+    if (entries.length < 2) return showSlide(slide, false);
+    const key = entries.map(item => item.endTime).join();
+    if (key === historyKey) return;
+    historyKey = key;
+    const fan = el('div', 'cover-fan');
+    const title = el('b'), artist = el('span'), when = el('small');
+    const bg = background();
+    const body = el('div', 'slide-body', el('div', 'stats-heading', 'recently played', when), fan, title, artist);
+    slide.replaceChildren(bg, body);
+    function pick(i) {
+        const { track, endTime } = entries[i];
+        title.textContent = track.name;
+        artist.textContent = track.artists.map(a => a.name).join(', ');
+        when.textContent = new Date(endTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
+        when.title = 'Amsterdam time';
+        [...fan.children].forEach((button, j) => {
+            button.setAttribute('aria-pressed', i === j);
+            button.style.zIndex = 10 - Math.abs(j - i);
+        });
+        paintBackground(bg, small(track.albums[0].image));
+    }
+    entries.forEach(({ track }, i) => {
+        const button = el('button', '', picture(small(track.albums[0].image), ''));
+        button.setAttribute('aria-label', track.name);
+        button.style.setProperty('--tilt', (i - (entries.length - 1) / 2) * 5 + 'deg');
+        button.onclick = () => pick(i);
+        button.onfocus = () => pick(i);
+        button.onpointerenter = e => { if (e.pointerType === 'mouse') pick(i); };
+        fan.append(button);
+    });
+    pick(0);
+    showSlide(slide, true);
+}
+
 const statsCache = new Map();
 async function loadStats(range) {
     if (statsCache.has(range)) return statsCache.get(range);
@@ -537,9 +618,11 @@ async function loadStats(range) {
         if (!res.ok) throw new Error();
         return (await res.json()).items;
     };
-    const [totals, songs, artists] = await Promise.allSettled([get('streams/stats?'), get('top/tracks?limit=5&'), get('top/artists?limit=5&')]);
+    const [totals, songs, artists, genres] = await Promise.allSettled([get('streams/stats?'), get('top/tracks?limit=100&'), get('top/artists?limit=5&'), get('top/genres?limit=20&')]);
     const data = {
         totals: totals.value,
+        genres: (genres.value || []).filter(g => g.genre?.tag && g.previewArtists?.length),
+        tracks: songs.value || [],
         artists: (artists.value || []).slice(0, 5).map(({ artist, streams }) => ({ name: artist.name, image: artist.image, streams })),
         songs: (songs.value || []).slice(0, 5).map(({ track, streams }) => ({
             name: track.name, by: track.artists.map(a => a.name).join(', '), image: track.albums?.[0]?.image, streams
@@ -596,7 +679,7 @@ async function changePeriod(range, initial = false) {
     periodStatus.textContent = '';
     slides.setAttribute('aria-busy', 'true');
     try {
-        const { totals, songs, artists } = await loadStats(range);
+        const { totals, songs, artists, genres, tracks } = await loadStats(range);
         // Keep the previous period intact if any part of a switch fails.
         if (!initial && !statsCache.has(range)) throw new Error();
         selected = range;
@@ -629,6 +712,9 @@ async function changePeriod(range, initial = false) {
             renderStats('top-artists', 'top 5 artists', artists[0].image, rows);
             if (totals?.count) mixArtists(rows);
         }
+        if (genres.length) {
+            renderStats('genres', 'genres', genres[0].previewArtists[0].artist.image, genreExplorer(genres, tracks));
+        } else showSlide(document.getElementById('genres'), false);
         queueLift();
     } catch {
         if (!initial) periodStatus.textContent = "couldn’t load " + periods[range] + ", try again";
