@@ -1,7 +1,7 @@
 import { calm, el } from './shared.js';
 import { landscapes, portraits, photoPages } from './photos.js?v=4';
 
-import { viewing, deviceBadge, photoLink, openPhoto } from './viewer.js?v=4';
+import { viewing, deviceBadge, photoLink, openPhoto } from './viewer.js?v=9';
 
 const grid = document.querySelector('.photo-grid');
 const photos = grid.getElementsByTagName('img');
@@ -131,8 +131,8 @@ async function rotatePhoto(slot) {
     slot.style.backgroundImage = 'url("' + previous.src + '")';
     previous.replaceWith(next);
     slot.lastElementChild.textContent = pageFor(next)?.[1] || '';
-    next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 850, easing: 'ease-in-out' })
-        .finished.finally(() => slot.style.backgroundImage = '');
+    const fade = next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-in-out' });
+    fade.onfinish = fade.oncancel = () => { slot.style.backgroundImage = ''; };
 }
 
 let rotating = false;

@@ -1,6 +1,6 @@
-import { el } from './shared.js';
+import { calm, el } from './shared.js';
 import { landscapes, portraits, extraPhotos, photoPages } from './photos.js?v=4';
-import { openPhoto } from './viewer.js?v=4';
+import { openPhoto } from './viewer.js?v=9';
 
 const album = document.querySelector('.album');
 const filters = document.querySelector('.filters');
@@ -14,11 +14,26 @@ const picker = el('select', 'album-picker');
 picker.setAttribute('aria-label', 'Photo album');
 const tiles = new Map();
 
+// Only animate tiles near the viewport. Keep the rest out of the animation queue.
+const reveal = new IntersectionObserver(entries => {
+    let order = 0;
+    for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        reveal.unobserve(target);
+        if (calm.matches) continue;
+        target.animate([
+            { opacity: .35, transform: 'translateY(12px) scale(.98)' },
+            { opacity: 1, transform: 'none' }
+        ], { duration: 330, delay: Math.min(order++, 5) * 32, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'backwards' });
+    }
+}, { rootMargin: '64px 0px' });
+
 function show(which) {
+    reveal.disconnect();
     picker.value = which;
     for (const pin of map.children) pin.setAttribute('aria-pressed', pin.textContent === which);
     const list = entries.filter(([, entry]) => which === 'all' || country(entry) === which);
-    album.replaceChildren(...list.map(([id, entry], i) => {
+    album.replaceChildren(...list.map(([id, entry]) => {
         if (tiles.has(id)) return tiles.get(id);
         const image = new Image();
         image.loading = 'lazy';
@@ -29,11 +44,18 @@ function show(which) {
         image.srcset = [320, 480, 640].map(w => src(w) + ' ' + w + 'w').join(', ');
         image.src = src(320);
         const tile = el('button', '', image);
-        tile.style.setProperty('--delay', Math.min(i, 8) * 28 + 'ms');
+        if (entry[1]) {
+            const caption = el('span', 'tile-caption', entry[1]);
+            caption.setAttribute('aria-hidden', true);
+            tile.append(caption);
+        }
         tile.onclick = () => openPhoto(image);
         tiles.set(id, tile);
         return tile;
     }));
+    if (!calm.matches) {
+        for (const tile of album.children) reveal.observe(tile);
+    }
 }
 
 for (const place of ['all', ...Object.keys(places)]) {
