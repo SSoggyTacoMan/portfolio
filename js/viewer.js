@@ -48,18 +48,19 @@ function full(img) {
 
 // the clicked photo grows into the big one, and shrinks back when you close it
 function morph(from, change) {
-    if (!document.startViewTransition || calm.matches) return change();
-    if (from) from.style.viewTransitionName = 'photo';
+    if (!from || !document.startViewTransition || calm.matches) return change();
+    from.style.viewTransitionName = 'photo';
     document.startViewTransition(() => {
-        if (from) from.style.viewTransitionName = '';
+        from.style.viewTransitionName = '';
         change();
     });
 }
 
-export function openPhoto(img) {
+export function openPhoto(img, direction = 0) {
     photo = img;
     const big = new Image();
     const original = full(img);
+    big.decoding = 'async';
     big.src = img.currentSrc || img.src;
     big.alt = img.alt;
     morph(viewer.open ? null : img, () => {
@@ -85,7 +86,15 @@ export function openPhoto(img) {
         if (info) viewer.append(el('small', 'settings', info));
         if (!viewer.open) viewer.showModal();
         else meta.focus({ preventScroll: true });
+        // Keep the dialog still when stepping between photos.
+        if (direction && !calm.matches) {
+            big.animate([
+                { opacity: .55, transform: `translateX(${direction * 20}px)` },
+                { opacity: 1, transform: 'none' }
+            ], { duration: 230, easing: 'ease-out' });
+        }
         const highRes = new Image();
+        highRes.decoding = 'async';
         highRes.onload = () => {
             if (photo === img && big.isConnected) big.src = original;
         };
@@ -120,5 +129,5 @@ function step(by) {
     const grid = photo?.closest('.photo-grid, .album');
     if (!grid?.isConnected) return;
     const photos = [...grid.querySelectorAll('img')];
-    openPhoto(photos[(photos.indexOf(photo) + by + photos.length) % photos.length]);
+    openPhoto(photos[(photos.indexOf(photo) + by + photos.length) % photos.length], by);
 }
