@@ -74,7 +74,7 @@ h1 {
         pointer-events: none;
         transform-origin: top;
         transform: scaleY(0);
-        animation: shutter 880ms cubic-bezier(.76, 0, .14, 1) backwards;
+        animation: shutter 720ms cubic-bezier(.76, 0, .14, 1) backwards;
     }
     .hero picture::after {
         inset: 50% 0 0;
@@ -82,22 +82,22 @@ h1 {
     }
     h1 > span {
         display: inline-block;
-        animation: greeting-in 660ms cubic-bezier(.2, 1.18, .35, 1) 210ms backwards;
+        animation: greeting-in 560ms cubic-bezier(.2, 1.12, .35, 1) 130ms backwards;
     }
     h1 > span:last-child {
         animation-delay: 320ms;
     }
     .byline, .intro, .music {
-        animation: intro-in 560ms cubic-bezier(.18, .84, .25, 1) 440ms backwards;
+        animation: intro-in 460ms cubic-bezier(.18, .84, .25, 1) 270ms backwards;
     }
     .intro {
-        animation-delay: 520ms;
+        animation-delay: 330ms;
     }
     .intro + .intro {
-        animation-delay: 600ms;
+        animation-delay: 390ms;
     }
     .music {
-        animation-delay: 680ms;
+        animation-delay: 450ms;
     }
     .intro:focus-within, .music:focus-within {
         opacity: 1 !important;
@@ -293,23 +293,23 @@ ul {
 }
 .reveal.in {
     opacity: 1;
-    animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+    animation: rise .54s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
     animation-delay: var(--d, 0ms);
 }
 .photo-grid .reveal.in {
     animation-name: photo-rise;
-    animation-duration: 0.48s;
+    animation-duration: .4s;
 }
 @keyframes rise {
     from {
         opacity: 0;
-        transform: translateY(50px) scale(0.94);
+        transform: translateY(22px) scale(.985);
     }
 }
 @keyframes photo-rise {
     from {
         opacity: 0;
-        transform: translateY(20px) scale(0.975);
+        transform: translateY(13px) scale(.985);
     }
 }
 .intro a:hover i, .intro i:hover {
@@ -346,11 +346,15 @@ ul {
     fill: #ffffff;
 }
 .socials li {
-    transition: background 0.2s;
+    position: relative;
+    transition: background .2s, translate .2s;
 }
-.socials li:hover {
-    background: #2c2c31;
+.socials a::after { content: ""; position: absolute; inset: 0; }
+.socials li:is(:hover, :focus-within) {
+    background: #282930;
+    translate: 0 -2px;
 }
+.socials li:active { translate: 0 0; }
 .socials li:hover svg {
     animation: wiggle 0.5s;
 }
@@ -458,7 +462,12 @@ ul {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    .reveal { opacity: 1; }
+    *, ::before, ::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
         animation: none !important;
         transition: none !important;
     }
