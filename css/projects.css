@@ -469,7 +469,7 @@
 .more-projects {
     margin-top: 14px;
 }
-.more-projects summary, .more-projects > button {
+.more-projects > summary, .more-projects > button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -488,12 +488,12 @@
     list-style: none;
     transition: background 180ms;
 }
-.more-projects summary::-webkit-details-marker,
-.more-projects:not([open]) summary span:last-child,
-.more-projects[open] summary span:first-child {
+.more-projects > summary::-webkit-details-marker,
+.more-projects:not([open]) > summary span:last-child,
+.more-projects[open] > summary span:first-child {
     display: none;
 }
-.more-projects summary::after, .more-projects > button::after {
+.more-projects > summary::after, .more-projects > button::after {
     content: "";
     width: 7px;
     height: 7px;
@@ -502,16 +502,16 @@
     transform: translateY(-2px) rotate(45deg);
     transition: transform 230ms ease;
 }
-.more-projects[open] summary::after, .more-projects > button::after {
+.more-projects[open] > summary::after, .more-projects > button::after {
     transform: translateY(2px) rotate(225deg);
 }
 .more-projects .projects, .more-projects > button {
     margin-top: 14px;
 }
-.more-projects summary:hover, .more-projects > button:hover {
+.more-projects > summary:hover, .more-projects > button:hover {
     background: #29292f;
 }
-.more-projects summary:focus-visible, .more-projects > button:focus-visible {
+.more-projects > summary:focus-visible, .more-projects > button:focus-visible {
     outline: 2px solid #60a5fa;
     outline-offset: 3px;
 }
@@ -546,3 +546,62 @@
         padding: 8px 6px;
     }
 }
+
+.nokia-demo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 4vw, 36px);
+    z-index: 1;
+    background: radial-gradient(ellipse at 30% 65%, #4185ca, #174891 68%);
+    margin: 0 -20px;
+    padding: 18px 0;
+}
+.nokia {
+    background: linear-gradient(110deg, #45454b, #111216 16%, #1d1e23 80%, #494a50);
+    box-shadow: inset 0 0 0 1px #ffffff5c, 0 9px 16px #091a3d80;
+    border-radius: 12px;
+    padding: 0 8px 7px;
+    width: clamp(108px, 32vw, 133px);
+}
+.nokia::before {
+    content: 'NOKIA';
+    display: block;
+    font: bold 10px/21px sans-serif;
+    letter-spacing: 1px;
+    text-align: center;
+    color: #ceced4;
+}
+.n8-screen { aspect-ratio: 9/16; overflow: hidden; touch-action: pan-y; background: #101013; }
+.n8-preview, .n8-menu { height: 100%; }
+.n8-preview { background: url('../images/projects/symbian.webp') center / 343% 129%; }
+.n8-menu:not([hidden]) {
+    background: linear-gradient(transparent, #000b), url('../images/share.jpg') center / cover;
+    display: flex;
+    justify-content: end;
+    flex-direction: column;
+    padding: 8px;
+    gap: 5px;
+    box-sizing: border-box;
+}
+.nokia-demo button { cursor: pointer; color: white; border: 0; }
+.n8-menu button { border-radius: 6px; background: #111116df; padding: 9px 0; font: bold 12px sans-serif; }
+.nokia .n8-home {
+    display: block;
+    margin: 6px 0 0 3px;
+    border-radius: 4px;
+    width: 34px;
+    height: 11px;
+    background: linear-gradient(#48484d, #202027);
+    border: 1px solid #888;
+    position: relative;
+}
+.n8-home::after { content: ''; position: absolute; inset: -6px -9px; }
+.n8-controls { width: 103px; text-align: center; }
+.n8-controls button { border-radius: 50%; width: 39px; height: 39px; background: #0c193f88; font-size: 24px; margin: 10px 0; }
+.nokia-demo button:hover { background-color: #3764a6; }
+.n8-controls a, .archive a { font-size: .85rem; color: #bedfff; }
+.archive { position: relative; z-index: 1; font-size: .85rem; margin-top: 8px; }
+.archive summary { width: fit-content; cursor: pointer; }
+.archive a { display: inline-block; margin-right: 10px; }
