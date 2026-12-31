@@ -80,6 +80,7 @@
                 mobile.media = '(max-width: 640px)';
                 image.alt = '';
                 image.fetchPriority = 'high';
+                image.decoding = 'async';
                 image.sizes = '100vw';
                 function show(photo) {
                     const url = (w, h) => `https://images.unsplash.com/photo-${photo}?w=${w}&h=${h}&fit=crop&auto=format&q=60`;
@@ -501,7 +502,7 @@
         </details>
     </footer>
 
-    <script type="module" src="js/music.js?v=4"></script>
+    <script type="module" src="js/music.js?v=5"></script>
     <script type="module" src="js/animations.js?v=4"></script>
     <script type="module" src="js/gallery.js?v=4"></script>
     <script type="module" src="js/main.js?v=4"></script>
