@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="css/base.css?v=9">
     <link rel="stylesheet" href="css/pages.css?v=9">
     <link rel="stylesheet" href="css/projects.css?v=9">
-    <link rel="stylesheet" href="css/music.css?v=18">
+    <link rel="stylesheet" href="css/music.css?v=19">
     <link rel="stylesheet" href="css/coding.css">
     <link rel="stylesheet" href="css/gallery.css?v=9">
 </head>
@@ -127,13 +127,14 @@
                         <img id="np-cover" alt="Album cover" decoding="async">
                     </span>
                     <span class="np-text">
-                        <span id="np-label"></span>
-                        <span class="np-song" id="np-song"></span>
-                        <span class="np-artist" id="np-artist"></span>
+                        <span class="np-details">
+                            <span id="np-label"></span>
+                            <span class="np-song" id="np-song"></span>
+                            <span class="np-artist" id="np-artist"></span>
+                        </span>
                         <span id="np-progress" hidden>
-                            <span id="np-elapsed"></span>
                             <span class="np-bar"><span id="np-fill"></span></span>
-                            <span id="np-duration"></span>
+                            <span class="np-times"><span id="np-elapsed"></span><span id="np-duration"></span></span>
                         </span>
                     </span>
                 </div>
@@ -346,7 +347,7 @@
             </li>
             <li style="--bg: #0d5450" data-hackatime="spicy lyrics wearos|spicy-lyrics-android|spicy-lyrics-wearos|mobile-phone-polish-bbe68e6ecf8a5b28">
                 <a href="https://github.com/SSoggyTacoMan/spicy-lyrics-android" target="_blank" rel="noopener noreferrer">
-                    <img src="images/projects/spicy-lyrics.webp" alt="Spicy Lyrics on a WearOS watch: player, lyrics and queue" loading="lazy" decoding="async">
+                    <img src="images/projects/spicy-lyrics.webp" alt="Spicy Lyrics showing synced lyrics on Wear OS beside Spotify remote playback settings on Android" loading="lazy" decoding="async">
                     Spicy Lyrics (Android)
                 </a>
                 My fork of Spicy Lyrics for Android, including Spotify integration and WearOS app.
@@ -517,7 +518,7 @@
         </details>
     </footer>
 
-    <script type="module" src="js/music.js?v=18"></script>
+    <script type="module" src="js/music.js?v=19"></script>
     <script type="module" src="js/animations.js?v=9"></script>
     <script type="module" src="js/gallery.js?v=9"></script>
     <script type="module" src="js/main.js?v=5"></script>

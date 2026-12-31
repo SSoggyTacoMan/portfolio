@@ -1,4 +1,4 @@
-import { coverAction, stopPreviewWithin } from './previews.js?v=18';
+import { coverAction, stopPreviewWithin } from './previews.js?v=19';
 import { calm, countUp, el, rollTo } from './shared.js';
 import { setArtwork } from './music-background.js?v=5';
 
@@ -100,6 +100,11 @@ function timestamp(ms) {
     return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
+// Slide a full-size pill behind the track so its leading edge stays round.
+function fillPosition(ms, length) {
+    return `translateX(${(ms / length - 1) * 100}%)`;
+}
+
 function syncProgress() {
     clearTimeout(tickTimer);
     if (bar) {
@@ -113,14 +118,14 @@ function syncProgress() {
     const position = Math.min(length, performance.now() - start);
     if (!calm.matches && position < length) {
         bar = fill.animate([
-            { transform: `scaleX(${position / length})` },
-            { transform: 'scaleX(1)' }
+            { transform: fillPosition(position, length) },
+            { transform: 'translateX(0%)' }
         ], { duration: length - position, fill: 'forwards' });
     }
     function tick() {
         const ms = Math.min(length, performance.now() - start);
         elapsed.textContent = timestamp(ms);
-        if (calm.matches || ms === length) fill.style.transform = `scaleX(${ms / length})`;
+        if (calm.matches || ms === length) fill.style.transform = fillPosition(ms, length);
         if (ms < length) tickTimer = setTimeout(tick, Math.min(1000 - ms % 1000, length - ms));
     }
     tick();

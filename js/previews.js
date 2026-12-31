@@ -16,7 +16,7 @@ let lastTimeText = '';
 let artworkAnims = [];
 
 let dock = null;
-let dockBg, dockArt, dockSong, dockArtist, dockStatusText, dockTime, dockToggle, dockRingFill, dockScrub, dockScrubFill, dockThumbPos;
+let dockArt, dockSong, dockArtist, dockTime, dockToggle, dockScrub, dockScrubFill, dockThumbPos;
 
 const BUTTON_BADGE = `
 <svg class="progress-ring" viewBox="0 0 48 48" aria-hidden="true">
@@ -25,49 +25,38 @@ const BUTTON_BADGE = `
 </svg>
 <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg>
 <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.4"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.4"/></svg>
-<span class="icon-eq" aria-hidden="true"><i></i><i></i><i></i></span>
 <svg class="icon-spin" viewBox="0 0 24 24" aria-hidden="true"><circle class="spin-track" cx="12" cy="12" r="8.5"/><circle class="spin-arc" cx="12" cy="12" r="8.5"/></svg>
 <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8"/></svg>`;
 
 const LINK_BADGE = `<svg class="icon-link" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>`;
 
 const DOCK_HTML = `
-<img class="dock-bg" alt="" aria-hidden="true">
-<div class="dock-scrim" aria-hidden="true"></div>
-<div class="dock-inner">
-    <div class="dock-art-wrap">
-        <img class="dock-art" alt="">
-        <span class="dock-art-dot" aria-hidden="true"></span>
+<div class="dock-art-wrap" aria-hidden="true">
+    <span class="dock-vinyl"></span>
+    <img class="dock-art" alt="">
+</div>
+<div class="dock-meta">
+    <div class="dock-copy">
+        <b class="dock-song"></b>
+        <small class="dock-artist"></small>
     </div>
-    <div class="dock-meta">
-        <span class="dock-status">
-            <span class="dock-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <svg class="dock-status-spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>
-            <span class="dock-status-text">preview</span>
-            <span class="dock-time">0:00</span>
+    <span class="dock-time" aria-hidden="true"></span>
+    <div class="dock-scrub" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
+        <span class="dock-scrub-track">
+            <i class="dock-scrub-fill"></i>
+            <span class="dock-scrub-thumb-pos"><span class="dock-scrub-thumb"></span></span>
         </span>
-        <div class="dock-titles">
-            <b class="dock-song"></b>
-            <small class="dock-artist"></small>
-        </div>
     </div>
+</div>
+<div class="dock-controls">
     <button type="button" class="dock-toggle" aria-label="Pause preview">
-        <svg class="dock-ring" viewBox="0 0 44 44" aria-hidden="true">
-            <circle class="ring-track" cx="22" cy="22" r="19.5" pathLength="1"/>
-            <circle class="ring-fill" cx="22" cy="22" r="19.5" pathLength="1"/>
-        </svg>
+        <svg class="dock-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>
         <svg class="dock-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.4"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.4"/></svg>
         <svg class="dock-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg>
     </button>
     <button type="button" class="dock-close" aria-label="Close preview">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
     </button>
-</div>
-<div class="dock-scrub" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
-    <span class="dock-scrub-track">
-        <i class="dock-scrub-fill"></i>
-        <span class="dock-scrub-thumb-pos"><span class="dock-scrub-thumb"></span></span>
-    </span>
 </div>`;
 
 const fmtTime = sec => {
@@ -88,14 +77,12 @@ function ensureDock() {
     dock.innerHTML = DOCK_HTML;
     document.body.append(dock);
 
-    dockBg = dock.querySelector('.dock-bg');
     dockArt = dock.querySelector('.dock-art');
+    dockArt.onerror = () => { dockArt.hidden = true; };
     dockSong = dock.querySelector('.dock-song');
     dockArtist = dock.querySelector('.dock-artist');
-    dockStatusText = dock.querySelector('.dock-status-text');
     dockTime = dock.querySelector('.dock-time');
     dockToggle = dock.querySelector('.dock-toggle');
-    dockRingFill = dock.querySelector('.dock-ring .ring-fill');
     dockScrub = dock.querySelector('.dock-scrub');
     dockScrubFill = dock.querySelector('.dock-scrub-fill');
     dockThumbPos = dock.querySelector('.dock-scrub-thumb-pos');
@@ -145,7 +132,7 @@ function ensureDock() {
         }
     });
 
-    // Swipe down on the dock pill to dismiss cleanly on mobile
+    // Swipe down on the player to dismiss cleanly on mobile
     let swipe = null;
     dock.addEventListener('touchstart', e => {
         if (e.touches.length !== 1 || dockScrub.contains(e.target)) return;
@@ -181,7 +168,7 @@ function ensureDock() {
 function showDock(track, state) {
     if (!ensureDock()) return;
     const cover = track?.albums?.[0]?.image || '';
-    const changed = activeTrack?.id !== track?.id || dockSong.textContent !== (track?.name || '');
+    const changed = activeTrack !== track;
     activeTrack = track;
     if (changed) {
         for (const anim of artworkAnims) anim.cancel();
@@ -189,22 +176,21 @@ function showDock(track, state) {
         setProgressInstant(0);
         dockSong.textContent = track?.name || '';
         dockArtist.textContent = (track?.artists || []).map(a => a.name).join(', ');
+        dockSong.title = dockSong.textContent;
+        dockArtist.title = dockArtist.textContent;
         if (cover) {
             dockArt.hidden = false;
-            dockBg.hidden = false;
             if (dockArt.src !== cover) dockArt.src = cover;
-            if (dockBg.src !== cover) dockBg.src = cover;
         } else {
             dockArt.hidden = true;
-            dockBg.hidden = true;
         }
         if (!calm.matches && dock.classList.contains('open')) {
             artworkAnims = [
-                dockSong.parentElement.animate?.(
+                dockSong.parentElement?.animate?.(
                     [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }],
                     { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }
                 ),
-                dockArt.parentElement.animate?.(
+                dockArt.parentElement?.animate?.(
                     [{ transform: 'scale(.94)', opacity: 0.3 }, { transform: 'scale(1)', opacity: 1 }],
                     { duration: 400, easing: 'cubic-bezier(.22,1,.36,1)' }
                 )
@@ -212,8 +198,7 @@ function showDock(track, state) {
         }
     }
     dock.dataset.state = state;
-    dockStatusText.textContent = state === 'loading' ? 'loading' : state === 'paused' ? 'paused' : 'preview';
-    dockToggle.setAttribute('aria-label', state === 'paused' ? 'Resume preview' : 'Pause preview');
+    dockToggle.setAttribute('aria-label', state === 'loading' ? 'Loading preview' : 'Pause preview');
     dockToggle.disabled = state === 'loading';
     if (!dock.classList.contains('open')) {
         dock.inert = false;
@@ -259,7 +244,6 @@ function setProgressInstant(ratio, dur) {
     const clamped = Math.min(1, Math.max(0, ratio));
     const ring = active?.querySelector?.('.ring-fill');
     if (ring?.style) ring.style.strokeDashoffset = String(1 - clamped);
-    if (dockRingFill?.style) dockRingFill.style.strokeDashoffset = String(1 - clamped);
     if (dockScrubFill?.style) dockScrubFill.style.transform = `scaleX(${clamped})`;
     if (dockThumbPos?.style) dockThumbPos.style.transform = `translateX(${clamped * 100}%)`;
     const fill = progressBar?.firstElementChild;
@@ -350,7 +334,6 @@ function syncProgress() {
     };
 
     animDash(active.querySelector?.('.ring-fill'));
-    animDash(dockRingFill);
     animScale(dockScrubFill);
     if (dockThumbPos) {
         if (animate && dockThumbPos.animate) {
@@ -384,7 +367,6 @@ function pauseActive() {
     active.setAttribute('data-paused', 'true');
     if (dock) {
         dock.dataset.state = 'paused';
-        dockStatusText.textContent = 'paused';
         dockToggle.setAttribute('aria-label', 'Resume preview');
     }
     syncProgress();
@@ -405,7 +387,6 @@ async function resumeActive() {
     setVolume(0);
     if (dock) {
         dock.dataset.state = 'playing';
-        dockStatusText.textContent = 'preview';
         dockToggle.setAttribute('aria-label', 'Pause preview');
     }
     try {

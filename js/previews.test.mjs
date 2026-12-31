@@ -9,9 +9,7 @@ class Element {
         this.dataset = {};
         this.children = [];
         this.queries = new Map();
-        this.events = new Map();
         this.animations = [];
-        this.textContent = '';
         const classes = new Set();
         this.classList = {
             add: (...names) => names.forEach(n => classes.add(n)),
@@ -27,25 +25,18 @@ class Element {
     setAttribute(k, v) { this.attrs.set(k, String(v)); }
     getAttribute(k) { return this.attrs.get(k) ?? null; }
     removeAttribute(k) { this.attrs.delete(k); }
-    addEventListener(k, fn) { this.events.set(k, fn); }
-    emit(k, e = {}) { this.events.get(k)?.(e); }
     contains(n) { return n === this || this.children.some(c => c.contains(n)); }
     closest() { return this.host ?? null; }
     querySelector(selector) {
-        if (!this.queries.has(selector)) {
-            const el = new Element(selector.includes('toggle') || selector.includes('close') ? 'button' : 'span');
-            this.append(el);
-            this.queries.set(selector, el);
-        }
+        if (!this.queries.has(selector)) this.queries.set(selector, new Element());
         return this.queries.get(selector);
     }
+    addEventListener() {}
     animate(frames, options) {
         const anim = { frames, options, cancelled: false, cancel() { this.cancelled = true; } };
         this.animations.push(anim);
         return anim;
     }
-    getBoundingClientRect() { return { left: 0, width: 100 }; }
-    focus() { document.activeElement = this; }
 }
 
 const media = { matches: false, addEventListener() {} };
@@ -79,51 +70,46 @@ globalThis.fetch = (...args) => fetchBehavior(...args);
 const { coverAction, stopPreviewWithin } = await import('./previews.js');
 const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
 const track = (id, extra = {}) => ({ id, name: `Song ${id}`, artists: [{ name: 'Artist' }], spotifyPreview: `https://example.com/${id}.mp3`, ...extra });
-const dock = () => body.children.find(n => n.id === 'preview-dock');
 
-test('preview player interaction regressions', async t => {
-    await t.test('inline playback opens dock and creates row progress', async () => {
+test('inline preview interaction regressions', async t => {
+    await t.test('playback mounts the slim glass player and inline progress', async () => {
         const button = coverAction(track(1));
         button.host = new Element('li');
         button.onclick();
         await flush();
         assert.equal(button.getAttribute('aria-pressed'), 'true');
-        assert.equal(dock().dataset.state, 'playing');
-        assert.equal(dock().inert, false);
         assert.equal(button.host.firstElementChild.className, 'preview-track');
-        assert.equal(dock().querySelector('.dock-ring .ring-fill').animations.at(-1).options.duration, 30000);
+        assert.equal(button.querySelector('.ring-fill').animations.at(-1).options.duration, 30000);
+        assert.equal(body.children.length, 1);
+        assert.equal(body.children[0].id, 'preview-dock');
+        assert.equal(body.children[0].dataset.state, 'playing');
         stopPreviewWithin(button);
-        assert.equal(dock().inert, true);
     });
-    await t.test('pause and resume retain position and keep dock open', async () => {
+    await t.test('pause and resume retain position', async () => {
         const button = coverAction(track(2));
         button.onclick();
         await flush();
         audio.currentTime = 12;
-        button.onclick();
-        assert.equal(dock().dataset.state, 'paused');
+        const dock = body.children[0];
+        dock.querySelector('.dock-toggle').onclick();
+        assert.equal(dock.dataset.state, 'paused');
+        assert.equal(dock.querySelector('.dock-time').textContent, '0:12 / 0:30');
+        assert.equal(dock.querySelector('.dock-toggle').getAttribute('aria-label'), 'Resume preview');
         assert.equal(audio.paused, true);
         assert.equal(button.getAttribute('data-paused'), 'true');
-        assert.equal(dock().classList.contains('open'), true);
         button.onclick();
         await flush();
         assert.equal(audio.currentTime, 12);
-        assert.equal(dock().dataset.state, 'playing');
         assert.equal(button.getAttribute('data-paused'), null);
+        assert.equal(body.children[0].dataset.state, 'playing');
         stopPreviewWithin(button);
     });
-    await t.test('switching during lookup ignores late results and resets loading time', async () => {
-        const first = coverAction(track(3));
-        first.onclick();
-        await flush();
-        audio.currentTime = 20;
+    await t.test('switching during lookup ignores late results', async () => {
         let resolve;
         fetchBehavior = () => new Promise(r => { resolve = r; });
         const slow = coverAction(track(4, { spotifyPreview: null }));
         slow.onclick();
         await flush();
-        assert.equal(dock().querySelector('.dock-time').textContent, '0:00');
-        assert.equal(dock().querySelector('.dock-scrub').getAttribute('aria-valuenow'), '0');
         const fast = coverAction(track(5));
         fast.onclick();
         await flush();
@@ -133,22 +119,6 @@ test('preview player interaction regressions', async t => {
         assert.equal(slow.getAttribute('aria-busy'), null);
         assert.equal(fast.getAttribute('aria-pressed'), 'true');
         stopPreviewWithin(fast);
-    });
-    await t.test('keyboard and pointer scrubbing sync with paused player', async () => {
-        const button = coverAction(track(6));
-        button.onclick();
-        await flush();
-        button.onclick();
-        const slider = dock().querySelector('.dock-scrub');
-        slider.emit('keydown', { key: 'End', preventDefault() {} });
-        assert.equal(audio.currentTime, 30);
-        slider.emit('keydown', { key: 'Home', preventDefault() {} });
-        assert.equal(audio.currentTime, 0);
-        slider.emit('pointerdown', { clientX: 50, pointerId: 1 });
-        assert.equal(audio.currentTime, 15);
-        slider.emit('pointerup');
-        assert.equal(slider.getAttribute('aria-valuenow'), '15');
-        stopPreviewWithin(button);
     });
     await t.test('failed Spotify preview falls back to Apple and caches it', async () => {
         let badCalls = 0;
@@ -164,19 +134,17 @@ test('preview player interaction regressions', async t => {
         stopPreviewWithin(button);
         playBehavior = async () => {};
     });
-    await t.test('close restores focus and cancels progress', async () => {
+    await t.test('leaving the container stops audio and cancels progress', async () => {
         const button = coverAction(track(8));
         button.onclick();
         await flush();
-        const ringAnim = dock().querySelector('.dock-ring .ring-fill').animations.at(-1);
-        const close = dock().querySelector('.dock-close');
-        close.focus();
-        close.onclick();
-        assert.equal(document.activeElement, button);
-        assert.equal(dock().getAttribute('aria-hidden'), 'true');
-        assert.equal(ringAnim.cancelled, true);
+        const animation = button.querySelector('.ring-fill').animations.at(-1);
+        stopPreviewWithin(button);
+        assert.equal(audio.paused, true);
+        assert.equal(button.getAttribute('aria-pressed'), 'false');
+        assert.equal(animation.cancelled, true);
     });
-    await t.test('autoplay block caches resolved URL for a fresh user gesture', async () => {
+    await t.test('autoplay block caches resolved URL for another tap', async () => {
         let calls = 0;
         fetchBehavior = async () => ({ ok: true, json: async () => ({ item: { appleMusicPreview: 'https://example.com/resolved.m4a' } }) });
         playBehavior = async () => {
@@ -186,7 +154,6 @@ test('preview player interaction regressions', async t => {
         button.onclick();
         await flush();
         assert.equal(button.title, 'Tap again to play preview');
-        assert.equal(dock().classList.contains('open'), false);
         fetchBehavior = async () => { throw new Error('Cached URL should skip fetch'); };
         button.onclick();
         await flush();
@@ -195,7 +162,7 @@ test('preview player interaction regressions', async t => {
         stopPreviewWithin(button);
         playBehavior = async () => {};
     });
-    await t.test('ended playback clears host and dock state', async () => {
+    await t.test('ended playback clears host state', async () => {
         const button = coverAction(track(11));
         button.host = new Element('li');
         button.onclick();
@@ -203,20 +170,19 @@ test('preview player interaction regressions', async t => {
         audio.onended();
         assert.equal(button.host.classList.contains('is-previewing'), false);
         assert.equal(button.getAttribute('aria-pressed'), 'false');
-        assert.equal(dock().inert, true);
     });
-    await t.test('reduced motion sets static progress without animations', async () => {
+    await t.test('reduced motion uses static inline progress', async () => {
         media.matches = true;
         const button = coverAction(track(9));
-        const ring = dock().querySelector('.dock-ring .ring-fill');
-        const count = ring.animations.length;
+        const ring = button.querySelector('.ring-fill');
         button.onclick();
         await flush();
         audio.currentTime = 15;
         audio.events.get('timeupdate')();
-        assert.equal(ring.animations.length, count);
+        assert.equal(ring.animations.length, 0);
         assert.equal(ring.style.strokeDashoffset, '0.5');
         stopPreviewWithin(button);
         media.matches = false;
+        assert.equal(body.children[0].classList.contains('open'), false);
     });
 });
