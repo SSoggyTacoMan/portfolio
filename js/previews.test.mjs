@@ -45,6 +45,7 @@ const body = new Element('body');
 globalThis.document = {
     body, documentElement: new Element('html'), hidden: false,
     events: new Map(),
+    querySelector: () => null,
     addEventListener(k, fn) { this.events.set(k, fn); },
     createElement: tag => new Element(tag),
 };
@@ -84,6 +85,21 @@ test('inline preview interaction regressions', async t => {
         assert.equal(body.children[0].id, 'preview-dock');
         assert.equal(body.children[0].dataset.state, 'playing');
         stopPreviewWithin(button);
+    });
+    await t.test('Escape respects other dismissals before closing the dock', async t => {
+        const button = coverAction(track(20));
+        button.onclick();
+        await flush();
+        const keydown = document.events.get('keydown');
+        const dock = body.children[0];
+        keydown({ key: 'Escape', defaultPrevented: true });
+        assert.ok(dock.classList.contains('open'));
+        const query = t.mock.method(document, 'querySelector', selector => selector === 'dialog[open]');
+        keydown({ key: 'Escape' });
+        assert.ok(dock.classList.contains('open'));
+        query.mock.restore();
+        keydown({ key: 'Escape' });
+        assert.ok(!dock.classList.contains('open'));
     });
     await t.test('pause and resume retain position', async () => {
         const button = coverAction(track(2));

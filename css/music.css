@@ -266,6 +266,7 @@
 .dots .active i::after {
     animation: fill 8s linear forwards;
 }
+body:has(.preview-dock.open) .music .dots i::after,
 .music:hover .dots i::after, .music:focus-within .dots i::after, .music.away .dots i::after {
     animation-play-state: paused;
 }

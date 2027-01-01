@@ -94,3 +94,32 @@ test('empty and invalid history leaves no empty panel or toggle', () => {
     assert.equal(section.hidden, true);
     assert.equal(historyToggle.hidden, true);
 });
+
+test('period changes tolerate a failed genre request and retry it later', async () => {
+    const start = source.indexOf('const statsCache');
+    const end = source.indexOf('function renderStats', start);
+    let attempts = 0;
+    const artist = { id: 1, name: 'Artist' };
+    const context = vm.createContext({
+        AbortSignal,
+        fetch: async url => {
+            let items;
+            if (url.includes('/top/genres')) {
+                if (++attempts === 1) return { ok: false, status: 503 };
+                items = [{ genre: { tag: 'rock' }, previewArtists: [{ artist }], streams: 4 }];
+            } else if (url.includes('/top/tracks')) items = [{ track: { name: 'Song', artists: [artist] } }];
+            else if (url.includes('/top/artists')) items = [{ artist }];
+            else items = { count: 10 };
+            return { ok: true, json: async () => ({ items }) };
+        },
+    });
+    vm.runInContext(source.slice(start, end), context);
+    const partial = await context.loadStats('days');
+    assert.ok(context.hasCoreStats(partial));
+    assert.equal(partial.genres.length, 0);
+    assert.equal(context.hasCoreStats({ ...partial, artists: [] }), false);
+    const complete = await context.loadStats('days');
+    assert.equal(complete.genres[0].genre.tag, 'rock');
+    assert.equal(await context.loadStats('days'), complete);
+    assert.equal(attempts, 2);
+});

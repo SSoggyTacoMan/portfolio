@@ -160,7 +160,12 @@ function ensureDock() {
     dock.addEventListener('touchcancel', endSwipe, { passive: true });
 
     document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && dock?.classList.contains('open')) stop(true);
+        if (e.key !== 'Escape' || e.defaultPrevented || !dock.classList.contains('open')) return;
+        // Native dismissals happen after keydown bubbles to the document.
+        if (document.querySelector('dialog[open]')) return;
+        if (typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype &&
+            document.querySelector(':popover-open')) return;
+        stop(true);
     });
     return dock;
 }
