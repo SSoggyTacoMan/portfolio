@@ -382,6 +382,20 @@ function pauseActive() {
     });
 }
 
+async function startPlayback() {
+    let timer;
+    try {
+        await Promise.race([
+            player.play(),
+            new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('Playback timed out')), 8000);
+            })
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 async function resumeActive() {
     if (!active || !activePaused) return;
     const mine = ++attempt;
@@ -395,7 +409,7 @@ async function resumeActive() {
         dockToggle.setAttribute('aria-label', 'Pause preview');
     }
     try {
-        await player.play();
+        await startPlayback();
         if (mine !== attempt) return;
         fadeVolume(1, 160);
         syncProgress();
@@ -519,12 +533,13 @@ async function tryPlayUrl(url, mine) {
     setVolume(0);
     player.src = url;
     try {
-        await player.play();
+        await startPlayback();
         if (mine !== attempt) return 'cancelled';
         fadeVolume(1, 180);
         return 'playing';
     } catch (err) {
         if (mine !== attempt) return 'cancelled';
+        player.pause();
         setVolume(1);
         if (err?.name === 'NotAllowedError') return 'blocked';
         return 'failed';
@@ -548,7 +563,7 @@ async function tryCandidates(urls, mine, tried, onFound) {
 async function playWithFallback(track, action, mine) {
     const key = trackKey(track);
     const tried = new Set();
-    const initial = previewCache.get(key) ?? inlineUrls(track);
+    const initial = [...(previewCache.get(key) ?? []), ...inlineUrls(track)];
     const remember = url => previewCache.set(key, [url]);
 
     const runStep = async urls => {
@@ -627,7 +642,7 @@ async function playWithFallback(track, action, mine) {
 
     if (mine !== attempt) return;
     stop(false);
-    if (!hadError) {
+    if (!hadError && tried.size === 0) {
         previewCache.set(key, []);
         action.disabled = true;
         action.title = 'Preview unavailable';
@@ -651,7 +666,7 @@ export function coverAction(track) {
     const spotifyId = track.externalIds?.spotify?.[0];
     const hasInline = inlineUrls(track).length > 0;
     const canLookup = track.id != null || Boolean(track.externalIds?.appleMusic?.length) || Boolean(track.name && track.artists?.length);
-    const unavailable = Array.isArray(cached) && cached.length === 0;
+    const unavailable = !hasInline && Array.isArray(cached) && cached.length === 0;
 
     if ((!hasInline && !canLookup) || (unavailable && spotifyId)) {
         if (!spotifyId) return null;

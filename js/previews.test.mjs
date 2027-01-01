@@ -148,7 +148,38 @@ test('inline preview interaction regressions', async t => {
         await flush();
         assert.equal(badCalls, 1);
         stopPreviewWithin(button);
+        playBehavior = async url => { if (url.endsWith('apple.m4a')) throw new Error('expired'); };
+        button.onclick();
+        await flush();
+        assert.equal(audio.src, 'https://example.com/bad.mp3');
+        assert.equal(button.getAttribute('aria-pressed'), 'true');
+        stopPreviewWithin(button);
         playBehavior = async () => {};
+    });
+    await t.test('stalled or failed starts release the spinner and allow retry', async t => {
+        t.mock.timers.enable({ apis: ['setTimeout'] });
+        const previousFetch = fetchBehavior;
+        t.after(() => {
+            fetchBehavior = previousFetch;
+            playBehavior = async () => {};
+        });
+        fetchBehavior = async () => ({ ok: true, json: async () => ({}) });
+        const song = track(12);
+        const button = coverAction(song);
+        for (const play of [() => new Promise(() => {}), async () => { throw new Error('offline'); }]) {
+            playBehavior = play;
+            button.onclick();
+            t.mock.timers.tick(8100);
+            await flush();
+            assert.equal(audio.paused, true);
+            assert.equal(button.getAttribute('aria-busy'), null);
+            assert.ok(!button.disabled && !coverAction(song).disabled);
+        }
+        playBehavior = async () => {};
+        button.onclick();
+        await flush();
+        assert.equal(button.getAttribute('aria-pressed'), 'true');
+        stopPreviewWithin(button);
     });
     await t.test('leaving the container stops audio and cancels progress', async () => {
         const button = coverAction(track(8));

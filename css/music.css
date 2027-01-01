@@ -1403,7 +1403,7 @@ body.genre-sheet-open { overflow: hidden; }
 #now-playing .np-text { pointer-events: none; }
 button.cover-action { cursor: pointer; }
 button.cover-action:disabled { cursor: default; }
-.cover-badge {
+.cover-action .cover-badge {
     position: absolute;
     inset: 0;
     z-index: 1;
