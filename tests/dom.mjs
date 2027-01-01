@@ -1,294 +1,245 @@
-// Minimal DOM stand-ins for node:test. Not a real browser: just enough surface
-// for the site's modules to run and for tests to inspect what they built.
-
+// Minimal DOM for page tests. Each test file runs in its own Node process.
 export class El {
     constructor(tag = 'div') {
         this.tagName = tag.toUpperCase();
-        this.className = '';
-        this.dataset = {};
+        this.id = '';
         this.children = [];
-        this.parentNode = null;
         this.parentElement = null;
-        this.attributes = new Map();
-        this.listeners = new Map();
+        this.attrs = new Map();
+        this.style = {};
+        this.dataset = {};
+        this.states = new Set(); // :hover, :active, :focus-visible
         this.animations = [];
-        this.isConnected = false;
-        this.hidden = false;
+        this.listeners = new Map();
         this._text = '';
-        this.style = {
-            _props: new Map(),
-            setProperty: (k, v) => this.style._props.set(k, String(v)),
-            getPropertyValue: k => this.style._props.get(k) ?? '',
-        };
-        const classes = new Set();
+        this._classes = new Set();
+        const classes = this._classes;
         this.classList = {
-            add: (...ns) => ns.forEach(n => classes.add(n)),
-            remove: (...ns) => ns.forEach(n => classes.delete(n)),
+            add: (...names) => names.forEach(n => classes.add(n)),
+            remove: (...names) => names.forEach(n => classes.delete(n)),
             contains: n => classes.has(n),
-            toggle: (n, force) => {
-                const add = force === undefined ? !classes.has(n) : !!force;
-                add ? classes.add(n) : classes.delete(n);
-                return add;
+            toggle(n, force) {
+                const want = force ?? !classes.has(n);
+                if (want) classes.add(n); else classes.delete(n);
+                return want;
             },
         };
     }
-    get textContent() {
-        if (this.children.length) return this.children.map(c => typeof c === 'string' ? c : c.textContent).join('');
-        return this._text;
+    get className() { return [...this._classes].join(' '); }
+    set className(value) {
+        this._classes.clear();
+        for (const name of String(value).split(/\s+/)) if (name) this._classes.add(name);
     }
-    set textContent(v) {
+    get textContent() { return this._text + this.children.map(c => c.textContent).join(''); }
+    set textContent(value) {
+        for (const c of this.children) c.parentElement = null;
         this.children = [];
-        this._text = String(v);
+        this._text = String(value);
     }
-    set innerHTML(v) { this.children = []; this._text = String(v); }
-    get innerHTML() { return this._text; }
-    get isConnected() {
-        let node = this;
-        while (node.parentElement) node = node.parentElement;
-        return node._connected === true;
-    }
-    set isConnected(v) { this._connected = v; }
-    _adopt(node) {
-        if (node && typeof node === 'object') {
-            const old = node.parentNode;
-            if (old) {
-                const i = old.children.indexOf(node);
-                if (i !== -1) old.children.splice(i, 1);
-            }
-            node.parentNode = this;
-            node.parentElement = this;
+    get firstElementChild() { return this.children.find(c => c instanceof El) ?? null; }
+    get lastElementChild() { return this.children.filter(c => c instanceof El).at(-1) ?? null; }
+    get isConnected() { let n = this; while (n.parentElement) n = n.parentElement; return n === globalThis.document?.body; }
+    _insert(node, index) {
+        const child = typeof node === 'string' ? { textContent: node, parentElement: null } : node;
+        if (child.parentElement) {
+            // DOM move semantics: appending a node detaches it from its old parent
+            const old = child.parentElement;
+            old.children = old.children.filter(c => c !== child);
+            if (old === this && index > old.children.length) index = old.children.length;
         }
+        child.parentElement = this;
+        this.children.splice(index, 0, child);
     }
-    append(...nodes) {
-        for (const node of nodes) {
-            this._adopt(node);
-            this.children.push(node);
-        }
-    }
-    prepend(node) {
-        this._adopt(node);
-        this.children.unshift(node);
-    }
-    appendChild(node) { this.append(node); return node; }
+    append(...nodes) { for (const n of nodes) this._insert(n, this.children.length); }
+    prepend(...nodes) { for (const n of [...nodes].reverse()) this._insert(n, 0); }
+    add(option) { this.append(option); }
+    get options() { return this.children; }
     replaceChildren(...nodes) {
-        for (const c of this.children) if (c && typeof c === 'object') { c.parentNode = null; c.parentElement = null; }
+        for (const c of this.children) c.parentElement = null;
         this.children = [];
-        this._text = '';
         this.append(...nodes);
     }
     replaceWith(node) {
-        const parent = this.parentNode;
+        const parent = this.parentElement;
         if (!parent) return;
         const i = parent.children.indexOf(this);
         if (i === -1) return;
-        parent.children.splice(i, 1, node);
-        if (node && typeof node === 'object') { node.parentNode = parent; node.parentElement = parent; }
-        this.parentNode = null;
+        parent.children[i] = node;
+        node.parentElement = parent;
         this.parentElement = null;
     }
     remove() {
-        const parent = this.parentNode;
-        if (parent) {
-            const i = parent.children.indexOf(this);
-            if (i !== -1) parent.children.splice(i, 1);
-        }
-        this.parentNode = null;
+        const parent = this.parentElement;
+        if (parent) parent.children = parent.children.filter(c => c !== this);
         this.parentElement = null;
     }
     after(node) {
-        const parent = this.parentNode;
-        if (!parent) return;
-        parent.children.splice(parent.children.indexOf(this) + 1, 0, node);
-        if (node && typeof node === 'object') { node.parentNode = parent; node.parentElement = parent; }
+        const parent = this.parentElement;
+        if (parent) parent._insert(node, parent.children.indexOf(this) + 1);
     }
-    setAttribute(name, value) { this.attributes.set(name, String(value)); }
-    getAttribute(name) { return this.attributes.get(name) ?? null; }
-    addEventListener(type, fn) {
-        if (!this.listeners.has(type)) this.listeners.set(type, []);
-        this.listeners.get(type).push(fn);
-    }
-    removeEventListener(type, fn) {
-        const list = this.listeners.get(type) || [];
-        const i = list.indexOf(fn);
-        if (i !== -1) list.splice(i, 1);
-    }
-    dispatch(type, event = {}) {
-        event.type = type;
-        event.target ??= this;
-        for (const fn of this.listeners.get(type) || []) fn(event);
-    }
-    animate(frames, options) {
-        const animation = { frames, options, onfinish: null, oncancel: null, cancel() { this.oncancel?.(); } };
-        this.animations.push(animation);
-        return animation;
-    }
-    focus() {}
-    matches(selector) {
-        return selector.split(',').some(part => {
-            part = part.trim();
-            const not = part.match(/^:not\((.+)\)$/);
-            if (not) return !this.matches(not[1]);
-            if (part.startsWith('.')) return this.classList.contains(part.slice(1)) || this.className.split(/\s+/).includes(part.slice(1));
-            if (part.startsWith(':')) return false; // pseudo-classes never match in tests
-            return this.tagName === part.toUpperCase();
-        });
-    }
-    _walk(fn) {
-        for (const child of this.children) {
-            if (child && typeof child === 'object') {
-                if (fn(child)) return child;
-                const found = child._walk?.(fn);
-                if (found) return found;
-            }
+    contains(node) { return node === this || this.children.some(c => c instanceof El && c.contains(node)); }
+    matches(selector) { return matchesSelector(this, selector); }
+    closest(selector) {
+        let n = this;
+        while (n) {
+            if (n instanceof El && n.matches(selector)) return n;
+            n = n.parentElement;
         }
         return null;
     }
-    querySelector(selector) {
-        const part = selector.split(',').map(s => s.trim());
-        const wanted = part[0].replace(/^:scope\s*>\s*/, '');
-        if (selector.startsWith(':scope >')) {
-            for (const child of this.children) {
-                if (child && typeof child === 'object' && child.matches(wanted)) return child;
-            }
-            return null;
-        }
-        return this._walk(node => part.some(p => node.matches(p)));
-    }
+    querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
     querySelectorAll(selector) {
-        const parts = selector.split(',').map(s => s.trim());
-        const out = [];
+        const found = [];
         const walk = node => {
-            for (const child of node.children) {
-                if (child && typeof child === 'object') {
-                    if (parts.some(p => child.matches(p))) out.push(child);
-                    walk(child);
+            for (const c of node.children) {
+                if (c instanceof El) {
+                    if (c.matches(selector)) found.push(c);
+                    walk(c);
                 }
             }
         };
         walk(this);
-        return out;
+        return found;
     }
     getElementsByTagName(tag) {
-        return this.querySelectorAll(tag);
+        const wanted = tag.toUpperCase();
+        const found = [];
+        const walk = node => {
+            for (const c of node.children) {
+                if (c instanceof El) {
+                    if (c.tagName === wanted) found.push(c);
+                    walk(c);
+                }
+            }
+        };
+        walk(this);
+        return found;
     }
-    closest(selector) {
-        let node = this;
-        while (node) {
-            if (node.matches?.(selector)) return node;
-            node = node.parentElement;
+    setAttribute(k, v) { this.attrs.set(k, String(v)); }
+    getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
+    removeAttribute(k) { this.attrs.delete(k); }
+    addEventListener(type, fn) {
+        if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+        this.listeners.get(type).add(fn);
+    }
+    fire(type, event = {}) {
+        event.target ??= this;
+        for (const fn of this.listeners.get(type) ?? []) fn(event);
+        if (type === 'click') this.onclick?.(event);
+    }
+    click() { this.fire('click'); }
+    animate(frames, options) {
+        const anim = { frames, options, onfinish: null, oncancel: null, cancel() { this.cancelled = true; } };
+        this.animations.push(anim);
+        return anim;
+    }
+    getBoundingClientRect() {
+        return this._classes.has('big')
+            ? { left: 0, top: 0, width: 400, height: 400 }
+            : { left: 100, top: 100, width: 200, height: 150 };
+    }
+    focus(options) { this.focusedWith = options ?? true; }
+}
+
+function matchCompound(el, compound) {
+    let rest = compound.trim();
+    const not = rest.match(/:not\(([^)]*)\)/);
+    if (not) {
+        if (matchCompound(el, not[1])) return false;
+        rest = rest.replace(not[0], '');
+    }
+    for (const pseudo of rest.match(/:[a-z-]+/g) ?? []) {
+        if (!el.states.has(pseudo.slice(1))) return false;
+    }
+    rest = rest.replace(/:[a-z-]+/g, '');
+    const id = rest.match(/#([\w-]+)/);
+    if (id && el.id !== id[1]) return false;
+    rest = rest.replace(/#[\w-]+/g, '');
+    for (const cls of rest.match(/\.[\w-]+/g) ?? []) {
+        if (!el._classes.has(cls.slice(1))) return false;
+    }
+    rest = rest.replace(/\.[\w-]+/g, '');
+    if (rest && el.tagName !== rest.toUpperCase()) return false;
+    return true;
+}
+
+function matchesSelector(el, selector) {
+    return selector.split(',').some(part => {
+        const compounds = part.trim().split(/\s+/);
+        if (!matchCompound(el, compounds.at(-1))) return false;
+        let ancestor = el.parentElement;
+        for (let i = compounds.length - 2; i >= 0; i--) {
+            while (ancestor && !(ancestor instanceof El && matchCompound(ancestor, compounds[i]))) {
+                ancestor = ancestor.parentElement;
+            }
+            if (!ancestor) return false;
+            ancestor = ancestor.parentElement;
         }
-        return null;
-    }
-    contains(node) {
-        while (node) {
-            if (node === this) return true;
-            node = node.parentElement;
+        return true;
+    });
+}
+
+export function installPhotoDom() {
+    const root = new El('body');
+    const mediaQueries = new Map();
+    globalThis.matchMedia = query => {
+        if (!mediaQueries.has(query)) {
+            const media = {
+                query,
+                matches: false,
+                listeners: new Map(),
+                addEventListener(type, fn) { media.listeners.set(type, fn); },
+                fire(type, event = {}) { for (const fn of media.listeners.values()) fn({ matches: media.matches, ...event }); },
+            };
+            mediaQueries.set(query, media);
         }
-        return false;
-    }
-    get firstElementChild() { return this.children.find(c => typeof c === 'object') ?? null; }
-    get lastElementChild() { return this.children.findLast(c => typeof c === 'object') ?? null; }
-    add(option) { this.children.push(option); } // <select>
-    getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; }
-    showModal() { this.open = true; }
-    close() { this.open = false; this.dispatch('close'); }
-}
-
-export class Option extends El {
-    constructor(text, value) {
-        super('option');
-        this.textContent = text;
-        this.value = value;
-    }
-}
-
-export class FakeImage extends El {
-    constructor() {
-        super('img');
-        this._src = '';
-    }
-    get src() { return this._src; }
-    set src(v) {
-        this._src = v;
-        this.attributes.set('src', v);
-        queueMicrotask(() => this.onload?.());
-    }
-    decode() { return Promise.resolve(); }
-}
-
-export class FakeObserver {
-    static instances = [];
-    constructor(callback, options) {
-        this.callback = callback;
-        this.options = options;
-        this.observed = new Set();
-        FakeObserver.instances.push(this);
-    }
-    observe(target) { this.observed.add(target); }
-    unobserve(target) { this.observed.delete(target); }
-    disconnect() { this.observed.clear(); }
-    fire(entries) { this.callback(entries, this); }
-    intersect(target, isIntersecting = true) { this.fire([{ target, isIntersecting }]); }
-}
-
-export function installDom({ ids = {}, selectors = {}, location } = {}) {
+        return mediaQueries.get(query);
+    };
     const documentListeners = new Map();
-    const windowListeners = new Map();
-    const elements = new Map();
-    const documentElement = new El('html');
-    const head = new El('head');
-    documentElement._connected = true;
-    head._connected = true;
-    const doc = {
-        documentElement,
-        head,
+    globalThis.document = {
         hidden: false,
         title: '',
+        documentElement: new El('html'),
+        body: root,
+        addEventListener: (type, fn) => documentListeners.set(type, fn),
         createElement: tag => new El(tag),
         createElementNS: (ns, tag) => new El(tag),
-        createDocumentFragment: () => new El('fragment'),
-        getElementById: id => {
-            if (!elements.has(id)) elements.set(id, ids[id] ?? new El('div'));
-            return elements.get(id);
+        querySelector: sel => root.querySelector(sel),
+        querySelectorAll: sel => root.querySelectorAll(sel),
+        getElementById(id) {
+            const walk = node => {
+                for (const c of node.children) {
+                    if (c instanceof El) {
+                        if (c.id === id) return c;
+                        const hit = walk(c);
+                        if (hit) return hit;
+                    }
+                }
+                return null;
+            };
+            return walk(root);
         },
-        querySelector: sel => selectors[sel] ?? null,
-        querySelectorAll: sel => selectors[sel] ? [].concat(selectors[sel]) : [],
-        addEventListener: (type, fn) => documentListeners.set(type, fn),
-        startViewTransition: undefined,
     };
-    const previous = {
-        matchMedia: globalThis.matchMedia,
-        document: globalThis.document,
-        IntersectionObserver: globalThis.IntersectionObserver,
-        Image: globalThis.Image,
-        Option: globalThis.Option,
-        addEventListener: globalThis.addEventListener,
-        location: globalThis.location,
-        scrollTo: globalThis.scrollTo,
-        innerWidth: globalThis.innerWidth,
-        innerHeight: globalThis.innerHeight,
-        devicePixelRatio: globalThis.devicePixelRatio,
+
+    const observers = [];
+    globalThis.IntersectionObserver = class {
+        constructor(callback, options) {
+            this.callback = callback;
+            this.options = options;
+            this.observed = new Set();
+            this.unobserved = [];
+            this.disconnects = 0;
+            observers.push(this);
+        }
+        observe(target) { this.observed.add(target); }
+        unobserve(target) { this.observed.delete(target); this.unobserved.push(target); }
+        disconnect() { this.disconnects++; this.observed.clear(); }
+        trigger(entries) { this.callback(entries, this); }
     };
-    const media = [];
-    globalThis.matchMedia = query => {
-        const m = {
-            matches: false,
-            media: query,
-            listeners: new Map(),
-            addEventListener(t, fn) { this.listeners.set(t, fn); },
-        };
-        media.push(m);
-        return m;
+
+    globalThis.Image = class extends El {
+        constructor() { super('img'); this.naturalWidth = 0; this.complete = false; }
+        decode() { return Image.failDecode ? Promise.reject(new Error('decode failed')) : Promise.resolve(); }
     };
-    globalThis.document = doc;
-    globalThis.IntersectionObserver = FakeObserver;
-    globalThis.Image = FakeImage;
-    globalThis.Option = Option;
-    globalThis.location = location ?? { hostname: 'localhost', hash: '' };
-    globalThis.scrollTo = () => {};
-    globalThis.innerWidth = 1200;
-    globalThis.innerHeight = 800;
-    globalThis.devicePixelRatio = 2;
-    globalThis.addEventListener = (type, fn) => windowListeners.set(type, fn);
-    return { doc, media, elements, documentListeners, windowListeners, FakeObserver };
+    return { root, mediaQueries, observers };
 }
