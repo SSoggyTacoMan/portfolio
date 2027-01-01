@@ -113,6 +113,8 @@ async function rotatePhoto(slot) {
     const previous = slot.firstElementChild;
     const size = slot.matches('.big') ? '1000&h=680' : slot.matches('.tall') ? '600&h=820' : '600&h=400';
     const next = new Image();
+    next.decoding = 'async';
+    next.fetchPriority = 'low';
     next.alt = description + ', photo by Maaren Aurich';
     next.src = `https://images.unsplash.com/${id}?w=${size}&fit=crop&auto=format&q=70`;
     try {
@@ -137,18 +139,17 @@ async function rotatePhoto(slot) {
 }
 
 let rotating = false;
-let changeLayout = true;
 let lastSlots = [];
 async function shufflePhotos() {
     if (rotating || paused()) return;
-    if (changeLayout) moveFeature();
+    moveFeature();
     const slots = [...visibleSlots].filter(available);
+    if (!slots.length) return;
     shuffle(slots);
-    // Let the new feature settle, and give other tiles a turn before repeating.
-    const priority = slot => (changeLayout && slot.matches('.big') ? 2 : 0) + Number(lastSlots.includes(slot));
-    slots.sort((a, b) => priority(a) - priority(b));
-    lastSlots = slots.slice(0, 2);
-    changeLayout = !changeLayout;
+    // Give other tiles a turn before repeating, and leave one visible tile still when possible.
+    slots.sort((a, b) => Number(lastSlots.includes(a)) - Number(lastSlots.includes(b)));
+    const count = Math.min(3, Math.max(1, slots.length - 1));
+    lastSlots = slots.slice(0, count);
     rotating = true;
     try {
         await Promise.all(lastSlots.map(rotatePhoto));
@@ -163,7 +164,7 @@ const slotObserver = new IntersectionObserver(entries => {
         if (isIntersecting) visibleSlots.add(target);
         else visibleSlots.delete(target);
     }
-    if (visibleSlots.size && !shuffleTimer) shuffleTimer = setInterval(shufflePhotos, 12000);
+    if (visibleSlots.size && !shuffleTimer) shuffleTimer = setInterval(shufflePhotos, 6000);
     if (!visibleSlots.size) {
         clearInterval(shuffleTimer);
         shuffleTimer = null;

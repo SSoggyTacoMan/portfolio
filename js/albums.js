@@ -38,6 +38,7 @@ function show(which) {
         const image = new Image();
         image.loading = 'lazy';
         image.decoding = 'async';
+        image.fetchPriority = 'low';
         image.alt = names.get('photo-' + id) || extraPhotos[id] || entry[1] || 'Photo by Maaren Aurich';
         const src = w => 'https://images.unsplash.com/photo-' + id + '?w=' + w + '&h=' + w * 13 / 16 + '&fit=crop&auto=format&q=72';
         image.sizes = '(max-width: 640px) 45vw, (max-width: 960px) 32vw, 300px';

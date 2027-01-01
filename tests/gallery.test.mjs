@@ -426,7 +426,7 @@ test('scrolling toggles the scrolling class only while tiles are visible', () =>
     assert.equal(grid.classList.contains('scrolling'), false);
 });
 
-test('a rotation moves the feature, swaps two tiles and recycles the old photos', async () => {
+test('a rotation moves the feature, swaps three tiles and recycles the old photos', async () => {
     randomQueue.push(0);
     phone.matches = false;
     phone.fire('change'); // feature back on tiles[0]
@@ -437,14 +437,14 @@ test('a rotation moves the feature, swaps two tiles and recycles the old photos'
     const portraitSize = photos.portraits.length;
     tickIntervals();
     await flush();
-    // the feature moved to another eligible tile and both moved tiles were animated
+    // the feature moved to another eligible tile and the moved tiles were animated
     const big = tiles.filter(t => t.classList.contains('big'));
     assert.deepEqual(big, [tiles[10]]);
     assert.match(tiles[0].animations.at(-1).frames[0].transform, /translate\(-100px, -100px\)/);
     assert.ok(tiles[10].animations.length > 0);
-    // exactly the two priority slots were rotated
+    // exactly three slots were rotated
     const changed = tiles.filter(t => t.firstElementChild instanceof Image);
-    assert.equal(changed.length, 2);
+    assert.equal(changed.length, 3);
     for (const slot of changed) {
         const next = slot.firstElementChild;
         const previous = before.get(slot);
