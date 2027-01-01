@@ -1481,6 +1481,15 @@ a.cover-action .cover-badge {
 a.cover-action .icon-link { opacity: 1; transform: scale(.86); }
 a.cover-action:is(:hover, :focus-visible) .cover-badge { opacity: 1; }
 a.cover-action:is(:hover, :focus-visible) .icon-link { transform: translate(1px, -1px) scale(1); }
+@media (hover: hover) and (pointer: fine) {
+    #history-list button.cover-action:not(:disabled, [aria-busy=true], [aria-pressed=true]) .cover-badge {
+        opacity: 0;
+    }
+    #history-list li:hover button.cover-action:not(:disabled, [aria-busy=true], [aria-pressed=true]) .cover-badge,
+    #history-list button.cover-action:not(:disabled, [aria-busy=true], [aria-pressed=true]):focus-visible .cover-badge {
+        opacity: 1;
+    }
+}
 /* History row hover polish */
 #history-list li:hover button.cover-action:not(:disabled) .cover-badge,
 #history-list button.cover-action:focus-visible .cover-badge {
