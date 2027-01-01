@@ -644,6 +644,16 @@
 .repo-archive-github a {
     font-weight: 700;
 }
+.repo-archive a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
 .repo-archive a:focus-visible {
     border-radius: 3px;
     outline: 2px solid #60a5fa;
