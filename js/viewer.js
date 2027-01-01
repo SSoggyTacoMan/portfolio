@@ -76,16 +76,21 @@ export function openPhoto(img, direction = 0) {
         if (badge) meta.append(badge);
         const info = settings[pageFor(img)?.[0]];
         const controls = el('div', 'viewer-controls');
+        const focused = document.activeElement;
+        let focusTarget = meta;
         for (const [label, by, symbol] of [['previous', -1, '‹'], ['next', 1, '›'], ['close', 0, '×']]) {
             const button = el('button', '', symbol);
             button.setAttribute('aria-label', label);
+            if (focused?.parentElement?.className === 'viewer-controls' && focused.getAttribute('aria-label') === label) {
+                focusTarget = button;
+            }
             button.onclick = () => by ? step(by) : closePhoto();
             controls.append(button);
         }
         viewer.replaceChildren(big, meta, controls);
         if (info) viewer.append(el('small', 'settings', info));
         if (!viewer.open) viewer.showModal();
-        else meta.focus({ preventScroll: true });
+        else focusTarget.focus({ preventScroll: true });
         // Keep the dialog still when stepping between photos.
         if (direction && !calm.matches) {
             big.animate([
