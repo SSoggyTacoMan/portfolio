@@ -10,20 +10,10 @@ function date(file) {
 }
 
 async function posts() {
-    const production = ['maarenaurich.com', 'www.maarenaurich.com'].includes(location.hostname);
-    const local = 'posts/index.json';
-    const github = 'https://api.github.com/repos/SSoggyTacoMan/portfolio/contents/blog/posts';
-    for (const url of production ? [github, local] : [local]) {
-        try {
-            const response = await fetch(url, { signal: AbortSignal.timeout?.(5000) });
-            if (!response.ok) continue;
-            const files = await response.json();
-            return files.map(item => item.name ?? item).filter(name => valid.test(name)).sort().reverse();
-        } catch {
-            // The deployed index still works when GitHub is rate limited.
-        }
-    }
-    throw new Error('Missing post list');
+    const response = await fetch('posts/index.json', { signal: AbortSignal.timeout?.(5000) });
+    if (!response.ok) throw new Error('Missing post list');
+    const files = await response.json();
+    return files.map(item => item.name ?? item).filter(name => valid.test(name)).sort().reverse();
 }
 
 async function render(turn) {
