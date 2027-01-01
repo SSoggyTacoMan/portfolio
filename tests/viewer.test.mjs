@@ -299,6 +299,15 @@ test('dialog controls and events close correctly without closing from interactiv
     assert.equal(viewer.open, false);
 });
 
+test('clicking the enlarged image dismisses the viewer', () => {
+    openPhoto(makeImage());
+    const enlarged = viewer.children[0];
+    assert.equal(viewer.open, true);
+    viewer.emit('click', { target: enlarged });
+    assert.equal(viewer.open, false);
+    assert.equal(viewing(), false);
+});
+
 test('view transitions wrap opening and closing and clean up the transition name', async () => {
     const img = makeImage();
     let calls = 0;

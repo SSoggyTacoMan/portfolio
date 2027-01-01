@@ -312,6 +312,30 @@ test('a failed listing request is retried on the next navigation', async () => {
     assert.equal(list.children[0].href, '#2026-02-02-retried');
 });
 
+test('a stale listing rejection does not replace the newer post', async () => {
+    location.hostname = 'localhost';
+    location.hash = '';
+    let rejectListing;
+    fetchBehavior = async url => {
+        if (url === 'posts/index.json') return new Promise((resolve, reject) => { rejectListing = reject; });
+        if (url === 'posts/2026-01-02-newer.md') return { ok: true, text: async () => '# Newer post' };
+        throw new Error('Unexpected fetch: ' + url);
+    };
+    await import('../js/blog.js?case=stale-listing-error');
+    await flush();
+    location.hash = '#2026-01-02-newer';
+    fireHash();
+    await settle();
+    const article = main.querySelector('article');
+    assert.ok(article);
+    assert.match(article.innerHTML, /Newer post/);
+    rejectListing(new Error('offline'));
+    await settle();
+    assert.equal(main.querySelector('article'), article);
+    assert.notEqual(main.textContent, 'couldn’t load the blog');
+    location.hash = '';
+});
+
 test('stale navigations never overwrite a newer render', async () => {
     let resolvePost;
     fetchBehavior = async url => {
