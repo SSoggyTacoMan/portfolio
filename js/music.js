@@ -1,4 +1,4 @@
-import { coverAction, stopPreviewWithin } from './previews.js?v=34';
+import { coverAction, stopPreviewWithin } from './previews.js?v=35';
 import { calm, countUp, el, rollTo } from './shared.js';
 import { setArtwork } from './music-background.js?v=14';
 
@@ -491,7 +491,8 @@ function statsHeading(title, id) {
     };
     picker.onkeydown = e => {
         if (slides.hasAttribute('aria-busy')) return;
-        if (e.key === 'Escape') {
+        if (e.key === 'Escape' && openPicker === picker) {
+            e.preventDefault();
             closePicker();
             trigger.focus({ preventScroll: true });
         } else if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
@@ -660,6 +661,7 @@ function closeGenreMenu(restoreFocus = false) {
 }
 
 function openGenreMenu(trigger, genres, current, onPick) {
+    if (slides.hasAttribute('aria-busy')) return;
     ensureGenreMenu();
     closePicker();
     music.classList.add('manual');
@@ -818,7 +820,8 @@ historyToggle.onclick = () => {
     setHistoryOpen(!historyPanel.classList.contains('expanded'));
 };
 music.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && historyPanel.classList.contains('expanded')) {
+    if (!event.defaultPrevented && event.key === 'Escape' && active === np && historyPanel.classList.contains('expanded')) {
+        event.preventDefault();
         setHistoryOpen(false);
         historyToggle.focus({ preventScroll: true });
     }
@@ -833,6 +836,10 @@ function showHistory(items) {
 }
 
 const statsCache = new Map();
+function hasCoreStats({ totals, songs, artists }) {
+    return Boolean(totals?.count && songs.length && artists.length);
+}
+
 async function loadStats(range) {
     if (statsCache.has(range)) return statsCache.get(range);
     const get = async path => {
@@ -845,14 +852,18 @@ async function loadStats(range) {
     const [totals, songs, artists, genres] = await Promise.allSettled([get('streams/stats?'), get('top/tracks?limit=100&'), get('top/artists?limit=5&'), get('top/genres?limit=20&')]);
     const data = {
         totals: totals.value,
-        genres: (genres.value || []).filter(g => g.genre?.tag && g.previewArtists?.length),
+        genres: Array.isArray(genres.value) ? genres.value.filter(g =>
+            g?.genre?.tag && Number.isFinite(g.streams) && Array.isArray(g.previewArtists) &&
+            g.previewArtists.length && g.previewArtists.every(p => p?.artist?.name)
+        ) : [],
         tracks: songs.value || [],
         artists: (artists.value || []).slice(0, 5).map(({ artist, streams }) => ({ name: artist.name, image: artist.image, streams })),
         songs: (songs.value || []).slice(0, 5).map(({ track, streams }) => ({
             name: track.name, by: track.artists.map(a => a.name).join(', '), image: track.albums?.[0]?.image, streams, track
         }))
     };
-    if (Array.isArray(genres.value) && data.totals?.count && data.artists.length && data.songs.length) statsCache.set(range, data);
+    // A missing genre response should be retried on the next visit to this range.
+    if (Array.isArray(genres.value) && hasCoreStats(data)) statsCache.set(range, data);
     return data;
 }
 
@@ -900,12 +911,13 @@ periodStatus.setAttribute('role', 'status');
 music.append(periodStatus);
 
 async function changePeriod(range, initial = false) {
+    closeGenreMenu(true);
     periodStatus.textContent = '';
     slides.setAttribute('aria-busy', 'true');
     try {
-        const { totals, songs, artists, genres, tracks } = await loadStats(range);
-        // Keep the previous period intact if any part of a switch fails.
-        if (!initial && !statsCache.has(range)) throw new Error('Incomplete period');
+        const data = await loadStats(range);
+        if (!initial && !hasCoreStats(data)) throw new Error('Incomplete period');
+        const { totals, songs, artists, genres, tracks } = data;
         selected = range;
         if (totals?.count) {
             const { count, playedMs, cardinality } = totals;
