@@ -54,7 +54,7 @@ function updateClock() {
             digit.append(strip);
             const tick = strip.animate(
                 [{ transform: 'translateY(0)' }, { transform: 'translateY(-50%)' }],
-                { duration: 360, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'both' }
+                { duration: 400, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' }
             );
             tick.onfinish = tick.oncancel = () => strip.remove();
         });

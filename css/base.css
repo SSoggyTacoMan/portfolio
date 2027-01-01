@@ -257,6 +257,19 @@ p {
     content: attr(data-digits);
     white-space: pre;
 }
+#clock > span:has(.clock-strip)::after {
+    content: '';
+    position: absolute;
+    inset: -0.1em -0.15em;
+    border-radius: 4px;
+    background: radial-gradient(ellipse at center, #8bc2ff55 0%, transparent 70%);
+    pointer-events: none;
+    animation: clock-glow .45s ease-out forwards;
+}
+@keyframes clock-glow {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
 .roll-strip {
     position: relative;
     display: block;
