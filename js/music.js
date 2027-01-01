@@ -1,6 +1,6 @@
-import { coverAction, stopPreviewWithin } from './previews.js?v=24';
+import { coverAction, stopPreviewWithin } from './previews.js?v=33';
 import { calm, countUp, el, rollTo } from './shared.js';
-import { setArtwork } from './music-background.js?v=6';
+import { setArtwork } from './music-background.js?v=14';
 
 const np = document.getElementById('now-playing');
 const npBg = document.getElementById('np-bg');
@@ -10,7 +10,8 @@ const npLabel = document.getElementById('np-label');
 const npSong = document.getElementById('np-song');
 const npArtist = document.getElementById('np-artist');
 
-// shrinks the cover to a few pixels and stretches it back out, so it's blurry without a live filter
+// Shrink the cover to a few pixels and stretch it back out. The blur is painted
+// once; CSS animates the resulting canvas without a live filter or frame loop.
 function paintBackground(canvas, url) {
     if (canvas.dataset.url === url) return;
     canvas.dataset.url = url;
@@ -18,18 +19,12 @@ function paintBackground(canvas, url) {
     if (!url) return canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
     const cover = new Image();
     cover.decoding = 'async';
-    cover.crossOrigin = 'anonymous';
-    cover.onerror = () => {
-        // Some artwork hosts allow display but not WebGL texture uploads.
-        cover.onerror = null;
-        cover.removeAttribute('crossorigin');
-        cover.src = url;
-    };
-    cover.onload = () => {
-        if (canvas.dataset.url !== url) return;
-        drawBackground(canvas, cover, !!cover.crossOrigin);
-    };
     cover.src = url;
+    // Finish decoding before painting so a track change doesn't block the player.
+    cover.decode().then(() => {
+        if (canvas.dataset.url !== url) return;
+        drawBackground(canvas, cover);
+    }).catch(() => {});
 }
 
 // These tiny, synchronous passes can share scratch space across all slides.
@@ -43,8 +38,7 @@ const blurSteps = [[64, 64], [16, 16], [6, 4], [12, 8], [24, 16], [48, 24]].map(
     return ctx;
 });
 
-function drawBackground(canvas, cover, animate) {
-    if (animate) setArtwork(canvas, cover);
+function drawBackground(canvas, cover) {
     const paint = canvas.getContext('2d');
     const { width, height } = canvas;
     let from = cover;
@@ -54,19 +48,19 @@ function drawBackground(canvas, cover, animate) {
     }
     paint.imageSmoothingQuality = 'high';
     paint.drawImage(from, 0, 0, width, height);
-    paint.fillStyle = 'rgba(17, 17, 19, 0.63)';
+    paint.fillStyle = 'rgba(17, 17, 19, 0.38)';
     paint.fillRect(0, 0, width, height);
+    setArtwork(canvas, cover);
 }
 
 // Mix the same thumbnails already shown on the artists slide, once per range.
-// Kawarp blurs the seams between four corners and the fifth portrait in the middle.
 async function mixArtists(rows) {
     const images = [...rows.querySelectorAll('img')];
     const decoded = await Promise.all(images.map(img => img.decode().then(() => img, () => null)));
     if (!rows.isConnected) return;
-    const portraits = decoded.filter(img => img?.crossOrigin);
+    const portraits = decoded.filter(Boolean);
     const slide = document.getElementById('weeks');
-    let bg = slide.querySelector('.slide-bg:not(.warp)');
+    let bg = slide.querySelector('.slide-bg');
     if (!bg) {
         bg = background();
         slide.prepend(bg);
@@ -83,7 +77,7 @@ async function mixArtists(rows) {
         ctx.drawImage(portraits[i % portraits.length], (i % 2) * 64, Math.floor(i / 2) * 64, 64, 64);
     }
     if (portraits[4]) ctx.drawImage(portraits[4], 32, 32, 64, 64);
-    drawBackground(bg, mix, true);
+    drawBackground(bg, mix);
 }
 
 let song = '', turn = 0;
@@ -418,17 +412,9 @@ const slideWatcher = new IntersectionObserver(entries => {
 }, { root: slides, threshold: [0, 0.15, 0.5] });
 for (const slide of slides.children) slideWatcher.observe(slide);
 
-function picture(url, className, forMix = false) {
+function picture(url, className) {
     const img = el('img', className);
     img.decoding = 'async';
-    if (forMix) {
-        img.crossOrigin = 'anonymous';
-        img.onerror = () => {
-            img.onerror = null;
-            img.removeAttribute('crossorigin');
-            img.src = url;
-        };
-    }
     img.src = url;
     img.alt = '';
     return img;
@@ -521,11 +507,11 @@ function statsHeading(title, id) {
     return el('span', 'stats-heading', title, picker);
 }
 
-function topList(items, forMix = false) {
+function topList(items) {
     return el('span', 'rows', ...items.map(({ name, by, image, streams, track }, i) => {
         const num = el('span', 'num', streams.toLocaleString('en'));
         num.dataset.value = String(streams);
-        let art = image ? picture(small(image), '', forMix) : null;
+        let art = image ? picture(small(image), '') : null;
         if (track && image) {
             const action = coverAction(track);
             if (action) {
@@ -765,7 +751,7 @@ function genreExplorer(genres, tracks) {
             avatarWrap.animate?.([{ transform: 'scale(.72)', opacity: .4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
         }
         const image = previewArtists.find(p => p.artist.image)?.artist.image;
-        const bg = document.querySelector('#genres .slide-bg:not(.warp)');
+        const bg = document.querySelector('#genres .slide-bg');
         if (bg && image) paintBackground(bg, small(image));
     }
     const open = () => openGenreMenu(trigger, genres, selectedIndex, idx => {
@@ -878,7 +864,7 @@ function renderStats(id, title, image, content) {
         slide.append(body);
     }
     if (image) {
-        const bg = slide.querySelector('.slide-bg:not(.warp)');
+        const bg = slide.querySelector('.slide-bg');
         if (bg) paintBackground(bg, small(image));
         else slide.prepend(background(image));
     }
@@ -946,7 +932,7 @@ async function changePeriod(range, initial = false) {
         }
         if (songs.length) renderStats('top-songs', 'top 5 songs', songs[0].image, topList(songs));
         if (artists.length) {
-            const rows = topList(artists, true);
+            const rows = topList(artists);
             renderStats('top-artists', 'top 5 artists', artists[0].image, rows);
             if (totals?.count) mixArtists(rows);
         }
