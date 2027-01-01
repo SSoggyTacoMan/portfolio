@@ -57,6 +57,7 @@ export class El {
     replaceChildren(...nodes) {
         for (const c of this.children) c.parentElement = null;
         this.children = [];
+        this._text = '';
         this.append(...nodes);
     }
     replaceWith(node) {
