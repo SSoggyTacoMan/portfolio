@@ -1,4 +1,4 @@
-import { coverAction, stopPreviewWithin } from './previews.js?v=35';
+import { coverAction, stopPreviewWithin } from './previews.js?v=36';
 import { calm, countUp, el, rollTo } from './shared.js';
 import { setArtwork } from './music-background.js?v=14';
 
@@ -621,7 +621,9 @@ function ensureGenreMenu() {
 
 function positionGenreMenu() {
     if (!genreOverlay || !genreTrigger) return;
-    if (window.innerWidth <= 640) {
+    const mobile = window.innerWidth <= 640;
+    document.body.classList.toggle('genre-sheet-open', mobile);
+    if (mobile) {
         genreSheet.style.cssText = '';
         genreSheet.dataset.placement = 'sheet';
         return;
@@ -693,7 +695,6 @@ function openGenreMenu(trigger, genres, current, onPick) {
     genreOverlay.inert = false;
     genreOverlay.setAttribute('aria-hidden', 'false');
     genreOverlay.classList.add('open');
-    document.body.classList.toggle('genre-sheet-open', window.innerWidth <= 640);
     trigger.setAttribute('aria-expanded', 'true');
     const selectedOpt = genreList.children[current];
     if (selectedOpt) {
