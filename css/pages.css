@@ -81,8 +81,23 @@ body.blog { max-width: 680px; }
 .blog code { font-size: .9em; color: #b6dcff; }
 .blog blockquote { margin-left: 0; border-left: 3px solid #60a5fa; padding-left: 16px; }
 #compare { font: inherit; color: inherit; padding: 0; border: 0; background: none; cursor: pointer; }
-#compare:disabled > span { display: none; }
+#compare:disabled .compare-arrow { display: none; }
 #compare:hover, .byline:has(+ :popover-open) #compare { color: #8bc2ff; }
+.compare-arrow {
+    width: 0.72em;
+    height: 0.72em;
+    vertical-align: -0.08em;
+    margin-left: 0.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .35s cubic-bezier(.3, 1.35, .5, 1);
+}
+.byline:has(+ :popover-open) .compare-arrow { transform: rotate(180deg); }
+#compare:hover .compare-arrow { transform: translateY(2px); }
+.byline:has(+ :popover-open) #compare:hover .compare-arrow { transform: rotate(180deg) translateY(-2px); }
 #times {
     box-sizing: border-box;
     margin: 0;
@@ -90,13 +105,23 @@ body.blog { max-width: 680px; }
     padding: 14px 18px;
     border-radius: 14px;
     color: #eeeeef;
-    background: #1b1b20;
+    background: #1b1b20dc;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid #ffffff21;
-    box-shadow: 0 10px 40px #0006;
-    animation: arrive .22s ease-out;
+    box-shadow: 0 10px 40px #0006, 0 2px 8px #0004;
+    animation: popover-in .3s cubic-bezier(.22, 1, .36, 1);
 }
-#times div { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
-#times small { color: #91c6ff; }
+#times div { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; animation: popover-row .35s cubic-bezier(.22, 1, .36, 1) backwards; }
+#times div:nth-child(1) { animation-delay: .04s; }
+#times div:nth-child(2) { animation-delay: .08s; }
+#times small { color: #91c6ff; display: block; margin-top: 6px; animation: popover-row .35s cubic-bezier(.22, 1, .36, 1) .12s backwards; }
+@keyframes popover-in {
+    from { opacity: 0; transform: translateY(-10px); }
+}
+@keyframes popover-row {
+    from { opacity: 0; transform: translateX(-8px); }
+}
 #changes summary { cursor: pointer; width: fit-content; color: #a1a1aa; }
 #changes li { margin-top: 6px; animation: arrive .23s ease-out; }
 .blog main:focus { outline: none; }
