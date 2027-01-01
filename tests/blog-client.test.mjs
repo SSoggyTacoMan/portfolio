@@ -1,3 +1,4 @@
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { El } from './dom.mjs';
@@ -35,12 +36,14 @@ globalThis.fetch = (...args) => { fetchCalls.push(args[0]); return fetchBehavior
 const scrollCalls = [];
 globalThis.scrollTo = (...args) => scrollCalls.push(args[0]);
 
-const flush = async () => { for (let i = 0; i < 50; i++) await Promise.resolve(); };
-const settle = async () => { // also lets the real dynamic import of markdown-it finish
-    await flush();
-    for (let i = 0; i < 5; i++) await new Promise(resolve => setTimeout(resolve, 5));
-    await flush();
-};
+async function settle() {
+    const deadline = Date.now() + 3000;
+    do {
+        await nextTurn();
+        if (main.children[1]?.textContent !== 'loading…') return;
+    } while (Date.now() < deadline);
+    assert.fail('Blog post did not finish rendering');
+}
 
 const indexCalls = () => fetchCalls.filter(url => url === 'posts/index.json').length;
 
@@ -192,7 +195,7 @@ test('a stale listing rejection does not replace the newer post', async () => {
         throw new Error('Unexpected fetch: ' + url);
     };
     await import('../js/blog.js?case=stale-listing-error');
-    await flush();
+    await nextTurn();
     location.hash = '#2026-01-02-newer';
     fireHash();
     await settle();
