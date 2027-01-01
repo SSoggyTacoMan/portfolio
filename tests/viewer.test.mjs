@@ -177,6 +177,19 @@ test('keyboard stepping wraps through a connected grid and animates direction', 
     assert.equal(forward.animations[0].frames[0].transform, 'translateX(20px)');
 });
 
+test('stepping keeps keyboard focus on the same viewer control', t => {
+    const first = makeImage(firstSrc);
+    makeGrid([first, makeImage(secondSrc)]);
+    openPhoto(first);
+    t.after(() => { delete document.activeElement; });
+    for (const index of [1, 1, 0]) {
+        const button = viewer.children[2].children[index];
+        document.activeElement = button;
+        button.onclick();
+        assert.equal(viewer.children[2].children[index].focused, true);
+    }
+});
+
 test('stepping does nothing when the photo grid is disconnected', () => {
     const img = makeImage();
     makeGrid([img], false);
