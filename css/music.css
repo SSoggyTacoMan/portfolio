@@ -49,6 +49,9 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    pointer-events: none;
+    transform: translate3d(-1.2%, -1%, 0) scale(1.08);
+    transform-origin: center;
 }
 .slide-body {
     position: relative;
@@ -379,6 +382,9 @@
 :is(.playing, .is-previewing):not(.changing) .np-record {
     transform: translateX(0);
 }
+:is(.playing, .is-previewing, .changing) .np-record {
+    will-change: transform;
+}
 .np-art img {
     position: relative;
     display: block;
@@ -432,6 +438,7 @@
 }
 :is(.playing, .is-previewing).on #np-disc {
     animation-play-state: running;
+    will-change: transform;
 }
 #np-disc::after {
     content: "";
@@ -490,9 +497,9 @@
     height: 10px;
     border-radius: 999px;
     background: linear-gradient(#ffffff25, #ffffff12), #ffffff12;
-    backdrop-filter: blur(6px) saturate(1.2);
     box-shadow: inset 0 1px 0 #ffffff57, inset 0 0 0 1px #ffffff24,
         0 3px 8px #0002;
+    contain: paint;
 }
 #np-fill {
     display: block;
@@ -502,6 +509,7 @@
     box-shadow: 0 0 10px #ffffff66;
     transform: translateX(-100%);
     transform-origin: left;
+    will-change: transform;
 }
 .np-times {
     display: flex;
@@ -609,6 +617,9 @@
     #np-disc {
         animation: none;
     }
+    #np-fill, .np-record, #np-disc {
+        will-change: auto;
+    }
     .dots i {
         transition: none;
     }
@@ -618,8 +629,15 @@
     }
 }
 
-.slide-bg.warp {
-    opacity: 0.5;
+@media (prefers-reduced-motion: no-preference) {
+    .slide.on .slide-bg.ambient {
+        animation: ambient-drift 22s ease-in-out infinite alternate;
+        will-change: transform;
+    }
+}
+@keyframes ambient-drift {
+    from { transform: translate3d(-1.2%, -1%, 0) scale(1.08); }
+    to { transform: translate3d(1.2%, 1%, 0) scale(1.12); }
 }
 
 .period-picker {
