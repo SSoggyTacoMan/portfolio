@@ -72,8 +72,8 @@ function watchCoding() {
             clearTimeout(expiry);
             setLive(remaining > 0 && remaining <= recent + 10000);
             if (status.hidden) return;
-            // Recheck at expiry so newer activity can keep the favicon live.
-            expiry = setTimeout(check, remaining);
+            // Hide at expiry, then recheck so newer activity can relight the icon.
+            expiry = setTimeout(() => { setLive(false); check(); }, remaining);
             // Project timestamps have second precision. Recheck each new session,
             // even when two sessions end within the same second.
             const second = Math.floor(last / 1000);
