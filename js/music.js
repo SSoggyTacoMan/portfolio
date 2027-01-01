@@ -24,7 +24,10 @@ function paintBackground(canvas, url) {
     cover.decode().then(() => {
         if (canvas.dataset.url !== url) return;
         drawBackground(canvas, cover);
-    }).catch(() => {});
+    }).catch(() => {
+        if (canvas.dataset.url !== url) return;
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    });
 }
 
 // These tiny, synchronous passes can share scratch space across all slides.
