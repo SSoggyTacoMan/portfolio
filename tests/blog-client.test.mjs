@@ -245,43 +245,21 @@ test('invalid hashes fall back to the cached listing without refetching', async 
     assert.equal(main.children.length, 2);
 });
 
-test('production hostnames try the GitHub API first', async () => {
-    location.hostname = 'maarenaurich.com';
-    const calls = [];
-    fetchBehavior = async url => {
-        calls.push(url);
-        if (url.startsWith('https://api.github.com/')) {
-            return { ok: true, json: async () => [{ name: '2026-05-06-gh-post.md' }, { name: 'draft.md' }] };
-        }
-        throw new Error('Unexpected fetch: ' + url);
-    };
-    await import('../js/blog.js?case=prod');
-    await settle();
-    assert.deepEqual(calls, ['https://api.github.com/repos/SSoggyTacoMan/portfolio/contents/blog/posts']);
-    const list = main.children[1];
-    assert.equal(list.children.length, 1, 'only valid names are listed');
-    assert.equal(list.children[0].href, '#2026-05-06-gh-post');
-    location.hostname = 'localhost';
-});
-
-test('production falls back to the local index when GitHub is unavailable', async () => {
-    location.hostname = 'www.maarenaurich.com';
-    const calls = [];
-    fetchBehavior = async url => {
-        calls.push(url);
-        if (url.startsWith('https://api.github.com/')) return { ok: false, status: 403 };
-        if (url === 'posts/index.json') return { ok: true, json: async () => ['2026-01-01-local.md'] };
-        throw new Error('Unexpected fetch: ' + url);
-    };
-    await import('../js/blog.js?case=prod-fallback');
-    await settle();
-    assert.deepEqual(calls, [
-        'https://api.github.com/repos/SSoggyTacoMan/portfolio/contents/blog/posts',
-        'posts/index.json',
-    ]);
-    assert.equal(main.children[1].children[0].href, '#2026-01-01-local');
-    location.hostname = 'localhost';
-});
+for (const host of ['maarenaurich.com', 'www.maarenaurich.com']) {
+    test(host + ' lists only posts from this deployment', async t => {
+        location.hostname = host;
+        t.after(() => { location.hostname = 'localhost'; });
+        const calls = [];
+        fetchBehavior = async url => {
+            calls.push(url);
+            return { ok: true, json: async () => ['2026-01-01-local.md'] };
+        };
+        await import('../js/blog.js?host=' + host);
+        await settle();
+        assert.deepEqual(calls, ['posts/index.json']);
+        assert.equal(main.children[1].children[0].href, '#2026-01-01-local');
+    });
+}
 
 test('shows a page-level error when no post list can be loaded', async () => {
     fetchBehavior = async () => { throw new Error('offline'); };
