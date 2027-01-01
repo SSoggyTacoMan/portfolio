@@ -340,8 +340,9 @@ export class Kawarp {
             antialias: false,
             depth: false,
             stencil: false,
-            preserveDrawingBuffer: true,
-            powerPreference: "high-performance",
+            // This is a small background effect; avoid an extra buffer copy or forced discrete GPU.
+            preserveDrawingBuffer: false,
+            powerPreference: "default",
         };
         const gl2 = options.highPrecisionInput || options.highPrecisionOutput
             ? canvas.getContext("webgl2", contextAttributes)
