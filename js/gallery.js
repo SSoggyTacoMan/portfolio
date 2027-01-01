@@ -26,7 +26,7 @@ function linkBanner() {
 banner.addEventListener('load', linkBanner);
 if (banner.complete && banner.naturalWidth) linkBanner();
 
-const descriptionOf = img => img.alt.replace(/, photo by Maaren Aurich$/, '');
+const descriptionOf = img => img.alt.replace(/, by Maaren Aurich$/, '');
 
 // Keep separate queues so portraits never get cropped into wide slots.
 function shuffle(items) {
@@ -115,7 +115,7 @@ async function rotatePhoto(slot) {
     const next = new Image();
     next.decoding = 'async';
     next.fetchPriority = 'low';
-    next.alt = description + ', photo by Maaren Aurich';
+    next.alt = description + ', by Maaren Aurich';
     next.src = `https://images.unsplash.com/${id}?w=${size}&fit=crop&auto=format&q=70`;
     try {
         await next.decode();

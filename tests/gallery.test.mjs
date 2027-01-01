@@ -307,7 +307,7 @@ const tiles = tileIds.map((id, i) => {
     if (tileClasses[i]) tile.className = tileClasses[i];
     const img = new El('img');
     img.src = `https://images.unsplash.com/photo-${id}?w=600&h=400&fit=crop&auto=format&q=70`;
-    img.alt = (names.get('photo-' + id) ?? photos.extraPhotos[id] ?? 'Photo') + ', photo by Maaren Aurich';
+    img.alt = (names.get('photo-' + id) ?? photos.extraPhotos[id] ?? 'Photo') + ', by Maaren Aurich';
     img.naturalWidth = 600;
     img.complete = true;
     tile.append(img);
@@ -453,10 +453,10 @@ test('a rotation moves the feature, swaps three tiles and recycles the old photo
         const oldFile = previous.src.split('?')[0].split('/').pop();
         const recycled = queue.find(e => e[0] === oldFile);
         assert.ok(recycled, 'old photo returned to the queue');
-        assert.equal(recycled[1], previous.alt.replace(/, photo by Maaren Aurich$/, ''));
+        assert.equal(recycled[1], previous.alt.replace(/, by Maaren Aurich$/, ''));
         assert.ok(next.src.startsWith('https://images.unsplash.com/photo-'));
         assert.ok(next.src.includes(slot.matches('.tall') ? 'w=600&h=820' : 'w=600&h=400'));
-        assert.ok(next.alt.endsWith(', photo by Maaren Aurich'));
+        assert.ok(next.alt.endsWith(', by Maaren Aurich'));
         const newId = next.src.split('?')[0].split('/').pop().replace(/^photo-/, '');
         assert.equal(slot.lastElementChild.textContent, photos.photoPages[newId]?.[1] || '');
         assert.equal(slot.style.backgroundImage, `url("${previous.src}")`);
