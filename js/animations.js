@@ -349,16 +349,16 @@ function cardTilt() {
     }
 }
 
+function resetLens(tile) {
+    tile.style.setProperty('--px', '0');
+    tile.style.setProperty('--py', '0');
+}
+
 // Photos drift a few pixels under the cursor inside their tiles, like a tiny
 // viewfinder. The existing shuffle and hover lift still do the heavy lifting.
 function photoLens() {
     const grid = document.querySelector('.photo-grid');
     if (!grid) return;
-    function reset(tile) {
-        if (!tile) return;
-        tile.style.setProperty('--px', '0');
-        tile.style.setProperty('--py', '0');
-    }
     grid.addEventListener('pointermove', e => {
         if (e.pointerType !== 'mouse' || calm.matches) return;
         const tile = e.target.closest('button');
@@ -372,10 +372,10 @@ function photoLens() {
     }, { passive: true });
     grid.addEventListener('pointerout', e => {
         const tile = e.target.closest('button');
-        if (tile && !tile.contains(e.relatedTarget)) reset(tile);
+        if (tile && !tile.contains(e.relatedTarget)) resetLens(tile);
     }, { passive: true });
     calm.addEventListener('change', () => {
-        if (calm.matches) grid.querySelectorAll('button').forEach(reset);
+        if (calm.matches) grid.querySelectorAll('button').forEach(resetLens);
     });
 }
 

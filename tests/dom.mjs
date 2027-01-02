@@ -1,18 +1,19 @@
 // Minimal DOM for page tests. Each test file runs in its own Node process.
 export class El {
+    id = '';
+    children = [];
+    parentElement = null;
+    attrs = new Map();
+    style = {};
+    dataset = {};
+    animations = [];
+    listeners = new Map();
+    _text = '';
+    _classes = new Set();
+    states = new Set(); // :hover, :active, :focus-visible
+
     constructor(tag = 'div') {
         this.tagName = tag.toUpperCase();
-        this.id = '';
-        this.children = [];
-        this.parentElement = null;
-        this.attrs = new Map();
-        this.style = {};
-        this.dataset = {};
-        this.states = new Set(); // :hover, :active, :focus-visible
-        this.animations = [];
-        this.listeners = new Map();
-        this._text = '';
-        this._classes = new Set();
         const classes = this._classes;
         this.classList = {
             add: (...names) => names.forEach(n => classes.add(n)),
@@ -37,8 +38,11 @@ export class El {
         this._text = String(value);
     }
     get firstElementChild() { return this.children.find(c => c instanceof El) ?? null; }
-    get lastElementChild() { return this.children.filter(c => c instanceof El).at(-1) ?? null; }
-    get isConnected() { let n = this; while (n.parentElement) n = n.parentElement; return n === globalThis.document?.body; }
+    get lastElementChild() { return this.children.findLast(c => c instanceof El) ?? null; }
+    get isConnected() {
+        const body = globalThis.document?.body;
+        return this === body || Boolean(this.parentElement?.isConnected);
+    }
     _insert(node, index) {
         const child = typeof node === 'string' ? { textContent: node, parentElement: null } : node;
         if (child.parentElement) {
@@ -81,12 +85,8 @@ export class El {
     contains(node) { return node === this || this.children.some(c => c instanceof El && c.contains(node)); }
     matches(selector) { return matchesSelector(this, selector); }
     closest(selector) {
-        let n = this;
-        while (n) {
-            if (n instanceof El && n.matches(selector)) return n;
-            n = n.parentElement;
-        }
-        return null;
+        if (this.matches(selector)) return this;
+        return this.parentElement?.closest(selector) ?? null;
     }
     querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
     querySelectorAll(selector) {
@@ -224,12 +224,13 @@ export function installPhotoDom() {
 
     const observers = [];
     globalThis.IntersectionObserver = class {
+        unobserved = [];
+        disconnects = 0;
+
         constructor(callback, options) {
             this.callback = callback;
             this.options = options;
             this.observed = new Set();
-            this.unobserved = [];
-            this.disconnects = 0;
             observers.push(this);
         }
         observe(target) { this.observed.add(target); }

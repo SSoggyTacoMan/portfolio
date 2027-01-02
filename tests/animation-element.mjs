@@ -1,19 +1,20 @@
 // Animation tests inspect raw child values and manually complete each animation.
 export class Element {
+    className = '';
+    style = {};
+    dataset = {};
+    children = [];
+    parentNode = null;
+    parentElement = null;
+    attributes = new Map();
+    events = new Map();
+    animations = [];
+    isConnected = true;
+    textContent = '';
+    innerHTML = '';
+
     constructor(tag = 'div') {
         this.tagName = tag.toUpperCase();
-        this.className = '';
-        this.style = {};
-        this.dataset = {};
-        this.children = [];
-        this.parentNode = null;
-        this.parentElement = null;
-        this.attributes = new Map();
-        this.events = new Map();
-        this.animations = [];
-        this.isConnected = true;
-        this.textContent = '';
-        this.innerHTML = '';
         const classes = new Set();
         this.classList = {
             toggle(name, force) {

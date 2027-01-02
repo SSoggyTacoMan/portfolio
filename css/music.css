@@ -114,6 +114,9 @@
     gap: 14px;
     margin-top: 6px;
     line-height: 1.25;
+    position: relative;
+    border-radius: 9px;
+    transition: background-color 240ms ease, box-shadow 240ms ease;
 }
 .songs .row img {
     flex: none;
@@ -1402,6 +1405,7 @@ body.genre-sheet-open { overflow: hidden; }
     height: 2px;
     background: rgba(145, 198, 255, 0.16);
     pointer-events: none;
+    animation: preview-line-in 300ms ease both;
 }
 .preview-track i {
     display: block;
@@ -1576,12 +1580,10 @@ a.cover-action:is(:hover, :focus-visible) .icon-link { transform: translate(1px,
 button.cover-action[data-paused=true] .icon-pause { opacity: 0 !important; }
 button.cover-action[data-paused=true] .icon-play { opacity: 1; transform: translateX(.8px) scale(1); }
 #now-playing.is-paused #np-disc { animation-play-state: paused; }
-.songs .row { position: relative; border-radius: 9px; transition: background-color 240ms ease, box-shadow 240ms ease; }
 .songs .row.is-previewing { background: #91c6ff12; box-shadow: 0 0 0 5px #91c6ff12; }
 .songs .cover-action { flex: none; width: 34px; height: 34px; border-radius: 5px; }
 .songs .cover-action img { width: 34px; height: 34px; border-radius: inherit; }
 .songs .preview-track { bottom: -4px; }
-.preview-track { animation: preview-line-in 300ms ease both; }
 @keyframes preview-line-in { from { opacity: 0; } to { opacity: 1; } }
 @media (hover: hover) {
     .cover-fan button:hover { transform: translateY(-10px) rotate(var(--tilt)) scale(1.08); }

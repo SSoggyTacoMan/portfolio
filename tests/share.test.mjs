@@ -46,3 +46,10 @@ test('previews keep each page intact and cycle through photos with matching alt 
     assert.deepEqual(seen, new Map(landscapes));
     assert.equal(GET(new Request('https://maarenaurich.com/')).status, 200);
 });
+
+test('unknown section names fall back to the homepage', async () => {
+    for (const section of ['constructor', 'toString', 'nope']) {
+        const response = GET(new Request('https://example.com/api/share?section=' + section));
+        assert.match(await response.text(), /id="music"/);
+    }
+});

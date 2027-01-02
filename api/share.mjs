@@ -12,7 +12,9 @@ const remaining = [];
 
 export function GET(request) {
     const section = new URL(request.url).searchParams.get('section');
-    const page = section === 'blog' ? blog : section === 'photos' ? photos : home;
+    let page = home;
+    if (section === 'blog') page = blog;
+    if (section === 'photos') page = photos;
     if (!remaining.length) remaining.push(...landscapes);
     const index = Math.floor(Math.random() * remaining.length);
     const [id, caption] = remaining.splice(index, 1)[0];

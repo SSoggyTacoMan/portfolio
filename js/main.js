@@ -96,11 +96,11 @@ if (footer && typeof IntersectionObserver !== 'undefined') {
     const watcher = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
         watcher.disconnect();
-        updateFooter();
+        void updateFooter();
     }, { rootMargin: '240px 0px' });
     watcher.observe(footer);
 } else {
-    updateFooter();
+    void updateFooter();
 }
 
 const moreProjects = document.querySelector('.more-projects');
@@ -126,7 +126,7 @@ if (repoArchive) {
         const loading = repoArchive.querySelector('.repo-archive-loading');
         if (loading) loading.hidden = false;
         repoArchive.setAttribute('aria-busy', 'true');
-        archiveRequest = import('./project-archive.js?v=4')
+        archiveRequest = import('./project-archive.js?v=5')
             .then(({ renderProjectArchive }) => renderProjectArchive(repoArchive))
             .catch(() => {
                 archiveRequest = undefined;
@@ -151,7 +151,7 @@ let markerFrame = 0;
 function placeNavMarker(instant = false) {
     markerFrame = 0;
     const link = navLinks.find(link => link.hash === '#' + currentSection);
-    if (!link || !link.offsetWidth) {
+    if (!link?.offsetWidth) {
         navMarker.classList.remove('ready');
         return;
     }
@@ -205,5 +205,6 @@ addEventListener('resize', followScroll);
 progressQuery.addEventListener?.('change', followScroll);
 addEventListener('resize', () => placeNavMarker(true));
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => placeNavMarker(true)).observe(nav);
-document.fonts?.ready.then(() => placeNavMarker(true));
 followScroll();
+await document.fonts?.ready;
+placeNavMarker(true);

@@ -123,11 +123,11 @@ test('inline preview interaction regressions', async t => {
         assert.equal(dock.querySelector('.dock-time').textContent, '0:12 / 0:30');
         assert.equal(dock.querySelector('.dock-toggle').getAttribute('aria-label'), 'Resume preview');
         assert.equal(audio.paused, true);
-        assert.equal(button.getAttribute('data-paused'), 'true');
+        assert.equal(button.dataset.paused, 'true');
         button.onclick();
         await flush();
         assert.equal(audio.currentTime, 12);
-        assert.equal(button.getAttribute('data-paused'), null);
+        assert.equal(button.dataset.paused, undefined);
         assert.equal(body.children[0].dataset.state, 'playing');
         stopPreviewWithin(button);
     });

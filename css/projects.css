@@ -630,6 +630,7 @@ body#home .projects .yamper-art img {
     margin-top: 8px;
 }
 .repo-archive-loading:not([hidden]) {
+    display: block;
     animation: archive-loading 1.3s ease-in-out infinite alternate;
 }
 @keyframes archive-loading {
