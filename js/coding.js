@@ -1,4 +1,5 @@
 import { calm, countUp, el } from './shared.js';
+import { updateFavicon } from './favicon.js';
 
 function whenSeen(target, run) {
     new IntersectionObserver(([e], watcher) => {
@@ -29,15 +30,9 @@ function projectLink(source) {
 function watchCoding() {
     const status = document.getElementById('coding-live');
     const recent = 3 * 60 * 1000;
-    const icon = el('link');
-    icon.rel = 'icon';
-    icon.type = 'image/svg+xml';
-    icon.sizes = 'any';
-    icon.href = 'images/icons/coding.svg?v=2';
     function setLive(live) {
         status.hidden = !live;
-        if (live && !icon.isConnected) document.head.append(icon);
-        if (!live) icon.remove();
+        updateFavicon({ coding: live });
     }
     const text = status.querySelector('.coding-text');
     let shown, checked;

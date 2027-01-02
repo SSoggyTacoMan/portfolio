@@ -1,4 +1,5 @@
-import { coverAction, stopPreviewWithin } from './previews.js?v=36';
+import { coverAction, stopPreviewWithin } from './previews.js?v=37';
+import { updateFavicon } from './favicon.js';
 import { calm, countUp, el, rollTo } from './shared.js';
 import { setArtwork } from './music-background.js?v=14';
 
@@ -200,15 +201,21 @@ async function recentTracks() {
 
 async function updateNowPlaying() {
     clearTimeout(refreshTimer);
-    if (document.hidden || refreshing) return;
+    if (refreshing) return;
     refreshing = true;
     let delay = 30000;
     try {
-        const res = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/current');
+        const res = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/current', {
+            signal: AbortSignal.timeout?.(10000)
+        });
         if (!res.ok) throw new Error('stats.fm returned ' + res.status);
         const body = await res.text();
         const data = body ? JSON.parse(body) : null;
-        if (data && data.item && data.item.track && data.item.isPlaying) {
+        const listening = Boolean(data?.item?.track && data.item.isPlaying);
+        updateFavicon({ listening });
+        // Background tabs only need the current stream for the favicon.
+        if (document.hidden) return;
+        if (listening) {
             const { track, progressMs } = data.item;
             const start = Number.isFinite(progressMs) && progressMs >= 0 ? performance.now() - progressMs : null;
             await showTrack(track, 'now listening', true, start);
@@ -224,11 +231,13 @@ async function updateNowPlaying() {
         setProgress();
         showSlide(np, false);
     } catch (e) {
+        updateFavicon({ listening: false });
+        if (document.hidden) return;
         setProgress();
         showSlide(np, false);
     } finally {
         refreshing = false;
-        if (!document.hidden) refreshTimer = setTimeout(updateNowPlaying, delay);
+        refreshTimer = setTimeout(updateNowPlaying, delay);
     }
 }
 
@@ -965,4 +974,6 @@ async function changePeriod(range, initial = false) {
 
 music.classList.add('loading');
 Promise.allSettled([changePeriod(selected, true), updateNowPlaying()]).then(() => music.classList.remove('loading'));
-document.addEventListener('visibilitychange', updateNowPlaying);
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateNowPlaying();
+});
