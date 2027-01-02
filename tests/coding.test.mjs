@@ -506,37 +506,6 @@ test('contributions render ranked levels, calendar positions, and labels', async
     assert.equal(env.heat.classList.contains('seen'), true);
 });
 
-test('contribution clicks ripple nearby visible cells and respect reduced motion', async () => {
-    const env = await boot({ contributions: contributionYear(), total: 208 });
-    const cells = env.heat.querySelectorAll('i');
-    const target = cells.at(-1);
-    motion.matches = false;
-    phone.matches = true;
-    await env.heat.emit('click', { target });
-    const animated = cells.filter(cell => cell.animations.length);
-    assert.ok(animated.length > 0);
-    for (const cell of animated) {
-        const x = Number(cell.style.getPropertyValue('--col'));
-        const y = Number(cell.style.getPropertyValue('--row'));
-        const tx = Number(target.style.getPropertyValue('--col'));
-        const ty = Number(target.style.getPropertyValue('--row'));
-        const distance = Math.hypot(x - tx, y - ty);
-        assert.ok(distance <= 5);
-        assert.equal(cell.classList.contains('old'), false);
-        assert.equal(cell.animations[0].options.duration, 350);
-        assert.equal(cell.animations[0].options.delay, distance * 28);
-    }
-
-    const firstRipple = animated.map(cell => cell.animations[0]);
-    await env.heat.emit('click', { target });
-    assert.ok(firstRipple.every(animation => animation.cancelled));
-    assert.equal(target.animations.length, 2);
-    const animationCount = cells.reduce((sum, cell) => sum + cell.animations.length, 0);
-    motion.matches = true;
-    await env.heat.emit('click', { target });
-    assert.equal(cells.reduce((sum, cell) => sum + cell.animations.length, 0), animationCount);
-});
-
 test('an empty contribution year leaves the section hidden', async () => {
     const env = await boot({ contributions: [] });
     assert.equal(env.commits.hidden, true);

@@ -3,6 +3,7 @@ import { photoPages, settings } from './photos.js?v=4';
 
 const viewer = document.getElementById('viewer');
 let photo;
+const loaded = new Set();
 export const viewing = () => !!photo || viewer.open;
 function pageFor(img) {
     const src = img.currentSrc || img.src;
@@ -60,7 +61,7 @@ export function openPhoto(img, direction = 0) {
     const big = new Image();
     const original = full(img);
     big.decoding = 'async';
-    big.src = img.currentSrc || img.src;
+    big.src = loaded.has(original) ? original : img.currentSrc || img.src;
     big.alt = img.alt;
     morph(viewer.open ? null : img, () => {
         if (photo !== img) return;
@@ -100,7 +101,10 @@ export function openPhoto(img, direction = 0) {
         const highRes = new Image();
         highRes.decoding = 'async';
         highRes.onload = () => {
-            if (photo === img && big.isConnected) big.src = original;
+            loaded.add(original);
+            if (photo !== img) return;
+            if (big.isConnected) big.src = original;
+            preload(neighbour(direction || 1));
         };
         highRes.src = original;
     });
@@ -117,6 +121,10 @@ function closePhoto() {
 }
 
 viewer.addEventListener('click', e => {
+    if (swiped) {
+        swiped = false;
+        return;
+    }
     if (e.target.closest?.('a, .viewer-controls')) return;
     closePhoto();
 });
@@ -129,9 +137,71 @@ viewer.addEventListener('keydown', e => {
     if (by) step(by);
 });
 
-function step(by) {
+// Swipe sideways to step, or down to close. The photo follows the finger.
+let drag, swiped = false;
+function endDrag() {
+    const ended = drag;
+    drag = null;
+    if (!ended?.axis) return null;
+    const { image } = ended, from = image.style.translate;
+    image.style.translate = '';
+    if (from && !calm.matches) {
+        ended.settle = () => image.animate([{ translate: from }, { translate: '0px 0px' }], { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    }
+    return ended;
+}
+viewer.addEventListener('pointerdown', e => {
+    swiped = false;
+    // A second finger means pinch to zoom.
+    if (drag) return endDrag()?.settle?.();
+    if (e.pointerType !== 'touch' || !e.isPrimary || viewer.classList.contains('zoomed')) return;
+    if (e.target.closest?.('a, .viewer-controls')) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, image: viewer.querySelector('img') };
+});
+viewer.addEventListener('pointermove', e => {
+    if (!drag?.image || e.pointerId !== drag.id) return;
+    drag.dx = e.clientX - drag.x;
+    drag.dy = e.clientY - drag.y;
+    if (!drag.axis) {
+        if (Math.hypot(drag.dx, drag.dy) < 8) return;
+        drag.axis = Math.abs(drag.dx) > Math.abs(drag.dy) ? 'x' : 'y';
+    }
+    if (calm.matches) return;
+    drag.image.style.translate = drag.axis === 'x' ? drag.dx + 'px 0px' : '0px ' + Math.max(0, drag.dy) + 'px';
+});
+viewer.addEventListener('pointerup', e => {
+    if (e.pointerId !== drag?.id) return;
+    const ended = endDrag();
+    if (!ended) return;
+    swiped = true;
+    if (ended.axis === 'x' && Math.abs(ended.dx) > 56) step(ended.dx < 0 ? 1 : -1);
+    else if (ended.axis === 'y' && ended.dy > 90) closePhoto();
+    else ended.settle?.();
+});
+viewer.addEventListener('pointercancel', () => { endDrag()?.settle?.(); });
+// Leave one-finger panning to the browser while the page is pinched in.
+globalThis.visualViewport?.addEventListener('resize', () => {
+    viewer.classList.toggle('zoomed', visualViewport.scale > 1.01);
+});
+
+function neighbour(by) {
     const grid = photo?.closest('.photo-grid, .album');
     if (!grid?.isConnected) return;
     const photos = [...grid.querySelectorAll('img')];
-    openPhoto(photos[(photos.indexOf(photo) + by + photos.length) % photos.length], by);
+    return photos[(photos.indexOf(photo) + by + photos.length) % photos.length];
+}
+
+function preload(img) {
+    if (!img || img === photo || navigator.connection?.saveData) return;
+    const src = full(img);
+    if (loaded.has(src)) return;
+    const next = new Image();
+    next.fetchPriority = 'low';
+    next.onload = () => loaded.add(src);
+    next.src = src;
+}
+
+function step(by) {
+    const next = neighbour(by);
+    if (next) openPhoto(next, by);
 }

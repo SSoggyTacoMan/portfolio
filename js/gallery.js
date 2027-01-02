@@ -1,7 +1,7 @@
 import { calm, el } from './shared.js';
 import { landscapes, portraits, photoPages } from './photos.js?v=4';
 
-import { viewing, deviceBadge, photoLink, openPhoto } from './viewer.js?v=10';
+import { viewing, deviceBadge, photoLink, openPhoto } from './viewer.js?v=11';
 
 const grid = document.querySelector('.photo-grid');
 const photos = grid.getElementsByTagName('img');

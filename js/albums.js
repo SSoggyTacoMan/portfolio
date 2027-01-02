@@ -1,6 +1,6 @@
 import { calm, el } from './shared.js';
 import { landscapes, portraits, extraPhotos, photoPages } from './photos.js?v=4';
-import { openPhoto } from './viewer.js?v=10';
+import { openPhoto } from './viewer.js?v=11';
 
 const album = document.querySelector('.album');
 const filters = document.querySelector('.filters');

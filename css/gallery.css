@@ -70,6 +70,10 @@
     background: rgba(10, 10, 12, 0.92);
     outline: none;
     cursor: zoom-out;
+    touch-action: pinch-zoom;
+}
+#viewer.zoomed {
+    touch-action: auto;
 }
 #viewer[open] {
     display: flex;

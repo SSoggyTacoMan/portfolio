@@ -278,3 +278,35 @@ test('reduced motion bypasses transitions and directional animation', () => {
     assert.equal(transitions, 0);
     assert.equal(viewer.open, false);
 });
+
+function swipe(dx, dy, pointerType = 'touch') {
+    const target = { closest: () => null };
+    const point = (x, y) => ({ pointerId: 1, isPrimary: true, pointerType, target, clientX: x, clientY: y });
+    viewer.emit('pointerdown', point(200, 200));
+    viewer.emit('pointermove', point(200 + dx, 200 + dy));
+    viewer.emit('pointerup', point(200 + dx, 200 + dy));
+}
+
+test('swiping sideways steps through photos and swiping down closes', () => {
+    viewer.querySelector = () => viewer.children[0];
+    const first = makeImage(firstSrc), second = makeImage(secondSrc);
+    first.alt = 'first';
+    second.alt = 'second';
+    makeGrid([first, second]);
+    openPhoto(first);
+
+    swipe(-90, 10);
+    assert.equal(viewer.children[0].alt, 'second');
+    viewer.emit('click', { target: { closest: () => null } });
+    assert.equal(viewer.open, true, 'the click after a swipe must not close the viewer');
+
+    swipe(-20, 0);
+    assert.equal(viewer.children[0].alt, 'second');
+    assert.equal(viewer.children[0].style.translate, '');
+    swipe(-90, 10, 'mouse');
+    assert.equal(viewer.children[0].alt, 'second');
+
+    swipe(5, 140);
+    assert.equal(viewer.open, false);
+    viewer.emit('click', { target: { closest: () => null } });
+});
