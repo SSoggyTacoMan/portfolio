@@ -1623,18 +1623,20 @@ button.cover-action[data-paused=true] .icon-play { opacity: 1; transform: transl
     background: radial-gradient(130% 220% at 0 50%, var(--dock-tint), transparent 78%) #2a2930;
     box-shadow: 0 12px 36px #000a;
     visibility: hidden;
+    opacity: 0;
     pointer-events: none;
     transform: translate(-50%, calc(100% + 32px));
-    transition: transform .28s cubic-bezier(.5,0,.8,.4), visibility .28s, --dock-tint .5s;
+    transition: transform .28s cubic-bezier(.5,0,.8,.4), opacity .28s, visibility .28s, --dock-tint .5s;
 }
 .preview-dock.open {
     visibility: visible;
+    opacity: 1;
     pointer-events: auto;
     transform: translate(-50%, 0);
-    transition: transform .55s cubic-bezier(.22,1,.36,1), visibility 0s, --dock-tint .5s;
+    transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .2s, visibility 0s, --dock-tint .5s;
 }
 @starting-style {
-    .preview-dock.open { transform: translate(-50%, calc(100% + 32px)); }
+    .preview-dock.open { opacity: 0; transform: translate(-50%, calc(100% + 32px)); }
 }
 .dock-sleeve { position: relative; flex: none; width: 74px; height: 52px; }
 .dock-art {

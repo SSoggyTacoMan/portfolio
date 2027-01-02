@@ -1,6 +1,6 @@
 import { timeDifference } from './time.js';
 import { calm, el } from './shared.js';
-import { fetchWithTimeout } from './timeout.js?v=1';
+import { fetchWithTimeout } from './timeout.js?v=2';
 
 const clock = document.getElementById('clock');
 const clockFormat = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' });

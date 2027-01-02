@@ -12,11 +12,20 @@ export async function fetchWithTimeout(url, options = {}, ms = 10000) {
     if (parent?.aborted) controller.abort();
     else parent?.addEventListener?.('abort', abort, { once: true });
 
-    const timer = setTimeout(abort, ms);
-    try {
-        return await fetch(url, { ...options, signal: controller.signal });
-    } finally {
+    const cleanup = () => {
         clearTimeout(timer);
         parent?.removeEventListener?.('abort', abort);
+    };
+    // Keep the timer after the headers arrive so a stalled body also times out,
+    // like AbortSignal.timeout. Aborting a finished response does nothing.
+    const timer = setTimeout(() => {
+        abort();
+        cleanup();
+    }, ms);
+    try {
+        return await fetch(url, { ...options, signal: controller.signal });
+    } catch (err) {
+        cleanup();
+        throw err;
     }
 }

@@ -265,6 +265,38 @@ test('inline preview interaction regressions', async t => {
         assert.equal(current, 22.5);
         assert.equal(dock.classList.contains('is-scrubbing'), false);
     });
+    await t.test('audio ending mid-drag waits for the release', async () => {
+        const button = coverAction(track(31));
+        const dock = body.children[0];
+        const scrub = dock.querySelector('.dock-scrub');
+        scrub.rect = { left: 0, width: 100 };
+        const endDuringDrag = async clientX => {
+            button.onclick();
+            await flush();
+            scrub.fire('pointerdown', { clientX: 90, pointerId: 1 });
+            scrub.fire('pointermove', { clientX });
+            audio.currentTime = 30;
+            audio.paused = true;
+            audio.onended();
+            assert.ok(dock.classList.contains('open'), 'the player stays under the finger');
+        };
+
+        await endDuringDrag(20);
+        scrub.fire('pointerup');
+        await flush();
+        assert.equal(audio.currentTime, 6);
+        assert.equal(audio.paused, false, 'playback continues from the release point');
+        assert.equal(dock.dataset.state, 'playing');
+        stopPreviewWithin(button);
+
+        await endDuringDrag(100);
+        scrub.fire('pointerup');
+        assert.ok(!dock.classList.contains('open'), 'releasing at the end closes the player');
+
+        await endDuringDrag(20);
+        scrub.fire('pointercancel');
+        assert.ok(!dock.classList.contains('open'), 'a cancelled drag closes the player');
+    });
     await t.test('reduced motion uses static inline progress', async () => {
         media.matches = true;
         const button = coverAction(track(9));

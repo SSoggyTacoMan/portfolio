@@ -90,6 +90,12 @@
     line-height: 1;
     color: #a1a1aa;
 }
+/* A month that starts at the right edge grows back into the chart. */
+.heat .edge {
+    display: flex;
+    justify-content: flex-end;
+    justify-self: end;
+}
 .heat i {
     aspect-ratio: 1;
     border-radius: 3px;

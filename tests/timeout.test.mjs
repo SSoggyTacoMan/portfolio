@@ -30,3 +30,25 @@ test('fetchWithTimeout aborts a stalled request without native AbortSignal.timeo
     await rejection;
     assert.equal(signal.aborted, true);
 });
+
+test('the fallback timeout still covers the response body', async t => {
+    const timeoutDescriptor = Object.getOwnPropertyDescriptor(AbortSignal, 'timeout');
+    const originalFetch = globalThis.fetch;
+    Object.defineProperty(AbortSignal, 'timeout', { configurable: true, value: undefined });
+    t.after(() => {
+        if (timeoutDescriptor) Object.defineProperty(AbortSignal, 'timeout', timeoutDescriptor);
+        else delete AbortSignal.timeout;
+        globalThis.fetch = originalFetch;
+    });
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+
+    let signal;
+    globalThis.fetch = async (url, options) => {
+        signal = options.signal;
+        return { ok: true };
+    };
+    await fetchWithTimeout('https://example.com', {}, 1000);
+    assert.equal(signal.aborted, false);
+    t.mock.timers.tick(1000);
+    assert.equal(signal.aborted, true);
+});

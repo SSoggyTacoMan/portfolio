@@ -132,6 +132,8 @@
         line-height: 1.62;
         letter-spacing: -.005em;
     }
+    body#home .intro, body#home .footer p { text-wrap: pretty; }
+    body#home #updated, body#home #commit { white-space: nowrap; }
     body#home .intro a {
         text-decoration: underline;
         text-decoration-color: #60a5fa66;
@@ -418,6 +420,7 @@
     body#home .dots i { width: 7px; height: 7px; }
     body#home .dots .active i { transform: scaleX(5.4); background: #dbeafe; }
     body#home .music-tools .stats-page-link {
+        box-sizing: border-box;
         width: 100%;
         min-height: 50px;
         margin-top: 0;

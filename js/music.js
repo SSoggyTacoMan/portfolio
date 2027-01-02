@@ -1,5 +1,5 @@
-import { coverAction, stopPreviewWithin, smallArtwork } from './previews.js?v=43';
-import { fetchWithTimeout } from './timeout.js?v=1';
+import { coverAction, stopPreviewWithin, smallArtwork } from './previews.js?v=44';
+import { fetchWithTimeout } from './timeout.js?v=2';
 import { updateFavicon } from './favicon.js';
 import { calm, countUp, el, rollTo } from './shared.js';
 import { setArtwork } from './music-background.js?v=14';
@@ -168,7 +168,7 @@ async function showTrack(track, label, playing, start) {
         np.classList.add('changing');
         if (artwork) {
             const next = new Image();
-            next.src = artwork;
+            next.src = cover;
             await Promise.all([next.decode().catch(() => {}), new Promise(done => setTimeout(done, 700))]);
         }
         if (mine !== turn) return;
@@ -182,7 +182,8 @@ async function showTrack(track, label, playing, start) {
         if (action) art.append(action);
     }
     npCover.hidden = !cover;
-    if (artwork && npCover.src !== artwork) npCover.src = artwork;
+    // The small artwork is fine for blurs, but soft at this size on sharp screens.
+    if (cover && npCover.src !== cover) npCover.src = cover;
     np.dataset.artwork = artwork;
     paintBackground(npBg, artwork);
     npDisc.style.backgroundImage = artwork ? `url("${artwork}")` : '';
@@ -307,7 +308,9 @@ function goTo(slide, direction) {
         const targetX = visual.get(slide);
         // Adjacent slides (including rapid clicks) enter from their real spot;
         // a multi-slide jump still comes in from one step away for a clean slide.
-        const adjacent = Number.isFinite(targetX) && Math.abs(targetX - activeX) <= Math.abs(step) + 1;
+        // With two slides, wrapping around must not reuse the spot on the other side.
+        const adjacent = Number.isFinite(targetX) && Math.sign(targetX - activeX) === way &&
+            Math.abs(targetX - activeX) <= Math.abs(step) + 1;
         before.set(slide, adjacent ? targetX : activeX + step);
     }
     const distance = before.get(slide);

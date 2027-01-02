@@ -1,5 +1,5 @@
 import { calm } from './shared.js';
-import { fetchWithTimeout } from './timeout.js?v=1';
+import { fetchWithTimeout } from './timeout.js?v=2';
 
 const player = new Audio();
 const previewCache = new Map();
@@ -13,6 +13,7 @@ let attempt = 0;
 let fadeToken = 0;
 let fadeFrame = 0;
 let scrubbing = false;
+let endedWhileScrubbing = false;
 let lastTimeText = '';
 let artworkAnims = [];
 
@@ -168,13 +169,25 @@ function ensureDock() {
     });
     const endScrub = () => {
         if (!scrubbing) return;
-        if (scrubRatio != null && Number.isFinite(player.duration) && player.duration > 0) {
-            player.currentTime = scrubRatio * player.duration;
-        }
+        const seeked = scrubRatio != null && Number.isFinite(player.duration) && player.duration > 0;
+        const replay = seeked && scrubRatio < 1;
+        if (seeked) player.currentTime = scrubRatio * player.duration;
         scrubRatio = null;
         scrubRect = null;
         scrubbing = false;
         dock.classList.remove('is-scrubbing');
+        if (endedWhileScrubbing) {
+            endedWhileScrubbing = false;
+            if (!replay) {
+                stop(false);
+                return;
+            }
+            // Ended audio stays stopped after a seek, so start it again.
+            if (!activePaused) {
+                activePaused = true;
+                void resumeActive();
+            }
+        }
         syncProgress();
     };
     const cancelScrub = () => {
@@ -515,6 +528,7 @@ function stop(fade = false, keepDock = false) {
     attempt++;
     activePaused = false;
     scrubbing = false;
+    endedWhileScrubbing = false;
     clearProgress();
     const shouldFade = fade && !player.paused && !document.hidden;
     if (shouldFade) {
@@ -542,7 +556,11 @@ function stop(fade = false, keepDock = false) {
     active = null;
 }
 
-player.onended = () => stop(false);
+player.onended = () => {
+    // Keep the player open until the drag decides where to continue.
+    if (scrubbing) endedWhileScrubbing = true;
+    else stop(false);
+};
 player.onerror = () => {
     if (active?.getAttribute('aria-pressed') === 'true') stop(false);
 };

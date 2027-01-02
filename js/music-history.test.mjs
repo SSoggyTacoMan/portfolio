@@ -275,3 +275,32 @@ test('now playing keeps its artwork when its slide is synced again', async () =>
     context.syncArtwork(np);
     assert.deepEqual(painted, ['cover.jpg', 'cover.jpg']);
 });
+
+test('wrapping between two slides keeps moving in the requested direction', () => {
+    const start = source.indexOf('function goTo(');
+    const end = source.indexOf('function stopSliding(', start);
+    const width = 300;
+    const slides = {
+        scrollLeft: 0,
+        style: {},
+        classList: { add() {}, remove() {} },
+        getBoundingClientRect: () => ({ left: 0, width }),
+    };
+    const list = [0, 1].map(i => ({
+        offsetLeft: i * (width + 14),
+        getBoundingClientRect() { return { left: this.offsetLeft - slides.scrollLeft }; },
+        animate(frames) { this.frames = frames; return { finished: new Promise(() => {}), cancel() {} }; },
+    }));
+    const context = vm.createContext({ slides, list, calm: { matches: false }, shown: () => list, enter() {} });
+    vm.runInContext('let moved = false, sliding = [], active;\nfunction markActive(s) { active = s; }\n' + source.slice(start, end), context);
+    const enterFrom = (from, to, direction) => {
+        slides.scrollLeft = from.offsetLeft;
+        context.markActive(from);
+        context.goTo(to, direction);
+        return Number(to.frames[0].transform.match(/-?[\d.]+/)[0]);
+    };
+
+    assert.equal(enterFrom(list[1], list[0], 1), width + 14, 'next enters from the right');
+    assert.equal(enterFrom(list[0], list[1], -1), -(width + 14), 'previous enters from the left');
+    assert.equal(enterFrom(list[0], list[1], 1), width + 14);
+});

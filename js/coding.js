@@ -1,5 +1,5 @@
 import { calm, countUp, el } from './shared.js';
-import { fetchWithTimeout } from './timeout.js?v=1';
+import { fetchWithTimeout } from './timeout.js?v=2';
 import { updateFavicon } from './favicon.js';
 
 function whenSeen(target, run) {
@@ -338,7 +338,7 @@ async function loadCommits() {
         };
         if (date.slice(0, 7) !== month) {
             month = date.slice(0, 7);
-            place(el('span', '', monthLabel.format(new Date(date)).slice(0, 3)), 1);
+            place(el('span', days.length - i <= 14 ? 'edge' : '', monthLabel.format(new Date(date)).slice(0, 3)), 1);
         }
         const cell = el('i');
         cell.dataset.level = level(count);
