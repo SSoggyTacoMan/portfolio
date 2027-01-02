@@ -32,7 +32,8 @@ function watchCoding() {
     const icon = el('link');
     icon.rel = 'icon';
     icon.type = 'image/svg+xml';
-    icon.href = 'images/icons/coding.svg';
+    icon.sizes = 'any';
+    icon.href = 'images/icons/coding.svg?v=2';
     function setLive(live) {
         status.hidden = !live;
         if (live && !icon.isConnected) document.head.append(icon);

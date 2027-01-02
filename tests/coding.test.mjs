@@ -782,7 +782,8 @@ test('live status features the matching project and removes its favicon at expir
     const icon = env.document.head.querySelector('link');
     assert.equal(icon.rel, 'icon');
     assert.equal(icon.type, 'image/svg+xml');
-    assert.equal(icon.href, 'images/icons/coding.svg');
+    assert.equal(icon.sizes, 'any');
+    assert.equal(icon.href, 'images/icons/coding.svg?v=2');
     assert.equal(icon.isConnected, true);
     assert.equal(env.calls.filter(call => call.url.includes('/projects/details')).length, 1);
     assert.deepEqual(env.pendingDelays().sort((a, b) => a - b), [5000, 30000]);
