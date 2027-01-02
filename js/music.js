@@ -957,11 +957,12 @@ async function changePeriod(range, initial = false) {
             }
         }
         if (songs.length) renderStats('top-songs', 'top 5 songs', songs[0].image, topList(songs));
+        else showSlide(document.getElementById('top-songs'), false);
         if (artists.length) {
             const rows = topList(artists);
             renderStats('top-artists', 'top 5 artists', artists[0].image, rows);
             if (totals?.count) mixArtists(rows);
-        }
+        } else showSlide(document.getElementById('top-artists'), false);
         if (genres.length) {
             renderStats('genres', 'genres', genres[0].previewArtists[0].artist.image, genreExplorer(genres, tracks));
         } else showSlide(document.getElementById('genres'), false);

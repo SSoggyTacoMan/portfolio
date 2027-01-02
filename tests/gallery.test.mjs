@@ -191,10 +191,18 @@ test('a rotation moves the feature, swaps three tiles and recycles the old photo
     slotObserver.trigger(tiles.map(t => ({ target: t, isIntersecting: true })));
     assert.equal(intervals.size, 1);
     const before = new Map(tiles.map(t => [t, t.firstElementChild]));
+    const idOf = img => img.src.split('?')[0].split('/').pop();
+    const photoIds = () => [
+        ...tiles.map(tile => idOf(tile.firstElementChild)),
+        ...photos.landscapes.map(([id]) => id),
+        ...photos.portraits.map(([id]) => id),
+    ].sort();
+    const beforeIds = photoIds();
     const landscapeSize = photos.landscapes.length;
     const portraitSize = photos.portraits.length;
     tickIntervals();
     await flush();
+    assert.deepEqual(photoIds(), beforeIds, 'rotation moves photos without losing or duplicating them');
     // the feature moved to another eligible tile and the moved tiles were animated
     const big = tiles.filter(t => t.classList.contains('big'));
     assert.deepEqual(big, [tiles[10]]);
@@ -206,6 +214,7 @@ test('a rotation moves the feature, swaps three tiles and recycles the old photo
     for (const slot of changed) {
         const next = slot.firstElementChild;
         const previous = before.get(slot);
+        assert.notEqual(idOf(next), idOf(previous), 'a queued photo is displayed');
         const queue = slot.matches('.tall') ? photos.portraits : photos.landscapes;
         assert.equal(queue.length, slot.matches('.tall') ? portraitSize : landscapeSize);
         const oldFile = previous.src.split('?')[0].split('/').pop();

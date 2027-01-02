@@ -41,7 +41,7 @@ jobs:
         run: |
           if [[ -n "$PR_BASE" ]]; then
             base=$(git merge-base "$PR_BASE" HEAD)
-          elif [[ -n "$BEFORE" && ! "$BEFORE" =~ ^0+$ ]]; then
+          elif [[ -n "$BEFORE" && ! "$BEFORE" =~ ^0+$ ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             base=$BEFORE
           elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
             base=HEAD^

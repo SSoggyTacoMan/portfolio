@@ -47,7 +47,6 @@ function watchCoding() {
 
     async function check() {
         clearTimeout(poll);
-        clearTimeout(expiry);
         request?.abort();
         request = null;
 
@@ -69,7 +68,7 @@ function watchCoding() {
             setLive(remaining > 0 && remaining <= recent + 10000);
             if (status.hidden) return;
             // Hide at expiry, then recheck so newer activity can relight the icon.
-            expiry = setTimeout(() => { setLive(false); check(); }, remaining);
+            expiry = setTimeout(() => { setLive(false); check().catch(() => {}); }, remaining);
             // Project timestamps have second precision. Recheck each new session,
             // even when two sessions end within the same second.
             const second = Math.floor(last / 1000);
@@ -85,7 +84,10 @@ function watchCoding() {
             checked = last;
             render(featured?.second === second ? featured.source : null);
         } catch {
-            if (request === controller) setLive(false);
+            if (request === controller) {
+                clearTimeout(expiry);
+                setLive(false);
+            }
         } finally {
             clearTimeout(timeout);
             if (request === controller) poll = setTimeout(check, 30000);
