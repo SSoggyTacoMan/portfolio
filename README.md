@@ -1,39 +1,49 @@
-# [maarenaurich.com](https://maarenaurich.com)
+# [my site](https://maarenaurich.com)
 
-my portfolio :D
+i started out with one html file and like 20 lines of code and it was just some info and links and 0 css. but i wanted a place for my projects as well and not refer everyone to other external links as thats annoying :(
 
-this used to be one html file with like 20 lines until i somehow got it to over 2000 of em SOB
+theres a [photo album](https://maarenaurich.com/photos/), a [blog](https://maarenaurich.com/blog/) and a whole section for my music fetched from stats.fm api. you can see what i'm listening to, play previews and go back through my listening history :P
 
-theres some stuff ive built, what im listening to rn (with stats.fm api), my coding stats and a bunch of [photos i took from unsplash](https://unsplash.com/@maaren). also if you hover over the chicen nugget he dances faster (i didnt know what to put for the image sooo i made the chicen dance in 3d super useful!!)
+if you're wondering why the taco in your browser tab has sunglasses on, it means i'm coding :)
 
 ## running it locally
 
-uhmm its just like html, css and js, so if you have python installed you can run this from the repo very simply one two three
+the site is in plain good old HTML, CSS and JavaScript.. from the root of the repo run
 
-like run
 ```sh
 python3 -m http.server 8123
 ```
 
-and then go to [localhost:8123](http://localhost:8123). if you open `index.html` directly it wont work properly cause of the javscript modules
+and then open [localhost:8123](http://localhost:8123). the browser needs a local server to load the JavaScript modules.
 
-## where i put everything
+## where everything is
 
-- [index.html](index.html) has the actual page and all my projects
-- [css](css) and [js](js) are split up by section, so e.g. the music carousel is in [music.css](css/music.css) and [music.js](js/music.js)
-- [images/projects](images/projects) has the project screenshots and videos
-- the first 14 photos are in the html, the rest are in [photos.js](js/photos.js)
+- [index.html](index.html) has the homepage and featured projects. older projects are in [project-archive.js](js/project-archive.js).
+- [css](css) and [js](js) are split up by section. [music.js](js/music.js) gets my listening stats from stats.fm and [previews.js](js/previews.js) handles playback.
+- [photos.js](js/photos.js) has the locations and camera settings for [my photos on Unsplash](https://unsplash.com/@maaren).
+- [favicon.js](js/favicon.js) updates the taco when i'm coding or listening to music.
+- [share.mjs](api/share.mjs) picks a photo for link previews on Vercel (as int he embed thingy you see when sharing in chat apps like whatsapp). the local Python server uses the default image for each page.
 
-### addiotional notes:
-this is still WIP, i might change alot of stuff later idk
-AI was used for parts of making this site, like animations and api stuff
+## adding a blog post
 
-## posting on the blog
+i can write posts directly on GitHub. each one is a Markdown file in [blog/posts](blog/posts), like [2026-12-31-my-site.md](blog/posts/2026-12-31-my-site.md).
 
-add a markdown file in [blog/posts](blog/posts) on github, like `2026-12-31-my-portfolio.md`. the date and title in the list come from the filename. use lowercase and dashes. start the post with a # heading. once its on main it shows up on /blog/ without editing any html. vercel updates the [rss feed](https://maarenaurich.com/blog/feed.xml) and post list for me. to preview a new post locally run `node .github/scripts/blog.mjs`.
+the blog list gets the date and title from the filename. use lowercase with dashes between words. the first `# heading` is the title you see when you open the post.
+
+Vercel rebuilds the list and [RSS feed](https://maarenaurich.com/blog/feed.xml) on deploy. to preview a post locally, run this and refresh [the blog](http://localhost:8123/blog/).
+
+```sh
+node .github/scripts/blog.mjs
+```
 
 ## tests
 
-`node --test` runs the tests locally. no npm install needed :)
+```sh
+node --test
+python3 tests/site.py
+```
 
-github actions also checks the js syntax, generates the blog feed and checks the links and icons on every pr and push to main. to check the site locally run `python3 tests/site.py`.
+GitHub Actions uses Node.js 24 for the tests. the Python script checks local links, icons, the RSS feed and the sitemap.
+
+note: i used AI coding tools for parts of this site, mostly some of the newer features and fixes. the rest was written by me. i'm not trying to track exact percentages or line-by-line who wrote what :D
+
