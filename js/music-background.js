@@ -1,3 +1,4 @@
+/* AI CODE START */
 import { calm } from './shared.js';
 
 const fades = new WeakMap();
@@ -19,3 +20,4 @@ export function setArtwork(background, cover) {
         if (fades.get(background) === fade) fades.delete(background);
     };
 }
+/* AI CODE END */

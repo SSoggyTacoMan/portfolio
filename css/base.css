@@ -63,6 +63,7 @@ h1 {
     font-size: clamp(1.5rem, 8vw, 3.5rem);
     font-weight: 800;
 }
+/* AI CODE START */
 /* Open the photo from the middle, keeping both curtains behind the text. */
 @media (prefers-reduced-motion: no-preference) {
     .hero picture::before, .hero picture::after {
@@ -121,6 +122,7 @@ h1 {
         transform: translateY(18px);
     }
 }
+/* AI CODE END */
 .byline {
     display: flex;
     align-items: center;
@@ -160,6 +162,7 @@ h1 {
     color: #8bc2ff;
     font-weight: 700;
 }
+/* AI CODE START */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     @supports (background-clip: text) or (-webkit-background-clip: text) {
         .coding-text:not(:has(a)), .coding-text a {
@@ -210,6 +213,7 @@ h2 {
 p {
     max-width: 690px;
 }
+/* AI CODE END */
 .intro {
     max-width: none;
     margin: 0 0 0.6rem;
@@ -338,7 +342,7 @@ ul {
         scale: 1.1;
     }
 }
-
+/* AI CODE START */
 .socials {
     display: flex;
     flex-wrap: wrap;
@@ -468,7 +472,7 @@ ul {
         display: block;
     }
 }
-
+/* AI CODE END */
 .motion-paused *, .motion-paused *::before, .motion-paused *::after,
 .away *, .away::before, .away::after, .away *::before, .away *::after {
     animation-play-state: paused !important;

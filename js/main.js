@@ -29,7 +29,7 @@ times.addEventListener('beforetoggle', e => {
 });
 addEventListener('resize', () => { if (!compare.disabled && times.matches(':popover-open')) positionTimes(); });
 addEventListener('scroll', () => { if (!compare.disabled && times.matches(':popover-open')) times.hidePopover(); }, { passive: true });
-
+/* AI CODE START */
 let clockTimer;
 function updateClock() {
     clearTimeout(clockTimer);
@@ -138,3 +138,4 @@ function followScroll() {
 }
 addEventListener('scroll', followScroll, { passive: true });
 followScroll();
+/* AI CODE END */

@@ -16,6 +16,7 @@
     font-weight: 600;
     width: fit-content;
 }
+/* AI CODE START */
 .site-nav a { position: relative; color: #dddde5; }
 .site-nav a::after {
     content: "";
@@ -193,3 +194,4 @@ body.blog { max-width: 680px; }
     .byline small::before { content: none; }
     .byline small { flex-basis: 100%; }
 }
+/* AI CODE END */

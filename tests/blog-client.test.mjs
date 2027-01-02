@@ -236,3 +236,14 @@ test('stale navigations never overwrite a newer render', async () => {
     assert.equal(main.children.length, 2);
     assert.equal(document.title, 'blog · Maaren Aurich');
 });
+
+test('old links still open the renamed my site post', async () => {
+    fetchBehavior = async url => {
+        assert.equal(url, 'posts/2026-12-31-my-site.md');
+        return { ok: true, text: async () => '# my site :D' };
+    };
+    location.hash = '#2026-12-31-my-portfolio';
+    fireHash();
+    await settle();
+    assert.match(main.children[1].innerHTML, /my site :D/);
+});

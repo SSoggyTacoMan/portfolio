@@ -17,7 +17,9 @@ async function posts() {
 }
 
 async function render(turn) {
-    const file = location.hash.slice(1) + '.md';
+    // Keep links from the original RSS feed working after the post rename.
+    const slug = location.hash.slice(1);
+    const file = (slug === '2026-12-31-my-portfolio' ? '2026-12-31-my-site' : slug) + '.md';
     const nodes = [];
     if (!valid.test(file)) {
         const list = el('div', 'post-list');

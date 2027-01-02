@@ -40,7 +40,7 @@ export function photoLink(img, className) {
     link.setAttribute('aria-label', location ? location + ' on Unsplash' : 'View photo on Unsplash');
     return link;
 }
-
+/* AI CODE START */
 function full(img) {
     const size = Math.min(1800, Math.ceil(Math.max(innerWidth, innerHeight) * devicePixelRatio));
     return img.src.split('?')[0] + '?w=' + size + '&h=' + size + '&fit=max&auto=format&q=75';
@@ -106,7 +106,7 @@ export function openPhoto(img, direction = 0) {
         highRes.src = original;
     });
 }
-
+/* AI CODE END */
 function closePhoto() {
     const img = photo;
     photo = null;

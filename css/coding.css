@@ -141,6 +141,7 @@
 .profile:hover img {
     transform: scale(1.12) rotate(-10deg);
 }
+/* AI CODE START */
 .profile p {
     flex: 1;
     margin: 0;
@@ -193,3 +194,4 @@
         display: none;
     }
 }
+/* AI CODE END */

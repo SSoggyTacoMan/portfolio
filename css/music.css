@@ -73,6 +73,7 @@
     font-weight: 750;
     letter-spacing: -0.035em;
 }
+/* AI CODE START */
 .stats-period, #np-label {
     color: #dedee6;
     font-size: 0.875rem;
@@ -183,6 +184,7 @@
 .artists .name b {
     font-size: clamp(0.84rem, 1.6vw, 1rem);
 }
+/* AI CODE END */
 .controls {
     display: flex;
     align-items: center;
@@ -744,7 +746,7 @@ body:has(.preview-dock.open) .music .dots i::after,
         font-size: min(13cqw, 8.5rem);
     }
 }
-
+/* AI CODE START */
 #genres, #recent { background: #1a2030; }
 #genres::before, #recent::before {
     content: "";
@@ -1414,6 +1416,7 @@ button.cover-action:disabled { cursor: default; }
     pointer-events: none;
     transition: background-color .22s ease, opacity .2s ease, transform .28s cubic-bezier(.22,1,.36,1), border-color .22s ease, box-shadow .28s ease;
 }
+/* AI CODE END */
 .cover-badge svg {
     position: absolute;
     width: 18px;

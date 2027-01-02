@@ -119,6 +119,7 @@
 .timeline-bars i:hover::before {
     background: #fff;
 }
+/* AI CODE START */
 .timeline-dates {
     display: flex;
     justify-content: space-between;
@@ -732,3 +733,4 @@
     font-size: .875rem;
     text-align: center;
 }
+/* AI CODE END */
