@@ -1,4 +1,5 @@
 import { calm } from './shared.js';
+import { fetchWithTimeout } from './timeout.js?v=1';
 
 const player = new Audio();
 const previewCache = new Map();
@@ -16,7 +17,7 @@ let lastTimeText = '';
 let artworkAnims = [];
 
 let dock = null;
-let dockArt, dockSong, dockArtist, dockTime, dockToggle, dockScrub, dockScrubFill, dockThumbPos;
+let dockArt, dockSong, dockArtist, dockTime, dockToggle, dockScrub, dockFill;
 
 const BUTTON_BADGE = `
 <svg class="progress-ring" viewBox="0 0 48 48" aria-hidden="true">
@@ -31,33 +32,24 @@ const BUTTON_BADGE = `
 const LINK_BADGE = `<svg class="icon-link" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>`;
 
 const DOCK_HTML = `
-<div class="dock-art-wrap" aria-hidden="true">
-    <span class="dock-vinyl"></span>
+<button type="button" class="dock-toggle" aria-label="Pause preview">
     <img class="dock-art" alt="">
-</div>
-<div class="dock-meta">
+    <svg class="dock-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>
+    <svg class="dock-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg>
+    <svg class="dock-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg>
+</button>
+<div class="dock-track">
+    <span class="dock-fill"></span>
     <div class="dock-copy">
         <b class="dock-song"></b>
         <small class="dock-artist"></small>
+        <span class="dock-time" aria-hidden="true"></span>
     </div>
-    <span class="dock-time" aria-hidden="true"></span>
-    <div class="dock-scrub" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
-        <span class="dock-scrub-track">
-            <i class="dock-scrub-fill"></i>
-            <span class="dock-scrub-thumb-pos"><span class="dock-scrub-thumb"></span></span>
-        </span>
-    </div>
+    <div class="dock-scrub" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"></div>
 </div>
-<div class="dock-controls">
-    <button type="button" class="dock-toggle" aria-label="Pause preview">
-        <svg class="dock-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>
-        <svg class="dock-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.4"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.4"/></svg>
-        <svg class="dock-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg>
-    </button>
-    <button type="button" class="dock-close" aria-label="Close preview">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
-    </button>
-</div>`;
+<button type="button" class="dock-close" aria-label="Close preview">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+</button>`;
 
 const fmtTime = sec => {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -65,7 +57,55 @@ const fmtTime = sec => {
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
 
+export const smallArtwork = url => (url || '').replace('768x768bb', '200x200bb')
+    .replace('ab67616d0000b273', 'ab67616d00001e02')
+    .replace('ab6761610000e5eb', 'ab67616100005174');
+
 // AI CODE START
+// The strongest hue on a cover, kept dark enough for white text and bright
+// enough to stand out from the bar. Returns null for black and white covers.
+export function coverTint(pixels) {
+    const hues = Array.from({ length: 12 }, () => [0, 0, 0, 0]);
+    let total = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+        const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
+        const max = Math.max(r, g, b);
+        const chroma = max - Math.min(r, g, b);
+        total++;
+        if (chroma < 28) continue;
+        const sextant = max === r ? (g - b) / chroma + 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4;
+        const hue = hues[Math.round(sextant * 2) % 12];
+        [r, g, b, 1].forEach((v, n) => { hue[n] += v * chroma; });
+    }
+    const best = hues.reduce((a, b) => b[3] > a[3] ? b : a);
+    if (best[3] < total * 3) return null;
+    const mean = (best[0] + best[1] + best[2]) / 3;
+    // A little gray keeps neon covers from glowing on the dark page.
+    const linear = best.slice(0, 3).map(v => ((v * .84 + mean * .16) / best[3] / 255) ** 2.2);
+    const luminance = linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+    const scale = Math.min(.105, Math.max(.07, luminance)) / luminance;
+    return linear.map(v => Math.round(Math.min(1, v * scale) ** (1 / 2.2) * 255));
+}
+
+function tintDock(cover, track) {
+    if (typeof Image !== 'function') return;
+    dock.style.removeProperty('--dock-tint');
+    if (!cover) return;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+        if (activeTrack !== track) return;
+        const size = 32;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, size, size);
+        const tint = coverTint(ctx.getImageData(0, 0, size, size).data);
+        if (tint) dock.style.setProperty('--dock-tint', `rgb(${tint.join(' ')})`);
+    };
+    img.src = cover;
+}
+
 function ensureDock() {
     if (dock) return dock;
     if (!document.body?.append) return null;
@@ -85,8 +125,7 @@ function ensureDock() {
     dockTime = dock.querySelector('.dock-time');
     dockToggle = dock.querySelector('.dock-toggle');
     dockScrub = dock.querySelector('.dock-scrub');
-    dockScrubFill = dock.querySelector('.dock-scrub-fill');
-    dockThumbPos = dock.querySelector('.dock-scrub-thumb-pos');
+    dockFill = dock.querySelector('.dock-fill');
 
     dockToggle.onclick = () => {
         if (!active) return;
@@ -95,18 +134,23 @@ function ensureDock() {
     };
     dock.querySelector('.dock-close').onclick = () => stop(true);
 
+    let scrubRect = null;
+    let scrubRatio = null;
     const seekTo = clientX => {
         const dur = player.duration;
         if (!Number.isFinite(dur) || dur <= 0) return;
-        const rect = dockScrub.getBoundingClientRect();
+        const rect = scrubRect || dockScrub.getBoundingClientRect();
         if (!rect.width) return;
-        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-        player.currentTime = ratio * dur;
-        setProgressInstant(ratio, dur);
+        scrubRatio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        // Dragging only paints the UI. Seeking on every pointermove can stall
+        // the audio stream, so the actual seek is committed in endScrub.
+        setProgressInstant(scrubRatio, dur);
     };
     dockScrub.addEventListener('pointerdown', e => {
         if (!active || dock.dataset.state === 'loading' || !Number.isFinite(player.duration) || player.duration <= 0) return;
         scrubbing = true;
+        scrubRatio = null;
+        scrubRect = dockScrub.getBoundingClientRect();
         dock.classList.add('is-scrubbing');
         dockScrub.setPointerCapture?.(e.pointerId);
         seekTo(e.clientX);
@@ -116,12 +160,22 @@ function ensureDock() {
     });
     const endScrub = () => {
         if (!scrubbing) return;
+        if (scrubRatio != null && Number.isFinite(player.duration) && player.duration > 0) {
+            player.currentTime = scrubRatio * player.duration;
+        }
+        scrubRatio = null;
+        scrubRect = null;
         scrubbing = false;
         dock.classList.remove('is-scrubbing');
         syncProgress();
     };
+    const cancelScrub = () => {
+        scrubRatio = null;
+        endScrub();
+    };
     dockScrub.addEventListener('pointerup', endScrub);
-    dockScrub.addEventListener('pointercancel', endScrub);
+    dockScrub.addEventListener('pointercancel', cancelScrub);
+    dockScrub.addEventListener('lostpointercapture', cancelScrub);
     dockScrub.addEventListener('keydown', e => {
         const dur = player.duration;
         if (!active || dock.dataset.state === 'loading' || !Number.isFinite(dur) || dur <= 0) return;
@@ -136,13 +190,25 @@ function ensureDock() {
     // Swipe down on the player to dismiss cleanly on mobile
     let swipe = null;
     dock.addEventListener('touchstart', e => {
-        if (e.touches.length !== 1 || dockScrub.contains(e.target)) return;
-        swipe = { y: e.touches[0].clientY, t: performance.now(), dy: 0 };
-        dock.style.transition = 'none';
+        if (e.touches.length !== 1) return;
+        const { clientX: x, clientY: y } = e.touches[0];
+        swipe = { x, y, t: performance.now(), dy: 0, locked: !dockScrub.contains(e.target) };
     }, { passive: true });
     dock.addEventListener('touchmove', e => {
         if (!swipe) return;
         const dy = Math.max(0, e.touches[0].clientY - swipe.y);
+        if (!swipe.locked) {
+            // The song area also seeks, so the first few pixels decide which gesture this is.
+            const dx = Math.abs(e.touches[0].clientX - swipe.x);
+            if (Math.max(dx, dy) < 8) return;
+            if (dx >= dy) {
+                swipe = null;
+                return;
+            }
+            swipe.locked = true;
+            cancelScrub();
+        }
+        dock.style.transition = 'none';
         swipe.dy = dy;
         dock.style.transform = `translateX(-50%) translateY(${dy}px) scale(${1 - Math.min(0.08, dy / 900)})`;
         dock.style.opacity = String(Math.max(0.15, 1 - dy / 190));
@@ -173,7 +239,7 @@ function ensureDock() {
 
 function showDock(track, state) {
     if (!ensureDock()) return;
-    const cover = track?.albums?.[0]?.image || '';
+    const cover = smallArtwork(track?.albums?.[0]?.image);
     const changed = activeTrack !== track;
     activeTrack = track;
     if (changed) {
@@ -190,14 +256,15 @@ function showDock(track, state) {
         } else {
             dockArt.hidden = true;
         }
+        tintDock(cover, track);
         if (!calm.matches && dock.classList.contains('open')) {
             artworkAnims = [
                 dockSong.parentElement?.animate?.(
                     [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }],
                     { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }
                 ),
-                dockArt.parentElement?.animate?.(
-                    [{ transform: 'scale(.94)', opacity: 0.3 }, { transform: 'scale(1)', opacity: 1 }],
+                dockArt.animate?.(
+                    [{ transform: 'scale(1.12)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
                     { duration: 400, easing: 'cubic-bezier(.22,1,.36,1)' }
                 )
             ].filter(Boolean);
@@ -227,11 +294,11 @@ function hideDock() {
 }
 
 // AI CODE END
-function updateTimeReadout() {
+function updateTimeReadout(currentTime = player.currentTime || 0) {
     if (!dockTime) return;
     const loading = dock?.dataset.state === 'loading';
     const dur = loading ? 0 : player.duration;
-    const cur = loading ? 0 : player.currentTime || 0;
+    const cur = loading ? 0 : currentTime;
     const text = Number.isFinite(dur) && dur > 0 ? `${fmtTime(cur)} / ${fmtTime(dur)}` : fmtTime(cur);
     dockScrub?.setAttribute('aria-disabled', String(loading));
     dockScrub?.setAttribute('aria-valuetext', `${fmtTime(cur)} of ${fmtTime(dur)}`);
@@ -251,11 +318,10 @@ function setProgressInstant(ratio, dur) {
     const clamped = Math.min(1, Math.max(0, ratio));
     const ring = active?.querySelector?.('.ring-fill');
     if (ring?.style) ring.style.strokeDashoffset = String(1 - clamped);
-    if (dockScrubFill?.style) dockScrubFill.style.transform = `scaleX(${clamped})`;
-    if (dockThumbPos?.style) dockThumbPos.style.transform = `translateX(${clamped * 100}%)`;
+    if (dockFill?.style) dockFill.style.transform = `translateX(${clamped * 100}%)`;
     const fill = progressBar?.firstElementChild;
     if (fill?.style) fill.style.transform = `scaleX(${clamped})`;
-    if (Number.isFinite(dur) && dur > 0) updateTimeReadout();
+    if (Number.isFinite(dur) && dur > 0) updateTimeReadout(clamped * dur);
 }
 
 function setVolume(value) {
@@ -341,15 +407,14 @@ function syncProgress() {
     };
 
     animDash(active.querySelector?.('.ring-fill'));
-    animScale(dockScrubFill);
-    if (dockThumbPos) {
-        if (animate && dockThumbPos.animate) {
-            progressAnims.push(dockThumbPos.animate(
+    if (dockFill) {
+        if (animate && dockFill.animate) {
+            progressAnims.push(dockFill.animate(
                 [{ transform: `translateX(${ratio * 100}%)` }, { transform: 'translateX(100%)' }],
                 { duration: remaining, fill: 'forwards', easing: 'linear' }
             ));
-        } else if (dockThumbPos.style) {
-            dockThumbPos.style.transform = `translateX(${ratio * 100}%)`;
+        } else if (dockFill.style) {
+            dockFill.style.transform = `translateX(${ratio * 100}%)`;
         }
     }
 
@@ -390,7 +455,14 @@ async function startPlayback() {
         await Promise.race([
             player.play(),
             new Promise((_, reject) => {
-                timer = setTimeout(() => reject(new Error('Playback timed out')), 8000);
+                timer = setTimeout(() => {
+                    // A race timeout must also abort the media load; otherwise
+                    // the next fallback candidate queues behind a stalled one.
+                    player.pause();
+                    player.removeAttribute?.('src');
+                    player.load?.();
+                    reject(new Error('Playback timed out'));
+                }, 8000);
             })
         ]);
     } finally {
@@ -471,7 +543,7 @@ for (const event of ['durationchange', 'loadedmetadata', 'playing', 'seeked']) {
     player.addEventListener?.(event, syncProgress);
 }
 player.addEventListener?.('timeupdate', () => {
-    updateTimeReadout();
+    if (!scrubbing) updateTimeReadout();
     if (calm.matches && !scrubbing) syncProgress();
 });
 calm.addEventListener?.('change', syncProgress);
@@ -511,7 +583,7 @@ function addUnique(list, url, tried) {
 }
 
 async function fetchJson(url) {
-    const res = await fetch(url, { signal: AbortSignal.timeout?.(8000) });
+    const res = await fetchWithTimeout(url, {}, 8000);
     if (!res.ok) throw new Error(String(res.status));
     return res.json();
 }

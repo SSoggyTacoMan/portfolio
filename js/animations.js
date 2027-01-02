@@ -62,19 +62,157 @@ if (!calm.matches) {
 
     letItFall();
 
-    const revealer = new IntersectionObserver(entries => {
-        entries.filter(e => e.isIntersecting).forEach(({ target }, i) => {
-            const delay = Math.min(i, 3) * (target.matches('.photo-grid button') ? 24 : 42);
-            target.style.setProperty('--d', delay + 'ms');
-            target.classList.add('in');
-            revealer.unobserve(target);
-        });
-    }, { rootMargin: '0px 0px 96px' });
-    for (const target of document.querySelectorAll('h2, .projects li, .status, .profile, .socials li, .gear > li, .photo-grid button')) {
-        target.classList.add('reveal');
-        revealer.observe(target);
-    }
+    nameWave();
+    yamperEyes();
+    photoLens();
     /* AI CODE END */
+}
+
+// Hovering the name sends a little wave through the letters once the intro
+// has finished, then cleans itself up when the last letter lands.
+function nameWave() {
+    const name = document.querySelector('h1 .name');
+    const last = name?.querySelector('.word:last-child .char:last-child') || name?.lastElementChild;
+    if (!name || !last) return;
+    let ready = false, clearTimer;
+    setTimeout(() => {
+        ready = true;
+        name.classList.add('ready');
+    }, 1400);
+
+    function finish() {
+        name.classList.remove('wave');
+        last.removeEventListener('animationend', onEnd);
+        clearTimeout(clearTimer);
+    }
+    function onEnd(e) {
+        if (e.target === last) finish();
+    }
+    name.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'mouse' || e.pointerId == null || e.pointerId < 0) return;
+        if (!ready || calm.matches || name.classList.contains('wave')) return;
+        name.classList.add('wave');
+        last.addEventListener('animationend', onEnd);
+        clearTimer = setTimeout(finish, 1600);
+    });
+    calm.addEventListener('change', () => { if (calm.matches) finish(); });
+}
+
+// Yamper's pupils follow the pointer, then glance around on their own when
+// left alone. The render itself never moves; only the two soft eye patches do.
+function yamperEyes() {
+    const art = document.querySelector('.yamper-art');
+    const eyes = art?.querySelector('.eyes');
+    const card = art?.closest('li');
+    if (!eyes || !card) return;
+    const glances = [[-5.6, 1.2], [5.2, -0.6], [-1.8, 4.6], [3.4, 3.8], [0, -1.4], [0, 0]];
+    let x = 0, y = 0, tx = 0, ty = 0, frame = 0, inView = true, hovering = false, glance = 0, glanceTimer;
+
+    function paint() {
+        eyes.style.setProperty('--ex', x.toFixed(2));
+        eyes.style.setProperty('--ey', y.toFixed(2));
+    }
+    function scheduleGlance(delay) {
+        clearTimeout(glanceTimer);
+        if (!inView || document.hidden || calm.matches || hovering) return;
+        glanceTimer = setTimeout(() => {
+            if (!inView || document.hidden || calm.matches || hovering) return;
+            const [gx, gy] = glances[glance++ % glances.length];
+            tx = gx + (Math.random() - 0.5) * 0.8;
+            ty = gy + (Math.random() - 0.5) * 0.8;
+            wake();
+        }, delay ?? 1900 + Math.random() * 1800);
+    }
+    function step() {
+        frame = 0;
+        if (!inView || document.hidden || calm.matches) return;
+        const dx = tx - x, dy = ty - y;
+        if (Math.abs(dx) + Math.abs(dy) > 0.015) {
+            x += dx * 0.12;
+            y += dy * 0.12;
+            paint();
+            frame = requestAnimationFrame(step);
+            return;
+        }
+        x = tx;
+        y = ty;
+        paint();
+        if (!hovering) scheduleGlance();
+    }
+    function wake() {
+        if (!frame && inView && !document.hidden && !calm.matches) frame = requestAnimationFrame(step);
+    }
+    function stop(reset = true) {
+        cancelAnimationFrame(frame);
+        clearTimeout(glanceTimer);
+        frame = 0;
+        if (reset) {
+            x = y = tx = ty = 0;
+            paint();
+        }
+    }
+
+    card.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch' || calm.matches) return;
+        hovering = true;
+        clearTimeout(glanceTimer);
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        let nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2.4;
+        let ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2.4;
+        const length = Math.hypot(nx, ny);
+        if (length > 1) { nx /= length; ny /= length; }
+        tx = nx * 6.4;
+        ty = ny * 5.6;
+        wake();
+    });
+    card.addEventListener('pointerleave', e => {
+        if (e.pointerType === 'touch') return;
+        hovering = false;
+        tx = ty = 0;
+        wake();
+    });
+    new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) wake(); else stop();
+    }).observe(art);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop(false); else wake();
+    });
+    calm.addEventListener('change', () => {
+        if (calm.matches) { hovering = false; stop(); } else wake();
+    });
+    wake();
+}
+
+// Photos drift a few pixels under the cursor inside their tiles, like a tiny
+// viewfinder. The existing shuffle and hover lift still do the heavy lifting.
+function photoLens() {
+    const grid = document.querySelector('.photo-grid');
+    if (!grid) return;
+    function reset(tile) {
+        if (!tile) return;
+        tile.style.setProperty('--px', '0');
+        tile.style.setProperty('--py', '0');
+    }
+    grid.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' || calm.matches) return;
+        const tile = e.target.closest('button');
+        if (!tile || !grid.contains(tile)) return;
+        const rect = tile.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+        const py = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+        tile.style.setProperty('--px', px.toFixed(3));
+        tile.style.setProperty('--py', py.toFixed(3));
+    }, { passive: true });
+    grid.addEventListener('pointerout', e => {
+        const tile = e.target.closest('button');
+        if (tile && !tile.contains(e.relatedTarget)) reset(tile);
+    }, { passive: true });
+    calm.addEventListener('change', () => {
+        if (calm.matches) grid.querySelectorAll('button').forEach(reset);
+    });
 }
 
 // Project cards keep a stable hit target; hover feedback is handled in CSS.

@@ -1,4 +1,5 @@
 import { calm, countUp, el } from './shared.js';
+import { fetchWithTimeout } from './timeout.js?v=1';
 import { updateFavicon } from './favicon.js';
 
 function whenSeen(target, run) {
@@ -10,8 +11,24 @@ function whenSeen(target, run) {
     }, { rootMargin: '0px 0px -60px' }).observe(target);
 }
 
+// Below-the-fold stats should not compete with the hero and music requests.
+// The fallback keeps this module usable on pages without the homepage landmarks.
+function whenNear(target, run) {
+    const start = () => Promise.resolve().then(run).catch(() => {});
+    if (!target || typeof IntersectionObserver === 'undefined') {
+        start();
+        return;
+    }
+    const watcher = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        start();
+    }, { rootMargin: '240px 0px' });
+    watcher.observe(target);
+}
+
 async function getJson(url) {
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url, {}, 10000);
     if (!res.ok) throw new Error();
     return res.json();
 }
@@ -146,7 +163,7 @@ async function drawTimeline(panel, names, last) {
     days.forEach((value, i) => {
         const bar = el('i');
         bar.style.setProperty('--height', value / peak * 100 + '%');
-        if (value) bar.style.setProperty('--bar', '#77b6ff');
+        if (value) bar.style.setProperty('--bar', '#ffbf3e');
         bar.onpointerenter = () => title.textContent = label(i) + ' · ' + duration(value);
         graph.append(bar);
     });
@@ -344,7 +361,11 @@ async function loadCommits() {
 }
 /* AI CODE END */
 
-for (const load of [loadHours, loadCommits, loadProjects]) load().catch(() => {});
+const statsHeading = document.getElementById('coding-stats');
+const projectsHeading = document.querySelector?.('.project-heading');
+whenNear(statsHeading, loadHours);
+whenNear(statsHeading, loadCommits);
+whenNear(projectsHeading, loadProjects);
 setInterval(() => {
     if (!document.hidden) loadProjects().catch(() => {});
 }, 5 * 60 * 1000);

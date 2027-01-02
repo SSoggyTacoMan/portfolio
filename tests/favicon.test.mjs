@@ -35,6 +35,7 @@ test('only current playback adds a note, independently of live coding', async ()
             return response;
         }
     });
+    context.fetchWithTimeout = context.fetch;
     vm.runInContext(poll, context);
     const stream = isPlaying => ({
         ok: true, text: async () => JSON.stringify({ item: { track: { id: 1 }, isPlaying } })

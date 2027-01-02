@@ -1,10 +1,24 @@
 :root {
     color-scheme: dark;
+    /* colours picked from the taco in images/icons/favicon.svg */
+    --bg: #170f17;
+    --panel: #281927;
+    --panel-up: #382436;
+    --line: #402b3d;
+    --text: #f3e9ef;
+    --soft: #dccdd7;
+    --muted: #b9a6b4;
+    --cheese: #ffbf3e;
+    --cheese-light: #ffe579;
+    --beef: #ad5426;
+    --lettuce: #66cd6d;
+    /* end palette */
+    --corner: 6px;
 }
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
-    background-color: #111113;
-    color: #e4e4e7;
+    background-color: var(--bg);
+    color: var(--text);
     max-width: 920px;
     margin: 0 auto;
     padding: 300px 20px 60px;
@@ -32,9 +46,10 @@ body {
 }
 .hero::after {
     content: "";
+    z-index: 2;
     background:
-        linear-gradient(rgba(17, 17, 19, 0.45), transparent 24%),
-        linear-gradient(rgba(17, 17, 19, 0) 35%, rgba(17, 17, 19, 0.72) 70%, #111113);
+        linear-gradient(rgba(23, 15, 23, 0.45), transparent 24%),
+        linear-gradient(rgba(23, 15, 23, 0) 35%, rgba(23, 15, 23, 0.72) 70%, var(--bg));
 }
 @supports (animation-timeline: scroll()) {
     .hero picture {
@@ -54,14 +69,14 @@ body {
     }
 }
 h1, h2 {
+    letter-spacing: -0.02em;
     color: #ffffff;
     line-height: 1.1;
-    letter-spacing: -0.02em;
 }
 h1 {
+    font-weight: 800;
     margin: 0 0 0.5rem;
     font-size: clamp(1.5rem, 8vw, 3.5rem);
-    font-weight: 800;
 }
 /* AI CODE START */
 /* Open the photo from the middle, keeping both curtains behind the text. */
@@ -71,7 +86,7 @@ h1 {
         position: absolute;
         z-index: 1;
         inset: 0 0 50%;
-        background: #111113;
+        background: var(--bg);
         pointer-events: none;
         transform-origin: top;
         transform: scaleY(0);
@@ -83,26 +98,23 @@ h1 {
     }
     h1 > span {
         display: inline-block;
+    }
+    h1 > .greeting {
         animation: greeting-in 560ms cubic-bezier(.2, 1.12, .35, 1) 130ms backwards;
     }
-    h1 > span:last-child {
-        animation-delay: 320ms;
+    h1 .name .word {
+        display: inline-block;
+        white-space: nowrap;
     }
-    .byline, .intro, .music {
-        animation: intro-in 460ms cubic-bezier(.18, .84, .25, 1) 270ms backwards;
+    h1 .char {
+        display: inline-block;
+        animation: letter-in 560ms cubic-bezier(.2, 1.08, .3, 1) calc(250ms + var(--i) * 30ms) backwards;
     }
-    .intro {
-        animation-delay: 330ms;
+    h1 .name.ready .char {
+        animation: none;
     }
-    .intro + .intro {
-        animation-delay: 390ms;
-    }
-    .music {
-        animation-delay: 450ms;
-    }
-    .intro:focus-within, .music:focus-within {
-        opacity: 1 !important;
-        transform: none !important;
+    h1 .name.ready.wave .char {
+        animation: letter-wave 560ms cubic-bezier(.3, 1.25, .5, 1) calc(var(--i) * 26ms) both;
     }
 }
 @keyframes shutter {
@@ -115,6 +127,17 @@ h1 {
         opacity: 0;
         transform: translateY(0.75em) rotate(-3deg);
     }
+}
+@keyframes letter-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.8em) rotate(6deg) scale(0.9);
+    }
+}
+@keyframes letter-wave {
+    0%, 100% { transform: none; }
+    32% { transform: translateY(-0.24em) rotate(-5deg); }
+    62% { transform: translateY(0.04em) rotate(2deg); }
 }
 @keyframes intro-in {
     from {
@@ -129,7 +152,7 @@ h1 {
     flex-wrap: wrap;
     gap: 0 0.75rem;
     margin-bottom: 1.5rem;
-    color: #d4d4d8;
+    color: var(--soft);
     font-size: clamp(0.875rem, 3.85vw, 1rem);
 }
 .byline strong {
@@ -143,7 +166,7 @@ h1 {
     align-items: center;
     gap: 0.45em;
     min-width: 0;
-    color: #b6dcff;
+    color: var(--lettuce);
     font-weight: 600;
     animation: coding-in 240ms ease-out;
 }
@@ -151,33 +174,18 @@ h1 {
     flex: none;
     padding: 0.2em 0.32em;
     border-radius: 0.35em;
-    background: #77b6ff21;
-    color: #8bc2ff;
+    background: #66cd6d21;
+    color: var(--lettuce);
     font: bold 0.95em/1 monospace;
 }
 .coding-text {
     overflow-wrap: anywhere;
 }
 .coding-text a {
-    color: #8bc2ff;
+    color: var(--lettuce);
     font-weight: 700;
 }
 /* AI CODE START */
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    @supports (background-clip: text) or (-webkit-background-clip: text) {
-        .coding-text:not(:has(a)), .coding-text a {
-            background: linear-gradient(110deg, currentColor 40%, #fff 50%, currentColor 60%) 100% 0 / 300% 100% no-repeat;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: coding-shimmer 7s 450ms ease-in-out 1 both;
-        }
-    }
-}
-@keyframes coding-shimmer {
-    0% { background-position: 100% 0; }
-    22%, 100% { background-position: 0 0; }
-}
 @media (max-width: 640px) {
     #coding-live:not([hidden]) {
         flex-basis: 100%;
@@ -262,19 +270,6 @@ p {
     white-space: pre;
 }
 /* AI CODE START */
-#clock > span:has(.clock-strip)::after {
-    content: '';
-    position: absolute;
-    inset: -0.1em -0.15em;
-    border-radius: 4px;
-    background: radial-gradient(ellipse at center, #8bc2ff55 0%, transparent 70%);
-    pointer-events: none;
-    animation: clock-glow .45s ease-out forwards;
-}
-@keyframes clock-glow {
-    from { opacity: 1; }
-    to { opacity: 0; }
-}
 .roll-strip {
     position: relative;
     display: block;
@@ -290,14 +285,14 @@ p {
 }
 
 a {
-    color: #60a5fa;
+    color: var(--cheese);
     text-decoration: none;
 }
 a:hover {
     text-decoration: underline;
 }
 a:focus-visible {
-    outline: 2px solid #60a5fa;
+    outline: 2px solid var(--cheese);
     outline-offset: 3px;
 }
 ul {
@@ -305,31 +300,19 @@ ul {
     margin: 0;
     padding: 0;
 }
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
 
-.reveal {
-    opacity: 0;
-}
-.reveal.in {
-    opacity: 1;
-    animation: rise .54s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
-    animation-delay: var(--d, 0ms);
-}
-.photo-grid .reveal.in {
-    animation-name: photo-rise;
-    animation-duration: .4s;
-}
-@keyframes rise {
-    from {
-        opacity: 0;
-        transform: translateY(22px) scale(.985);
-    }
-}
-@keyframes photo-rise {
-    from {
-        opacity: 0;
-        transform: translateY(13px) scale(.985);
-    }
-}
 /* AI CODE END */
 .intro a:hover i, .intro i:hover {
     animation: wiggle 0.5s;
@@ -355,8 +338,8 @@ ul {
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
-    border-radius: 12px;
-    background: #1c1c20;
+    border-radius: var(--corner);
+    background: var(--panel);
 }
 .socials svg {
     flex: none;
@@ -370,7 +353,7 @@ ul {
 }
 .socials a::after { content: ""; position: absolute; inset: 0; }
 .socials li:is(:hover, :focus-within) {
-    background: #282930;
+    background: var(--panel-up);
     translate: 0 -2px;
 }
 .socials li:active { translate: 0 0; }
@@ -385,20 +368,20 @@ ul {
 }
 .gear > li {
     padding: 12px 0;
-    border-bottom: 1px solid #2c2c31;
+    border-bottom: 1px solid var(--line);
 }
 .gear > li:has(ul) {
     grid-row: span 2;
 }
 .gear ul {
     padding: 4px 0 0 20px;
-    color: #a1a1aa;
+    color: var(--muted);
 }
 
 .footer {
     margin-top: 1.75rem;
     font-size: 0.9rem;
-    color: #a1a1aa;
+    color: var(--muted);
 }
 .footer p {
     margin: 0;
@@ -416,7 +399,7 @@ ul {
 }
 .footer p:last-child {
     margin-top: 1.25rem;
-    border-top: 1px solid #2c2c31;
+    border-top: 1px solid var(--line);
     padding-top: 0.9rem;
     max-width: none;
     font-size: 0.825rem;
@@ -432,20 +415,20 @@ ul {
     }
     .hero::after {
         background:
-            linear-gradient(rgba(17, 17, 19, 0.45), transparent 28%),
-            linear-gradient(transparent 25%, #111113ad calc(var(--photo-height) + 12px), #111113 98%);
+            linear-gradient(rgba(23, 15, 23, 0.45), transparent 28%),
+            linear-gradient(transparent 25%, #170f17ad calc(var(--photo-height) + 12px), var(--bg) 98%);
     }
     h1 {
-        font-size: min(12vw, 3.75rem);
         letter-spacing: -0.055em;
+        font-size: min(12vw, 3.75rem);
         margin-bottom: 0.6rem;
     }
     h1 .greeting {
+        letter-spacing: -0.025em;
         display: block;
         margin-bottom: 0.22em;
         font-size: clamp(1.15rem, 5vw, 1.5rem);
         font-weight: 700;
-        letter-spacing: -0.025em;
     }
     .byline {
         font-size: clamp(0.8rem, 3.6vw, 1rem);
@@ -456,7 +439,7 @@ ul {
         margin-right: 0.4rem;
     }
     .byline small {
-        color: #b6b6bf;
+        color: var(--muted);
     }
     .intro {
         line-height: 1.52;
@@ -482,7 +465,6 @@ ul {
 
 /* AI CODE START */
 @media (prefers-reduced-motion: reduce) {
-    .reveal { opacity: 1; }
     *, ::before, ::after {
         animation: none !important;
         transition: none !important;
@@ -533,8 +515,8 @@ ul {
     gap: 5px;
     margin-right: 10px;
     padding: 3px 9px 3px 7px;
-    border-radius: 999px;
-    background: rgba(17, 17, 19, 0.46);
+    border-radius: var(--corner);
+    background: rgba(23, 15, 23, 0.46);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -570,5 +552,35 @@ ul {
         visibility: visible;
         transform: translate3d(0, 0, 0) scale(1);
         transition: opacity 240ms ease 25ms, transform 380ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+    }
+}
+
+/* Disclosure panels open with a soft height reveal; closing stays instant so
+   the existing scroll compensation under "show less" still lands exactly. */
+@supports selector(::details-content) {
+    .more-projects, .repo-archive, #changes {
+        interpolate-size: allow-keywords;
+    }
+    .more-projects::details-content,
+    .repo-archive::details-content,
+    #changes::details-content {
+        block-size: 0;
+        overflow: clip;
+        overflow-clip-margin: 24px;
+        opacity: 0;
+    }
+    .more-projects[open]::details-content,
+    .repo-archive[open]::details-content,
+    #changes[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+        transition: block-size 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, content-visibility 0.52s allow-discrete;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .more-projects[open]::details-content,
+        .repo-archive[open]::details-content,
+        #changes[open]::details-content {
+            transition: none !important;
+        }
     }
 }

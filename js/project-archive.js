@@ -146,8 +146,9 @@ export function renderProjectArchive(details, doc = document) {
 
     const list = element(doc, 'ol', 'repo-archive-list');
     list.setAttribute('aria-label', 'Older public repositories');
-    for (const project of archiveProjects) {
+    for (const [index, project] of archiveProjects.entries()) {
         const item = element(doc, 'li', 'repo-archive-item');
+        item.style.setProperty?.('--i', index);
         const heading = element(doc, 'div', 'repo-archive-heading');
         const displayName = project.name || project.repo;
         const name = link(doc, `https://github.com/SSoggyTacoMan/${project.repo}`, displayName, 'repo-archive-name');

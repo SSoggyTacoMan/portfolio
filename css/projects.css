@@ -9,8 +9,8 @@
     flex-direction: column;
     overflow: hidden;
     padding: 0 20px 20px;
-    border-radius: 16px;
-    background: var(--bg, #1c1c20);
+    border-radius: var(--corner);
+    background: var(--bg, var(--panel));
 }
 .project-heading {
     display: flex;
@@ -25,7 +25,7 @@
 }
 #building {
     font-size: 0.875rem;
-    color: #a1a1aa;
+    color: var(--muted);
 }
 #building::before {
     content: "";
@@ -34,7 +34,7 @@
     height: 1.35em;
     margin-right: .45em;
     vertical-align: -.29em;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238bc2ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 7-5 5 5 5M14.5 4l-5 16M18 7l5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffbf3e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 7-5 5 5 5M14.5 4l-5 16M18 7l5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 #building a {
     font-weight: 600;
@@ -63,7 +63,7 @@
     transition: background 180ms;
 }
 .project-activity.open .project-time {
-    background: #17171c;
+    background: var(--panel);
 }
 .timeline {
     position: absolute;
@@ -71,10 +71,10 @@
     right: 6px;
     width: 202px;
     padding: 11px 13px;
-    border-radius: 11px;
-    background: #15151af7;
+    border-radius: var(--corner);
+    background: #281927f7;
     box-shadow: inset 0 0 0 1px #ffffff18, 0 6px 20px #0003;
-    color: #fafafa;
+    color: var(--text);
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.4;
@@ -122,7 +122,7 @@
 .timeline-dates {
     display: flex;
     justify-content: space-between;
-    color: #a1a1aa;
+    color: var(--muted);
     font-weight: 500;
     font-size: 0.7rem;
 }
@@ -161,7 +161,7 @@
     outline: none;
 }
 .projects li:has(> a:focus-visible) {
-    outline: 2px solid #60a5fa;
+    outline: 2px solid var(--cheese);
     outline-offset: 2px;
 }
 .projects img, .projects video {
@@ -172,28 +172,68 @@
     aspect-ratio: 3 / 2;
     object-fit: cover;
 }
-.blink {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    fill: #101416;
-    opacity: 0;
-    animation: blink 4.5s step-end infinite;
+.projects li:not(.tidelight) > a > img {
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.blink .lid {
+@media (hover: hover) and (pointer: fine) {
+    .projects li:not(.tidelight):has(> a:hover) > a > img {
+        transform: scale(1.045);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .projects li:not(.tidelight) > a > img {
+        transform: none !important;
+    }
+}
+/* AI CODE START */
+/* Yamper: the eyes are a soft patch over the render, so the pupils can follow
+   the pointer without changing how the 3D printed model looks at rest. */
+.yamper-art {
+    position: relative;
+    display: block;
+    width: calc(100% + 40px);
+    margin: -16px -20px 16px;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+}
+body#home .projects .yamper-art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+}
+.yamper-art .eyes, .yamper-art .blink {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.yamper-art .pupil {
+    transform: translate(calc(var(--ex, 0) * 1px), calc(var(--ey, 0) * 1px));
+}
+.yamper-art .blink {
+    fill: #0e0f11;
+    opacity: 0;
+    animation: blink 4.8s step-end infinite;
+}
+.yamper-art .blink .lid {
     fill: none;
-    stroke: #f4f4f2;
-    stroke-width: 10;
+    stroke: #f4f1ea;
+    stroke-width: 9;
+    stroke-linecap: round;
 }
 @keyframes blink {
-    0%, 48%, 52%, 100% {
+    0%, 43%, 46%, 100% {
         opacity: 0;
     }
-    45%, 49.5% {
+    44%, 45.2% {
         opacity: 1;
     }
 }
+/* AI CODE END */
 .meta {
     display: flex;
     flex-wrap: wrap;
@@ -240,7 +280,7 @@
 .buttons a:active, .profile:active .buttons > span { transform: scale(.95); }
 .buttons a:is(:hover, :focus-visible), .profile:hover .buttons > span {
     background: #ffffff;
-    color: #111113;
+    color: var(--bg);
     text-decoration: none;
 }
 .buttons svg {
@@ -269,7 +309,7 @@
 .status {
     margin: 1.2rem 0 0;
     font-size: 0.9rem;
-    color: #a1a1aa;
+    color: var(--muted);
 }
 
 /* AI CODE START */
@@ -372,11 +412,11 @@
     fill: currentColor;
 }
 .projects .tidelight > a {
+    letter-spacing: -0.02em;
     padding: 0;
     color: inherit;
     font-size: 2.2rem;
     line-height: 1.2;
-    letter-spacing: -0.02em;
 }
 .tidelight .meta {
     margin-top: 0;
@@ -398,6 +438,35 @@
 .is-day .day {
     opacity: 1;
 }
+/* Tidelight's daylight arrives as a slow sunrise from the top-right corner.
+   The mask stays fixed to the card while the scrolling tide runs inside it. */
+.tide-day {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    clip-path: circle(0% at 84% 14%);
+    transition: clip-path 1.7s cubic-bezier(0.35, 0, 0.2, 1);
+}
+.tide-day .tide {
+    z-index: auto;
+}
+.tide-day .day {
+    opacity: 1;
+    transition: none;
+}
+.tidelight.is-day .tide-day {
+    clip-path: circle(150% at 84% 14%);
+}
+.tidelight .window .day {
+    opacity: 1;
+    clip-path: circle(0% at 84% 14%);
+    transition: clip-path 1.7s cubic-bezier(0.35, 0, 0.2, 1);
+}
+.tidelight.is-day .window .day {
+    clip-path: circle(150% at 84% 14%);
+}
 .window {
     position: absolute;
     top: 50%;
@@ -406,7 +475,7 @@
     aspect-ratio: 8 / 5;
     translate: 0 -50%;
     overflow: hidden;
-    border-radius: 10px;
+    border-radius: var(--corner);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
 }
 .projects .window img {
@@ -432,8 +501,15 @@
     .projects {
         grid-template-columns: 1fr;
     }
+    .projects .yamper-art {
+        width: calc(100% + 36px);
+        margin: -18px -18px 15px;
+    }
     .projects .tidelight {
         padding: 20px;
+    }
+    body#home .projects .tidelight.is-day {
+        color: #14222a;
     }
     .window {
         position: relative;
@@ -458,9 +534,9 @@
     width: 100%;
     min-height: 48px;
     border: 0;
-    border-radius: 12px;
-    background: #1c1c20;
-    color: #e4e4e7;
+    border-radius: var(--corner);
+    background: var(--panel);
+    color: var(--text);
     font: inherit;
     font-size: 0.95rem;
     font-weight: 700;
@@ -480,7 +556,7 @@
     content: "";
     width: 7px;
     height: 7px;
-    border: solid #60a5fa;
+    border: solid var(--cheese);
     border-width: 0 2px 2px 0;
     transform: translateY(-2px) rotate(45deg);
     transition: transform 230ms ease;
@@ -492,10 +568,10 @@
     margin-top: 14px;
 }
 .more-projects > summary:hover, .more-projects > button:hover, .repo-archive > summary:hover {
-    background: #29292f;
+    background: var(--panel-up);
 }
 .more-projects > summary:focus-visible, .more-projects > button:focus-visible, .repo-archive > summary:focus-visible {
-    outline: 2px solid #60a5fa;
+    outline: 2px solid var(--cheese);
     outline-offset: 3px;
 }
 
@@ -505,7 +581,7 @@
 }
 .repo-archive-intro {
     margin: 0 4px 12px;
-    color: #a1a1aa;
+    color: var(--muted);
     font-size: .9rem;
     line-height: 1.5;
 }
@@ -514,17 +590,33 @@
     margin: 0;
     padding: 14px 16px;
     border: 1px solid #ffffff12;
-    border-radius: 12px;
-    background: #151519;
-    color: #a1a1aa;
+    border-radius: var(--corner);
+    background: var(--panel);
+    color: var(--muted);
     font-size: .9rem;
     line-height: 1.5;
 }
 .repo-archive-fallback + .repo-archive-loading {
     margin-top: 8px;
 }
+.repo-archive-loading:not([hidden]) {
+    animation: archive-loading 1.3s ease-in-out infinite alternate;
+}
+@keyframes archive-loading {
+    to { opacity: 0.55; }
+}
+.repo-archive-content:not([hidden]) .repo-archive-item {
+    animation: archive-item-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 26ms);
+}
+@keyframes archive-item-in {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+    }
+}
 .repo-archive-fallback a, .repo-archive-github a {
-    color: #8bc2ff;
+    color: var(--cheese);
 }
 .repo-archive-list {
     display: grid;
@@ -542,14 +634,14 @@
     box-sizing: border-box;
     padding: 16px 18px;
     border: 1px solid #ffffff0d;
-    border-radius: 14px;
-    background: #1c1c20;
+    border-radius: var(--corner);
+    background: var(--panel);
     box-shadow: 0 4px 16px #00000012;
     transition: background-color 160ms ease, border-color 160ms ease;
 }
 .repo-archive-item:hover {
     border-color: #ffffff1f;
-    background: #24242a;
+    background: var(--panel-up);
 }
 .repo-archive-heading {
     grid-column: 1;
@@ -559,7 +651,7 @@
     gap: 8px;
 }
 .repo-archive-name {
-    color: #f4f4f5;
+    color: var(--text);
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.35;
@@ -569,13 +661,13 @@
 .repo-archive-name::after {
     content: "↗";
     margin-left: 7px;
-    color: #8bc2ff;
+    color: var(--cheese);
     font-size: .8em;
     font-weight: 400;
 }
 .repo-archive-item:hover .repo-archive-name,
 .repo-archive-name:is(:hover, :focus-visible) {
-    color: #8bc2ff;
+    color: var(--cheese);
 }
 .repo-archive-tags {
     display: inline-flex;
@@ -587,17 +679,15 @@
     border: 1px solid #ffffff0d;
     border-radius: 6px;
     background: #ffffff08;
-    color: #b7b7c0;
+    color: var(--muted);
     font-size: .68rem;
     font-weight: 700;
-    letter-spacing: .04em;
-    text-transform: uppercase;
 }
 .repo-archive-description {
     grid-column: 1;
     max-width: 65ch;
     margin: 6px 0 0;
-    color: #b9b9c3;
+    color: var(--muted);
     font-size: .88rem;
     line-height: 1.5;
 }
@@ -611,12 +701,12 @@
     justify-content: center;
     gap: 7px;
     margin: 0;
-    color: #92929d;
+    color: var(--muted);
     font-size: .75rem;
     text-align: right;
 }
 .repo-archive-meta time {
-    color: #a1a1aa;
+    color: var(--muted);
     font-weight: 600;
 }
 .repo-archive-meta .repo-archive-visit {
@@ -637,7 +727,7 @@
 }
 .repo-archive-meta .repo-archive-visit:is(:hover, :focus-visible) {
     background: #ffffff;
-    color: #111113;
+    color: var(--bg);
 }
 .repo-archive-github {
     margin: 14px 4px 0;
@@ -658,7 +748,7 @@
 }
 .repo-archive a:focus-visible {
     border-radius: 3px;
-    outline: 2px solid #60a5fa;
+    outline: 2px solid var(--cheese);
     outline-offset: 3px;
 }
 .repo-archive [hidden] {
@@ -728,9 +818,9 @@
     aspect-ratio: 3 / 2;
     margin: 0 -20px 16px;
     border: 1px dashed #ffffff2b;
-    border-radius: 12px;
-    background: #10182b;
-    color: #bedfff;
+    border-radius: var(--corner);
+    background: var(--panel);
+    color: var(--cheese-light);
     font-size: .875rem;
     text-align: center;
 }
