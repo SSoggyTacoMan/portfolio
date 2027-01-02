@@ -1,4 +1,5 @@
 import { calm } from './shared.js';
+import { follow } from './motion.js?v=1';
 
 const videos = document.querySelectorAll('.projects video');
 let updatePrompt;
@@ -80,88 +81,67 @@ if (!calm.matches) {
     magnetic();
 }
 
-// A cool light follows the pointer across the banner while the photo eases
+// A cool light trails the pointer across the banner while the photo eases
 // a few pixels against it. Both settle back when the pointer leaves the hero.
 function heroParallax() {
     const hero = document.querySelector('.hero');
     if (!hero) return;
-    let x = 0, y = 0, tx = 0, ty = 0, frame = 0;
-    let bounds = null;
-    const measure = () => {
-        if (document.hidden || calm.matches) {
-            bounds = null;
-            return;
-        }
-        bounds = hero.getBoundingClientRect();
-    };
-    addEventListener('resize', measure, { passive: true });
-    addEventListener('scroll', measure, { passive: true });
+    let bounds = null, lit = false;
+    const forget = () => { bounds = null; };
+    addEventListener('resize', forget, { passive: true });
+    addEventListener('scroll', forget, { passive: true });
 
-    function paint() {
-        hero.style.setProperty('--hero-x', x.toFixed(3));
-        hero.style.setProperty('--hero-y', y.toFixed(3));
-    }
-    function step() {
-        frame = 0;
-        if (calm.matches || document.hidden) return;
-        const dx = tx - x, dy = ty - y;
-        if (Math.abs(dx) + Math.abs(dy) < 0.002) {
-            x = tx;
-            y = ty;
-            paint();
-            return;
+    const photo = follow({
+        rate: 0.09,
+        settle: 0.002,
+        paint(x, y) {
+            hero.style.setProperty('--hero-x', x.toFixed(3));
+            hero.style.setProperty('--hero-y', y.toFixed(3));
+        },
+        // Keep the layer until the photo is back at rest, not just until the pointer leaves.
+        done() { if (!lit) hero.classList.remove('is-parallax-active'); }
+    });
+    const light = follow({
+        rate: 0.16,
+        settle: 0.3,
+        paint(x, y) {
+            hero.style.setProperty('--mx', x.toFixed(1) + 'px');
+            hero.style.setProperty('--my', y.toFixed(1) + 'px');
         }
-        x += dx * 0.09;
-        y += dy * 0.09;
-        paint();
-        frame = requestAnimationFrame(step);
-    }
-    function wake() {
-        if (!frame && !calm.matches && !document.hidden) frame = requestAnimationFrame(step);
+    });
+    function dim() {
+        lit = false;
+        hero.style.setProperty('--glow', '0');
     }
     function rest() {
-        tx = ty = 0;
-        hero.style.setProperty('--glow', '0');
+        if (!lit) return;
+        dim();
+        photo.to(0, 0);
+    }
+    function reset() {
+        dim();
+        light.stop();
+        photo.jump(0, 0);
         hero.classList.remove('is-parallax-active');
-        wake();
     }
 
     addEventListener('pointermove', e => {
         if (e.pointerType !== 'mouse' || calm.matches) return;
-        const rect = bounds || (bounds = hero.getBoundingClientRect());
-        if (!rect.height || e.clientY < 0 || e.clientY > rect.bottom) {
-            if (hero.style.getPropertyValue('--glow') !== '0') rest();
-            return;
-        }
-        const ny = (e.clientY - rect.top) / rect.height;
+        const rect = bounds ||= hero.getBoundingClientRect();
+        if (!rect.height || e.clientY < 0 || e.clientY > rect.bottom) return rest();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        // Fade in under the pointer instead of sweeping over from the last spot.
+        if (lit) light.to(x, y);
+        else light.jump(x, y);
+        lit = true;
         hero.classList.add('is-parallax-active');
-        hero.style.setProperty('--mx', (e.clientX / innerWidth * 100).toFixed(1) + '%');
-        hero.style.setProperty('--my', (Math.max(0, Math.min(1, ny)) * 100).toFixed(1) + '%');
         hero.style.setProperty('--glow', '1');
-        tx = Math.max(-1, Math.min(1, (e.clientX / innerWidth - 0.5) * 2));
-        ty = Math.max(-1, Math.min(1, (ny - 0.5) * 2));
-        wake();
+        const lean = value => Math.max(-1, Math.min(1, (value - 0.5) * 2));
+        photo.to(lean(x / rect.width), lean(y / rect.height));
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', rest);
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) { bounds = null; wake(); return; }
-        cancelAnimationFrame(frame);
-        frame = 0;
-        x = y = tx = ty = 0;
-        hero.classList.remove('is-parallax-active');
-        paint();
-    });
-    calm.addEventListener('change', () => {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        bounds = null;
-        if (calm.matches) {
-            x = y = tx = ty = 0;
-            hero.style.setProperty('--glow', '0');
-            hero.classList.remove('is-parallax-active');
-            paint();
-        }
-    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+    calm.addEventListener('change', () => { if (calm.matches) reset(); });
 }
 
 // Hovering the name sends a little wave through the letters once the intro
@@ -202,50 +182,31 @@ function yamperEyes() {
     const card = art?.closest('li');
     if (!eyes || !card) return;
     const glances = [[-5.6, 1.2], [5.2, -0.6], [-1.8, 4.6], [3.4, 3.8], [0, -1.4], [0, 0]];
-    let x = 0, y = 0, tx = 0, ty = 0, frame = 0, inView = true, hovering = false, glance = 0, glanceTimer;
-
-    function paint() {
-        eyes.style.setProperty('--ex', x.toFixed(2));
-        eyes.style.setProperty('--ey', y.toFixed(2));
-    }
-    function scheduleGlance(delay) {
+    let inView = true, hovering = false, glance = 0, glanceTimer;
+    const gaze = follow({
+        rate: 0.12,
+        settle: 0.015,
+        running: () => inView,
+        paint(x, y) {
+            eyes.style.setProperty('--ex', x.toFixed(2));
+            eyes.style.setProperty('--ey', y.toFixed(2));
+        },
+        done: scheduleGlance
+    });
+    function scheduleGlance() {
         clearTimeout(glanceTimer);
-        if (!inView || document.hidden || calm.matches || hovering) return;
+        if (hovering) return;
         glanceTimer = setTimeout(() => {
-            if (!inView || document.hidden || calm.matches || hovering) return;
-            const [gx, gy] = glances[glance++ % glances.length];
-            tx = gx + (Math.random() - 0.5) * 0.8;
-            ty = gy + (Math.random() - 0.5) * 0.8;
-            wake();
-        }, delay ?? 1900 + Math.random() * 1800);
-    }
-    function step() {
-        frame = 0;
-        if (!inView || document.hidden || calm.matches) return;
-        const dx = tx - x, dy = ty - y;
-        if (Math.abs(dx) + Math.abs(dy) > 0.015) {
-            x += dx * 0.12;
-            y += dy * 0.12;
-            paint();
-            frame = requestAnimationFrame(step);
-            return;
-        }
-        x = tx;
-        y = ty;
-        paint();
-        if (!hovering) scheduleGlance();
-    }
-    function wake() {
-        if (!frame && inView && !document.hidden && !calm.matches) frame = requestAnimationFrame(step);
+            if (hovering) return;
+            const [x, y] = glances[glance++ % glances.length];
+            const drift = () => (Math.random() - 0.5) * 0.8;
+            gaze.to(x + drift(), y + drift());
+        }, 1900 + Math.random() * 1800);
     }
     function stop(reset = true) {
-        cancelAnimationFrame(frame);
         clearTimeout(glanceTimer);
-        frame = 0;
-        if (reset) {
-            x = y = tx = ty = 0;
-            paint();
-        }
+        if (reset) gaze.jump(0, 0);
+        else gaze.stop();
     }
 
     card.addEventListener('pointermove', e => {
@@ -258,27 +219,24 @@ function yamperEyes() {
         let ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2.4;
         const length = Math.hypot(nx, ny);
         if (length > 1) { nx /= length; ny /= length; }
-        tx = nx * 6.4;
-        ty = ny * 5.6;
-        wake();
+        gaze.to(nx * 6.4, ny * 5.6);
     });
     card.addEventListener('pointerleave', e => {
         if (e.pointerType === 'touch') return;
         hovering = false;
-        tx = ty = 0;
-        wake();
+        gaze.to(0, 0);
     });
     new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
-        if (inView) wake(); else stop();
+        if (inView) gaze.wake(); else stop();
     }).observe(art);
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) stop(false); else wake();
+        if (document.hidden) stop(false); else gaze.wake();
     });
     calm.addEventListener('change', () => {
-        if (calm.matches) { hovering = false; stop(); } else wake();
+        if (calm.matches) { hovering = false; stop(); } else gaze.wake();
     });
-    wake();
+    gaze.wake();
 }
 
 // Project cards lean a couple of degrees toward the pointer, with a soft
@@ -286,42 +244,22 @@ function yamperEyes() {
 function cardTilt() {
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
     for (const card of document.querySelectorAll('.projects li:not(.tidelight)')) {
-        let tx = 0, ty = 0, x = 0, y = 0, frame = 0, hover = false;
-
-        function paint() {
-            card.style.setProperty('--rx', x.toFixed(2) + 'deg');
-            card.style.setProperty('--ry', y.toFixed(2) + 'deg');
-        }
+        let hover = false;
+        // The highlight keeps its last position: clearing it here would make it
+        // jump to the middle while it is still fading out.
+        const tilt = follow({
+            rate: 0.16,
+            settle: 0.015,
+            paint(x, y) {
+                card.style.setProperty('--rx', x.toFixed(2) + 'deg');
+                card.style.setProperty('--ry', y.toFixed(2) + 'deg');
+            },
+            done() { if (!hover) card.classList.remove('tilting'); }
+        });
         function reset() {
-            cancelAnimationFrame(frame);
-            frame = 0;
             hover = false;
-            x = y = tx = ty = 0;
-            paint();
-            card.style.removeProperty('--mx');
-            card.style.removeProperty('--my');
+            tilt.jump(0, 0);
             card.classList.remove('tilting');
-        }
-        function step() {
-            frame = 0;
-            if (calm.matches) { reset(); return; }
-            x += (tx - x) * 0.16;
-            y += (ty - y) * 0.16;
-            const settled = Math.abs(tx - x) + Math.abs(ty - y) < 0.015;
-            if (settled) {
-                x = tx;
-                y = ty;
-                if (!hover) {
-                    card.style.removeProperty('--mx');
-                    card.style.removeProperty('--my');
-                    card.classList.remove('tilting');
-                }
-            }
-            paint();
-            if (!settled) frame = requestAnimationFrame(step);
-        }
-        function wake() {
-            if (!frame && !calm.matches) frame = requestAnimationFrame(step);
         }
 
         card.addEventListener('pointermove', e => {
@@ -334,15 +272,12 @@ function cardTilt() {
             card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
             hover = true;
             card.classList.add('tilting');
-            tx = (py - 0.5) * 4.4;
-            ty = -(px - 0.5) * 5.2;
-            wake();
+            tilt.to((py - 0.5) * 4.4, -(px - 0.5) * 5.2);
         });
         card.addEventListener('pointerleave', e => {
             if (e.pointerType !== 'mouse') return;
             hover = false;
-            tx = ty = 0;
-            wake();
+            tilt.to(0, 0);
         });
         card.addEventListener('pointercancel', reset);
         calm.addEventListener('change', () => { if (calm.matches) reset(); });
@@ -383,51 +318,29 @@ function photoLens() {
 function magnetic() {
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
     for (const target of document.querySelectorAll('.stats-page-link, .profile')) {
-        let x = 0, y = 0, tx = 0, ty = 0, frame = 0;
-
-        function paint() {
-            target.style.setProperty('--mag-x', x.toFixed(2) + 'px');
-            target.style.setProperty('--mag-y', y.toFixed(2) + 'px');
-        }
-        function reset() {
-            cancelAnimationFrame(frame);
-            frame = 0;
-            x = y = tx = ty = 0;
-            target.style.removeProperty('--mag-x');
-            target.style.removeProperty('--mag-y');
-        }
-        function step() {
-            frame = 0;
-            if (calm.matches) { reset(); return; }
-            const dx = tx - x, dy = ty - y;
-            if (Math.abs(dx) + Math.abs(dy) < 0.025) {
-                x = tx;
-                y = ty;
-                paint();
-                return;
+        const pull = follow({
+            rate: 0.18,
+            settle: 0.025,
+            paint(x, y) {
+                target.style.setProperty('--mag-x', x.toFixed(2) + 'px');
+                target.style.setProperty('--mag-y', y.toFixed(2) + 'px');
             }
-            x += dx * 0.18;
-            y += dy * 0.18;
-            paint();
-            frame = requestAnimationFrame(step);
-        }
-        function wake() {
-            if (!frame && !calm.matches) frame = requestAnimationFrame(step);
-        }
+        });
+        const reset = () => pull.jump(0, 0);
 
         target.addEventListener('pointermove', e => {
             if (e.pointerType !== 'mouse' || calm.matches || !fine.matches) return;
             const rect = target.getBoundingClientRect();
             if (!rect.width || !rect.height) return;
             const clamp = (value, max) => Math.max(-max, Math.min(max, value));
-            tx = clamp((e.clientX - rect.left - rect.width / 2) * 0.22, 4.5);
-            ty = clamp((e.clientY - rect.top - rect.height / 2) * 0.28, 3.5);
-            wake();
+            pull.to(
+                clamp((e.clientX - rect.left - rect.width / 2) * 0.22, 4.5),
+                clamp((e.clientY - rect.top - rect.height / 2) * 0.28, 3.5)
+            );
         });
         target.addEventListener('pointerleave', e => {
             if (e.pointerType !== 'mouse') return;
-            tx = ty = 0;
-            wake();
+            pull.to(0, 0);
         });
         target.addEventListener('pointercancel', reset);
         calm.addEventListener('change', () => { if (calm.matches) reset(); });

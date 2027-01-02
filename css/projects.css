@@ -638,7 +638,7 @@ body#home .projects .yamper-art img {
 }
 .repo-archive-content:not([hidden]) .repo-archive-item {
     animation: archive-item-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(var(--i, 0) * 26ms);
+    animation-delay: calc(min(var(--i, 0), 8) * 26ms);
 }
 @keyframes archive-item-in {
     from {

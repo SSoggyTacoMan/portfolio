@@ -109,10 +109,13 @@ const collapse = el('button', '', 'show less');
 collapse.type = 'button';
 collapse.addEventListener('click', () => {
     const top = collapse.getBoundingClientRect().top;
+    // Collapse in one step here; animating would fight the scroll correction.
+    moreProjects.classList.add('snap');
     moreProjects.open = false;
     summary.focus({ preventScroll: true });
     // Keep the toggle under the same finger after removing eight cards.
     window.scrollBy(0, summary.getBoundingClientRect().top - top);
+    requestAnimationFrame(() => moreProjects.classList.remove('snap'));
 });
 moreProjects.append(collapse);
 
@@ -121,8 +124,8 @@ moreProjects.append(collapse);
 const repoArchive = document.querySelector('.repo-archive');
 if (repoArchive) {
     let archiveRequest;
-    repoArchive.addEventListener('toggle', () => {
-        if (!repoArchive.open || archiveRequest) return;
+    const loadArchive = () => {
+        if (archiveRequest) return;
         const loading = repoArchive.querySelector('.repo-archive-loading');
         if (loading) loading.hidden = false;
         repoArchive.setAttribute('aria-busy', 'true');
@@ -133,7 +136,14 @@ if (repoArchive) {
                 if (loading) loading.hidden = true;
                 repoArchive.setAttribute('aria-busy', 'false');
             });
-    });
+    };
+    // Start on intent, so the panel opens at its full height instead of
+    // growing a second time when the list arrives.
+    const archiveSummary = repoArchive.querySelector('summary');
+    for (const type of ['pointerenter', 'pointerdown', 'focus']) {
+        archiveSummary.addEventListener(type, loadArchive, { passive: true });
+    }
+    repoArchive.addEventListener('toggle', () => { if (repoArchive.open) loadArchive(); });
 }
 
 const nav = document.querySelector('.floating');
@@ -143,14 +153,14 @@ const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
 const navSections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
 let previousY = 0, scrollFrame = null, currentSection = '';
 
-// A soft pill glides between the nav links as the active section changes.
+// A soft pill glides to the link being pointed at, then back to the active section.
 const navMarker = el('span', 'nav-marker');
 navMarker.setAttribute('aria-hidden', 'true');
 nav.prepend(navMarker);
-let markerFrame = 0;
+let markerFrame = 0, pointedLink = null;
 function placeNavMarker(instant = false) {
     markerFrame = 0;
-    const link = navLinks.find(link => link.hash === '#' + currentSection);
+    const link = pointedLink || navLinks.find(link => link.hash === '#' + currentSection);
     if (!link?.offsetWidth) {
         navMarker.classList.remove('ready');
         return;
@@ -162,6 +172,17 @@ function placeNavMarker(instant = false) {
     navMarker.classList.add('ready');
     if (instant || first) requestAnimationFrame(() => navMarker.style.removeProperty('transition'));
 }
+
+function pointAt(link) {
+    if (link === pointedLink) return;
+    pointedLink = link;
+    if (!markerFrame) markerFrame = requestAnimationFrame(() => placeNavMarker());
+}
+nav.addEventListener('pointerover', e => {
+    const link = e.target.closest('a');
+    if (e.pointerType === 'mouse' && link) pointAt(link);
+});
+nav.addEventListener('pointerleave', () => pointAt(null));
 
 function updateCurrentSection() {
     let id = navSections[0]?.id || '';
@@ -185,13 +206,13 @@ function followScroll() {
         if (progress && progressQuery.matches) {
             const max = document.documentElement.scrollHeight - innerHeight;
             const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-            document.documentElement.style.setProperty('--scroll-progress', ratio.toFixed(4));
+            progress.style.setProperty('--scroll-progress', ratio.toFixed(4));
             progress.classList.toggle('visible', y > 60);
         } else if (progress?.classList.contains('visible')) {
             // The bar is mobile-only; don't leave desktop scroll frames doing
             // style work for an element that cannot be seen.
             progress.classList.remove('visible');
-            document.documentElement.style.removeProperty('--scroll-progress');
+            progress.style.removeProperty('--scroll-progress');
         }
         if (Math.abs(y - previousY) < 10 && y > 0) return;
         nav.classList.toggle('scrolled', y > 80);

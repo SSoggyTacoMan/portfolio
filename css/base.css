@@ -33,17 +33,25 @@ body {
     animation: settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .hero.is-parallax-active img {
-    will-change: transform;
+    will-change: translate;
 }
+/* The light is its own layer, so following the pointer never repaints the banner. */
 .hero::before {
     content: "";
     position: absolute;
-    inset: 0;
+    top: -440px;
+    left: -440px;
+    width: 880px;
+    height: 880px;
     z-index: 1;
     pointer-events: none;
-    background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 34%), rgba(160, 206, 255, 0.2), transparent 68%);
+    background: radial-gradient(closest-side, rgba(160, 206, 255, 0.2), transparent 68%);
+    translate: var(--mx, 50vw) var(--my, 150px);
     opacity: var(--glow, 0);
     transition: opacity 0.45s ease;
+}
+.hero.is-parallax-active::before {
+    will-change: translate, opacity;
 }
 .hero::after {
     content: "";
@@ -615,31 +623,30 @@ ul {
     }
 }
 
-/* Disclosure panels open with a soft height reveal; closing stays instant so
-   the existing scroll compensation under "show less" still lands exactly. */
+/* Disclosure panels glide open and shut. "show less" adds .snap to close at
+   once, so its scroll compensation still lands exactly. */
 @supports selector(::details-content) {
     .more-projects, .repo-archive, #changes {
         interpolate-size: allow-keywords;
     }
-    .more-projects::details-content,
-    .repo-archive::details-content,
-    #changes::details-content {
+    :is(.more-projects, .repo-archive, #changes)::details-content {
         block-size: 0;
         overflow: clip;
-        overflow-clip-margin: 24px;
         opacity: 0;
+        transition: block-size 0.36s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.22s ease, content-visibility 0.36s allow-discrete;
     }
-    .more-projects[open]::details-content,
-    .repo-archive[open]::details-content,
-    #changes[open]::details-content {
+    /* Clip only while moving, so focus rings and card shadows are never cut off. */
+    :is(.more-projects, .repo-archive, #changes)[open]::details-content {
         block-size: auto;
+        overflow: visible;
         opacity: 1;
-        transition: block-size 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, content-visibility 0.52s allow-discrete;
+        transition: block-size 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, content-visibility 0.52s allow-discrete, overflow 0s 0.52s allow-discrete;
+    }
+    .more-projects.snap::details-content {
+        transition: none;
     }
     @media (prefers-reduced-motion: reduce) {
-        .more-projects[open]::details-content,
-        .repo-archive[open]::details-content,
-        #changes[open]::details-content {
+        :is(.more-projects, .repo-archive, #changes)::details-content {
             transition: none !important;
         }
     }
