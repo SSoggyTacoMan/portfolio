@@ -1,4 +1,3 @@
-// AI CODE START
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Element } from './animation-element.mjs';
@@ -279,4 +278,3 @@ test('reduced motion bypasses transitions and directional animation', () => {
     assert.equal(transitions, 0);
     assert.equal(viewer.open, false);
 });
-// AI CODE END

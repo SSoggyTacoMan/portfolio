@@ -66,6 +66,7 @@ updateClock();
 compare.disabled = typeof times.showPopover !== 'function';
 document.addEventListener('visibilitychange', updateClock);
 
+/* AI CODE END */
 async function updateFooter() {
     try {
         const res = await fetch('https://api.github.com/repos/SSoggyTacoMan/portfolio/commits?sha=main&per_page=5');
@@ -138,4 +139,3 @@ function followScroll() {
 }
 addEventListener('scroll', followScroll, { passive: true });
 followScroll();
-/* AI CODE END */

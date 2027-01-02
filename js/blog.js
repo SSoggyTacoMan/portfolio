@@ -1,4 +1,3 @@
-// AI CODE START
 import { el, calm } from './shared.js';
 
 const main = document.querySelector('main');
@@ -17,6 +16,7 @@ async function posts() {
     return files.map(item => item.name ?? item).filter(name => valid.test(name)).sort().reverse();
 }
 
+// AI CODE START
 async function render(turn) {
     // Keep links from the original RSS feed working after the post rename.
     const slug = location.hash.slice(1);
@@ -67,6 +67,7 @@ async function render(turn) {
     }
     if (!calm.matches) main.animate([{ opacity: 0, transform: 'translateX(10px)' }, { opacity: 1, transform: 'none' }], { duration: 230 });
 }
+// AI CODE END
 function navigate() {
     const turn = ++version;
     render(turn).catch(() => {
@@ -76,4 +77,3 @@ function navigate() {
 }
 addEventListener('hashchange', navigate);
 navigate();
-// AI CODE END

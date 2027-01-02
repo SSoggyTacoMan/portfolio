@@ -1,4 +1,3 @@
-// AI CODE START
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { landscapes, portraits, photoPages, extraPhotos, settings } from '../js/photos.js';
@@ -42,4 +41,3 @@ test('photo and Unsplash IDs are unique', () => {
     assert.deepEqual(duplicates([...galleryIds, ...extraIds]), []);
     assert.deepEqual(duplicates(unsplashIds), []);
 });
-// AI CODE END

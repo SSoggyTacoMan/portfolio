@@ -1,4 +1,3 @@
-// AI CODE START
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -47,4 +46,3 @@ test('previews keep each page intact and cycle through photos with matching alt 
     assert.deepEqual(seen, new Map(landscapes));
     assert.equal(GET(new Request('https://maarenaurich.com/')).status, 200);
 });
-// AI CODE END

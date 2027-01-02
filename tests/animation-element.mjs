@@ -1,4 +1,3 @@
-// AI CODE START
 // Animation tests inspect raw child values and manually complete each animation.
 export class Element {
     constructor(tag = 'div') {
@@ -81,4 +80,3 @@ export class Element {
     closest() { return this.host ?? null; }
     querySelectorAll(selector) { return this.photoList?.[selector] ?? []; }
 }
-// AI CODE END

@@ -1,4 +1,3 @@
-// AI CODE START
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -867,4 +866,3 @@ test('live requests time out after ten seconds and retain polling', async () => 
     assert.equal(env.status.hidden, true);
     assert.deepEqual(env.pendingDelays(), [30000]);
 });
-// AI CODE END

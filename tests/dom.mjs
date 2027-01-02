@@ -1,4 +1,3 @@
-// AI CODE START
 // Minimal DOM for page tests. Each test file runs in its own Node process.
 export class El {
     constructor(tag = 'div') {
@@ -245,4 +244,3 @@ export function installPhotoDom() {
     };
     return { root, mediaQueries, observers };
 }
-// AI CODE END

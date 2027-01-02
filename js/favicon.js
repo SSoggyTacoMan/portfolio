@@ -1,4 +1,3 @@
-// AI CODE START
 // Both polls update the same link. Removing it restores the static taco.
 const icon = document.createElement('link');
 icon.rel = 'icon';
@@ -16,6 +15,7 @@ function showCurrentTaco(href) {
     }
 }
 
+// AI CODE START
 export function updateFavicon(changes) {
     const { coding, listening } = Object.assign(activity, changes);
     if (!coding && !listening) {

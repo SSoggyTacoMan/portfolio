@@ -1,4 +1,3 @@
-// AI CODE START
 import { readFileSync } from 'node:fs';
 import { landscapes } from '../js/photos.js';
 
@@ -29,4 +28,3 @@ export function GET(request) {
 export function HEAD() {
     return new Response(null, { headers });
 }
-// AI CODE END

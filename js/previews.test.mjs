@@ -1,4 +1,3 @@
-// AI CODE START
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -234,4 +233,3 @@ test('inline preview interaction regressions', async t => {
         assert.equal(body.children[0].classList.contains('open'), false);
     });
 });
-// AI CODE END

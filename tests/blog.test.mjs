@@ -1,4 +1,3 @@
-// AI CODE START
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -84,4 +83,3 @@ for (const file of [
             assert.rejects(access(join(cwd, path)), { code: 'ENOENT' })));
     });
 }
-// AI CODE END

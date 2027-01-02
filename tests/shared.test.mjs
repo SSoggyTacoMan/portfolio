@@ -1,4 +1,3 @@
-// AI CODE START
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Element } from './animation-element.mjs';
@@ -146,4 +145,3 @@ test('countUp uses the count dataset and starts from zero', () => {
     assert.equal(value.children[0], '2,500');
     assert.equal(value.animations[0].frames[0].transform, 'translateY(70%)');
 });
-// AI CODE END

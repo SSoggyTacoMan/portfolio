@@ -18,6 +18,7 @@
 }
 /* AI CODE START */
 .site-nav a { position: relative; color: #dddde5; }
+/* AI CODE END */
 .site-nav a::after {
     content: "";
     position: absolute;
@@ -194,4 +195,3 @@ body.blog { max-width: 680px; }
     .byline small::before { content: none; }
     .byline small { flex-basis: 100%; }
 }
-/* AI CODE END */

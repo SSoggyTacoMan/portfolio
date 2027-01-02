@@ -1,9 +1,9 @@
-// AI CODE START
 const amsterdam = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Amsterdam', hourCycle: 'h23',
     year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'
 });
 
+// AI CODE START
 export function timeDifference(now) {
     // Compare wall clocks on the same UTC scale, including the date across midnight.
     const date = new Date(now);

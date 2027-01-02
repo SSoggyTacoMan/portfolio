@@ -45,4 +45,4 @@ python3 tests/site.py
 
 GitHub Actions uses Node.js 24 for the tests. the Python script checks local links, icons, the RSS feed and the sitemap.
 
-note: i used AI for all kinds of various stuff, but the majority is made by me. the parts AI helped with are marked with /* AI CODE START */ and /* AI CODE END */ in the files. its not a perfect audit, just a rough idea of what came from where :D
+note: i used AI for all kinds of various stuff, but most of the site is made by me. i marked some of the places AI helped with using /* AI CODE START */ and /* AI CODE END */, mostly the bigger newer pieces. its not a complete audit or anything, just a rough idea of what came from where :D

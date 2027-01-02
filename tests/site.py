@@ -1,4 +1,3 @@
-# AI CODE START
 """Check static links against the local checkout, including SVG sprite IDs."""
 from html.parser import HTMLParser
 from pathlib import Path
@@ -60,4 +59,3 @@ if expected != locations:
 if errors:
     raise SystemExit("\n".join(errors))
 print(f"Checked {len(pages)} pages, RSS and sitemap")
-# AI CODE END

@@ -1,4 +1,3 @@
-// AI CODE START
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { El, installPhotoDom } from './dom.mjs';
@@ -214,4 +213,3 @@ test('clicking a tile opens that image in the viewer', () => {
     viewer.children[2].children[2].fire('click'); // close button
     assert.equal(viewer.open, false);
 });
-// AI CODE END

@@ -1,4 +1,3 @@
-// AI CODE START
 // Curated from the public GitHub repos: featured projects and their duplicate
 // components, empty placeholders, identical mirrors, and unchanged forks are omitted.
 // This module is imported only when the homepage archive is first opened.
@@ -115,6 +114,7 @@ export const archiveProjects = [
     },
 ];
 
+// AI CODE START
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const githubUrl = 'https://github.com/SSoggyTacoMan?tab=repositories';
 

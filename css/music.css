@@ -1145,6 +1145,7 @@ body.genre-sheet-open { overflow: hidden; }
     .genre-tracks > div { min-height: 34px; }
 }
 
+/* AI CODE END */
 .music-tools {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -1361,6 +1362,7 @@ body.genre-sheet-open { overflow: hidden; }
 #history-list li.is-previewing b { color: #91c6ff; }
 #history-list small, #history-list time { color: #afafb9; font-size: .82rem; }
 #history-list time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* AI CODE START */
 .preview-track {
     position: absolute;
     inset: auto 0 0;
@@ -1557,6 +1559,7 @@ button.cover-action[data-paused=true] .icon-play { opacity: 1; transform: transl
     .songs .cover-action, .songs .cover-action img { width: 44px; height: 44px; }
 }
 
+/* AI CODE END */
 /* A miniature version of the record sleeve on the first slide. */
 .preview-dock {
     position: fixed;
@@ -1716,4 +1719,3 @@ button.cover-action[data-paused=true] .icon-play { opacity: 1; transform: transl
         animation: none !important;
     }
 }
-/* AI CODE END */

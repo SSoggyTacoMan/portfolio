@@ -1,4 +1,3 @@
-/* AI CODE START */
 import { coverAction, stopPreviewWithin } from './previews.js?v=37';
 import { updateFavicon } from './favicon.js';
 import { calm, countUp, el, rollTo } from './shared.js';
@@ -12,6 +11,7 @@ const npLabel = document.getElementById('np-label');
 const npSong = document.getElementById('np-song');
 const npArtist = document.getElementById('np-artist');
 
+/* AI CODE START */
 // Shrink the cover to a few pixels and stretch it back out. The blur is painted
 // once; CSS animates the resulting canvas without a live filter or frame loop.
 function paintBackground(canvas, url) {
@@ -58,6 +58,7 @@ function drawBackground(canvas, cover) {
     setArtwork(canvas, cover);
 }
 
+/* AI CODE END */
 // Mix the same thumbnails already shown on the artists slide, once per range.
 async function mixArtists(rows) {
     const images = [...rows.querySelectorAll('img')];
@@ -542,6 +543,7 @@ function topList(items) {
     }));
 }
 
+/* AI CODE START */
 let genreOverlay, genreSheet, genreList, genreTrigger, genreOnPick;
 
 function ensureGenreMenu() {
@@ -789,6 +791,7 @@ function genreExplorer(genres, tracks) {
     return el('div', 'genre-explorer', trigger, detail);
 }
 
+/* AI CODE END */
 const historyToggle = document.getElementById('history-toggle');
 const historyPanel = document.getElementById('history-panel');
 const historyList = document.getElementById('history-list');
@@ -926,6 +929,7 @@ const periodStatus = el('span', 'period-status');
 periodStatus.setAttribute('role', 'status');
 music.append(periodStatus);
 
+/* AI CODE START */
 async function changePeriod(range, initial = false) {
     closeGenreMenu(true);
     periodStatus.textContent = '';
@@ -975,9 +979,9 @@ async function changePeriod(range, initial = false) {
     }
 }
 
+/* AI CODE END */
 music.classList.add('loading');
 Promise.allSettled([changePeriod(selected, true), updateNowPlaying()]).then(() => music.classList.remove('loading'));
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) updateNowPlaying().catch(() => {});
 });
-/* AI CODE END */

@@ -1,4 +1,3 @@
-// AI CODE START
 import { calm } from './shared.js';
 
 const player = new Audio();
@@ -66,6 +65,7 @@ const fmtTime = sec => {
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
 
+// AI CODE START
 function ensureDock() {
     if (dock) return dock;
     if (!document.body?.append) return null;
@@ -226,6 +226,7 @@ function hideDock() {
     lastTimeText = '';
 }
 
+// AI CODE END
 function updateTimeReadout() {
     if (!dockTime) return;
     const loading = dock?.dataset.state === 'loading';
@@ -478,6 +479,7 @@ document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop(false);
 });
 
+// AI CODE START
 const safeUrl = url => typeof url === 'string' && url.startsWith('https://');
 const normalize = s => (s || '').toLowerCase().normalize('NFKD').replace(/\p{M}+/gu, '').replace(/[^\p{L}\p{N}]+/gu, '');
 function stripParens(s = '') {
@@ -653,6 +655,7 @@ async function playWithFallback(track, action, mine) {
     }
 }
 
+// AI CODE END
 function makeBadge(markup) {
     const badge = document.createElement('span');
     badge.className = 'cover-badge';
@@ -661,6 +664,7 @@ function makeBadge(markup) {
     return badge;
 }
 
+// AI CODE START
 export function coverAction(track) {
     const key = trackKey(track);
     const cached = previewCache.get(key);
@@ -718,7 +722,7 @@ export function coverAction(track) {
     return button;
 }
 
+// AI CODE END
 export function stopPreviewWithin(container) {
     if (active && container.contains(active)) stop(true);
 }
-// AI CODE END

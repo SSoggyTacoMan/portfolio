@@ -1,4 +1,3 @@
-// AI CODE START
 import { calm, el } from './shared.js';
 import { landscapes, portraits, extraPhotos, photoPages } from './photos.js?v=4';
 import { openPhoto } from './viewer.js?v=10';
@@ -15,6 +14,7 @@ const picker = el('select', 'album-picker');
 picker.setAttribute('aria-label', 'Photo album');
 const tiles = new Map();
 
+// AI CODE START
 // Only animate tiles near the viewport. Keep the rest out of the animation queue.
 const reveal = new IntersectionObserver(entries => {
     let order = 0;
@@ -60,6 +60,7 @@ function show(which) {
     }
 }
 
+// AI CODE END
 for (const place of ['all', ...Object.keys(places)]) {
     picker.add(new Option(place === 'all' ? 'all photos' : place, place));
     if (place === 'all') continue;
@@ -79,4 +80,3 @@ toggle.onclick = () => {
 picker.onchange = () => show(picker.value);
 filters.append(picker, toggle);
 show('all');
-// AI CODE END

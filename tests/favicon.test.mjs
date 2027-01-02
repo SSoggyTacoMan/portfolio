@@ -1,4 +1,3 @@
-// AI CODE START
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -67,4 +66,3 @@ test('only current playback adds a note, independently of live coding', async ()
     assert.equal(requests.length, 4);
     assert.ok(requests.every(url => url.endsWith('/streams/current')));
 });
-// AI CODE END

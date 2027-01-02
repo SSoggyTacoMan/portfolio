@@ -1,4 +1,3 @@
-/* AI CODE START */
 import { calm, el } from './shared.js';
 import { photoPages, settings } from './photos.js?v=4';
 
@@ -46,6 +45,7 @@ function full(img) {
     return img.src.split('?')[0] + '?w=' + size + '&h=' + size + '&fit=max&auto=format&q=75';
 }
 
+/* AI CODE START */
 // the clicked photo grows into the big one, and shrinks back when you close it
 function morph(from, change) {
     if (!from || !document.startViewTransition || calm.matches) return change();
@@ -106,6 +106,7 @@ export function openPhoto(img, direction = 0) {
         highRes.src = original;
     });
 }
+/* AI CODE END */
 function closePhoto() {
     const img = photo;
     photo = null;
@@ -136,4 +137,3 @@ function step(by) {
     const photos = [...grid.querySelectorAll('img')];
     openPhoto(photos[(photos.indexOf(photo) + by + photos.length) % photos.length], by);
 }
-/* AI CODE END */

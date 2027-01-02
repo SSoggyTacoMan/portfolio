@@ -1,4 +1,3 @@
-/* AI CODE START */
 import { calm, el } from './shared.js';
 import { landscapes, portraits, photoPages } from './photos.js?v=4';
 
@@ -85,6 +84,7 @@ function initialLayout() {
 initialLayout();
 phone.addEventListener('change', initialLayout);
 
+/* AI CODE START */
 function moveFeature() {
     if (grid.matches(':active') || grid.querySelector('button:hover')) return;
     const choices = features().filter(tile => visibleSlots.has(tile) && !tile.matches('.big') && tile.firstElementChild.naturalWidth);
@@ -159,6 +159,7 @@ async function shufflePhotos() {
     }
 }
 
+/* AI CODE END */
 let shuffleTimer;
 const slotObserver = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
@@ -180,4 +181,3 @@ for (const img of photos) {
     slotObserver.observe(slot);
     slot.addEventListener('click', () => openPhoto(slot.firstElementChild));
 }
-/* AI CODE END */
