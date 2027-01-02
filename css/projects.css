@@ -592,12 +592,154 @@ body#home .projects .yamper-art img {
     transition: background 180ms;
 }
 .more-projects > summary::-webkit-details-marker,
-.repo-archive > summary::-webkit-details-marker,
-.more-projects:not([open]) > summary span:last-child,
-.more-projects[open] > summary span:first-child,
-.repo-archive:not([open]) > summary span:last-child,
-.repo-archive[open] > summary span:first-child {
+.repo-archive > summary::-webkit-details-marker {
     display: none;
+}
+
+/* Both labels share one spot and roll past each other when toggled. */
+.toggle-label {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    overflow-y: clip;
+    interpolate-size: allow-keywords;
+}
+.toggle-label > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, width 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s;
+}
+details:not([open]) > summary .toggle-label > span:last-child,
+details[open] > summary .toggle-label > span:first-child {
+    width: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(100%);
+}
+details[open] > summary .toggle-label > span:first-child {
+    transform: translateY(-100%);
+}
+
+/* A small hand of project cards: fans out on hover, gets dealt on open. */
+.toggle-hand {
+    --spread: 7px;
+    --tilt: 4deg;
+    display: grid;
+    width: 54px;
+    height: 20px;
+    justify-content: center;
+    pointer-events: none;
+    transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1), margin 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Give the space back once the hand is dealt, so the label sits in the middle. */
+.more-projects[open] > summary .toggle-hand {
+    width: 0;
+    margin-right: -12px;
+}
+.toggle-hand img {
+    --at: calc(var(--n) - 1.5);
+    grid-area: 1 / 1;
+    width: 30px;
+    height: 20px;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px #ffffff24, 0 3px 8px #0008;
+    transform-origin: 50% 160%;
+    transform: translateX(calc(var(--at) * var(--spread))) rotate(calc(var(--at) * var(--tilt)));
+    transition: transform 0.46s cubic-bezier(0.22, 1.32, 0.36, 1) calc(var(--n) * 24ms), opacity 0.2s ease calc(var(--n) * 24ms);
+}
+.toggle-hand img:nth-child(1) { --n: 0; }
+.toggle-hand img:nth-child(2) { --n: 1; }
+.toggle-hand img:nth-child(3) { --n: 2; }
+.toggle-hand img:nth-child(4) { --n: 3; }
+.more-projects:not([open]) > summary:active .toggle-hand {
+    --spread: 12px;
+    --tilt: 9deg;
+}
+.more-projects[open] > summary .toggle-hand img {
+    opacity: 0;
+    transform: translateY(34px) scale(0.5) rotate(calc(var(--at) * -14deg));
+    transition-duration: 0.3s, 0.2s;
+    transition-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4), ease-in;
+}
+
+/* A commit graph that grows a new branch on hover. */
+.toggle-branch {
+    flex: none;
+    width: 54px;
+    height: 24px;
+    overflow: visible;
+    fill: #8a8a96;
+    stroke: #55555f;
+    stroke-width: 2;
+    stroke-linecap: round;
+    /* The trunk rests level with the label and dips to make room for the branch. */
+    transform: translateY(-6px);
+    transition: transform 0.4s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+.repo-archive[open] .toggle-branch,
+.repo-archive > summary:is(:active, :focus-visible) .toggle-branch {
+    transform: none;
+}
+.toggle-branch path {
+    fill: none;
+}
+.toggle-branch circle {
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.36s cubic-bezier(0.22, 1.6, 0.36, 1), fill 0.24s ease;
+}
+.toggle-branch .twig {
+    stroke: #60a5fa;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.1;
+    transition: stroke-dashoffset 0.34s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.toggle-branch .new {
+    fill: #8bc2ff;
+    transform: scale(0);
+}
+.repo-archive[open] .toggle-branch .twig,
+.repo-archive > summary:is(:active, :focus-visible) .twig {
+    stroke-dashoffset: 0;
+}
+.repo-archive[open] .toggle-branch .new,
+.repo-archive > summary:is(:active, :focus-visible) .new {
+    transform: none;
+    transition-delay: 0.12s;
+}
+.repo-archive[open] .toggle-branch .new + .new,
+.repo-archive > summary:is(:active, :focus-visible) .new + .new {
+    transition-delay: 0.24s;
+}
+@media (hover: hover) and (pointer: fine) {
+    .more-projects:not([open]) > summary:hover .toggle-hand {
+        --spread: 30px;
+        --tilt: 8deg;
+    }
+    .more-projects:not([open]) > summary:hover .toggle-hand img {
+        transform: translate(calc(var(--at) * var(--spread)), -21px) rotate(calc(var(--at) * var(--tilt))) scale(1.75);
+    }
+    .more-projects:not([open]) > summary:active .toggle-hand img {
+        transform: translate(calc(var(--at) * 20px), -8px) rotate(calc(var(--at) * var(--tilt))) scale(1.5);
+        transition-duration: 0.12s;
+        transition-delay: 0s;
+    }
+    .repo-archive > summary:hover .toggle-branch {
+        transform: none;
+    }
+    .repo-archive > summary:hover .twig {
+        stroke-dashoffset: 0;
+    }
+    .repo-archive > summary:hover .new {
+        transform: none;
+        transition-delay: 0.12s;
+    }
+    .repo-archive > summary:hover .new + .new {
+        transition-delay: 0.24s;
+    }
 }
 .more-projects > summary::after, .more-projects > button::after, .repo-archive > summary::after {
     content: "";

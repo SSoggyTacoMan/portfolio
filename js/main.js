@@ -119,6 +119,26 @@ collapse.addEventListener('click', () => {
 });
 moreProjects.append(collapse);
 
+// Deal the cards out from under the button, one after the other.
+moreProjects.addEventListener('toggle', () => {
+    if (!moreProjects.open || calm.matches) return;
+    const from = summary.getBoundingClientRect();
+    const middle = from.left + from.width / 2;
+    let order = 0;
+    for (const card of moreProjects.querySelectorAll('.projects > li')) {
+        const box = card.getBoundingClientRect();
+        // Anything further down is revealed by scrolling instead.
+        if (!box.width || box.top > innerHeight + 80) continue;
+        const x = (middle - box.left - box.width / 2) * 0.75;
+        const y = Math.max(-220, from.bottom - box.top - 90);
+        card.animate([
+            { opacity: 0, transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${x < 0 ? -9 : 9}deg) scale(.6)` },
+            { opacity: 1, offset: 0.35 },
+            { opacity: 1, transform: 'none' }
+        ], { duration: 680, delay: order++ * 70, easing: 'cubic-bezier(.2, 1, .3, 1)', fill: 'backwards' });
+    }
+});
+
 // Keep the archive data out of the initial page load; native details still
 // provides a usable GitHub fallback when JavaScript is unavailable.
 const repoArchive = document.querySelector('.repo-archive');

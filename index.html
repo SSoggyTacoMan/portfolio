@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/base.css?v=21">
     <link rel="stylesheet" href="css/pages.css?v=18">
-    <link rel="stylesheet" href="css/projects.css?v=32">
+    <link rel="stylesheet" href="css/projects.css?v=33">
     <link rel="stylesheet" href="css/music.css?v=51">
     <link rel="stylesheet" href="css/coding.css?v=3">
     <link rel="stylesheet" href="css/gallery.css?v=16">
@@ -329,7 +329,10 @@
         </li>
     </ul>
     <details class="more-projects">
-        <summary><span>show 8 more projects</span><span>show less</span></summary>
+        <summary>
+            <span class="toggle-hand" aria-hidden="true"><img src="images/projects/ssoggypvp.webp" alt="" width="30" height="20" loading="lazy" decoding="async" fetchpriority="low"><img src="images/projects/spicy-lyrics.webp" alt="" width="30" height="20" loading="lazy" decoding="async" fetchpriority="low"><img src="images/projects/sprig-branch.webp" alt="" width="30" height="20" loading="lazy" decoding="async" fetchpriority="low"><img src="images/projects/ssoggysouls.webp" alt="" width="30" height="20" loading="lazy" decoding="async" fetchpriority="low"></span>
+            <span class="toggle-label"><span>show 8 more projects</span><span>show less</span></span>
+        </summary>
         <ul class="projects">
             <li style="--bg: #4b3273" data-hackatime="SSoggyPvP-Manager|ssoggy pvp|PolarPvP-Manager">
                 <a href="https://github.com/SSoggyTacoMan/SSoggyPvP-Manager" target="_blank" rel="noopener noreferrer">
@@ -475,7 +478,14 @@
         </ul>
     </details>
     <details class="repo-archive">
-        <summary><span>show older repos</span><span>show less</span></summary>
+        <summary>
+            <svg class="toggle-branch" viewBox="0 0 64 28" aria-hidden="true">
+                <path class="trunk" pathLength="1" d="M5 21H59"/>
+                <path class="twig" pathLength="1" d="M17 21C25 21 23 7 31 7H45"/>
+                <circle cx="5" cy="21" r="3"/><circle cx="17" cy="21" r="3"/><circle class="new" cx="31" cy="7" r="3"/><circle class="new" cx="45" cy="7" r="3"/><circle cx="59" cy="21" r="3"/>
+            </svg>
+            <span class="toggle-label"><span>show older repos</span><span>show less</span></span>
+        </summary>
         <div class="repo-archive-body">
             <p class="repo-archive-intro">older experiments, tools, and forks with actual changes. featured projects are above.</p>
             <p class="repo-archive-fallback">If the list doesn't load, you can still <a href="https://github.com/SSoggyTacoMan?tab=repositories" target="_blank" rel="noopener noreferrer">browse all public repos on GitHub</a>.</p>
@@ -561,7 +571,7 @@
     <script type="module" src="js/music.js?v=48"></script>
     <script type="module" src="js/animations.js?v=18"></script>
     <script type="module" src="js/gallery.js?v=15"></script>
-    <script type="module" src="js/main.js?v=25"></script>
+    <script type="module" src="js/main.js?v=26"></script>
     <script type="module" src="js/coding.js?v=16"></script>
 </body>
 </html>
