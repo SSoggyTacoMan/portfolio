@@ -339,9 +339,26 @@ body#home .projects .yamper-art img {
     }
 }
 .status {
+    max-width: none;
     margin: 1.2rem 0 0;
     font-size: 0.9rem;
     color: #a1a1aa;
+    text-align: center;
+    text-wrap: balance;
+}
+.status a {
+    color: #e4e4e7;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.status svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: #60a5fa;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .ai-art {
