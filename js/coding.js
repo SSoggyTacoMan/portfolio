@@ -42,7 +42,7 @@ function whenNear(target, run) {
         start();
     }, { rootMargin: '240px 0px' });
     watcher.observe(target);
-    pageSettled.then(() => {
+    void pageSettled.then(() => {
         watcher.disconnect();
         start();
     });
