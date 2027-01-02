@@ -1,4 +1,4 @@
-import { coverAction, stopPreviewWithin, smallArtwork } from './previews.js?v=41';
+import { coverAction, stopPreviewWithin, smallArtwork } from './previews.js?v=42';
 import { fetchWithTimeout } from './timeout.js?v=1';
 import { updateFavicon } from './favicon.js';
 import { calm, countUp, el, rollTo } from './shared.js';

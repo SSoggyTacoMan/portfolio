@@ -1592,66 +1592,135 @@ button.cover-action[data-paused=true] .icon-play { opacity: 1; transform: transl
     .songs .cover-action, .songs .cover-action img { width: 44px; height: 44px; }
 }
 
-/* The bar is its own progress: the cover's main color fills it in as the song plays. */
+/* A small version of the now playing card, lit by the cover's main color. */
+@property --dock-tint {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #3a3a44;
+}
 .preview-dock {
-    --dock-height: 60px;
     position: fixed;
     z-index: 90;
     left: 50%;
     bottom: max(16px, env(safe-area-inset-bottom));
     display: flex;
+    align-items: center;
     box-sizing: border-box;
-    width: min(340px, calc(100vw - 24px));
-    height: var(--dock-height);
-    overflow: hidden;
-    border-radius: 12px;
-    background: #2b2a31;
-    box-shadow: 0 10px 30px #0009;
+    width: min(380px, calc(100vw - 24px));
+    height: 76px;
+    padding: 0 8px 0 12px;
+    border-radius: 16px;
+    background: radial-gradient(130% 220% at 0 50%, var(--dock-tint), transparent 78%) #2a2930;
+    box-shadow: 0 12px 36px #000a;
     visibility: hidden;
     pointer-events: none;
     transform: translate(-50%, calc(100% + 32px));
-    transition: transform .28s cubic-bezier(.5,0,.8,.4), visibility .28s;
+    transition: transform .28s cubic-bezier(.5,0,.8,.4), visibility .28s, --dock-tint .5s;
 }
 .preview-dock.open {
     visibility: visible;
     pointer-events: auto;
     transform: translate(-50%, 0);
-    transition: transform .5s cubic-bezier(.22,1,.36,1), visibility 0s;
+    transition: transform .55s cubic-bezier(.22,1,.36,1), visibility 0s, --dock-tint .5s;
 }
 @starting-style {
     .preview-dock.open { transform: translate(-50%, calc(100% + 32px)); }
+}
+.dock-sleeve { position: relative; flex: none; width: 74px; height: 52px; }
+.dock-art {
+    position: relative;
+    display: block;
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 6px;
+    box-shadow: 3px 0 10px #0008;
+}
+.dock-record {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(#0b0b0c 0 1px, #1d1d20 1.5px 2.5px);
+    transition: transform .72s cubic-bezier(.22,1,.36,1);
+}
+.dock-record::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(transparent 40deg, #ffffff2e 65deg, transparent 90deg 220deg, #ffffff2e 245deg, transparent 270deg);
+}
+.dock-label {
+    position: absolute;
+    inset: 30%;
+    width: 40%;
+    height: 40%;
+    object-fit: cover;
+    border-radius: 50%;
+    animation: spin 4s linear infinite paused;
+}
+/* Like the big card: the record slips back into its sleeve on pause. */
+.preview-dock[data-state=playing] .dock-record { transform: translateX(22px); }
+.preview-dock[data-state=playing] .dock-label { animation-play-state: running; }
+.dock-copy { position: relative; flex: 1; min-width: 0; margin: 0 10px 0 8px; }
+.dock-song, .dock-artist, .dock-time {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 19px;
+}
+.dock-song { font-size: .95rem; color: white; letter-spacing: -.02em; }
+.dock-artist, .dock-time { font-size: .8rem; color: #ffffffd9; transition: opacity .16s; }
+.dock-time { position: absolute; top: 19px; opacity: 0; font-variant-numeric: tabular-nums; }
+.dock-copy:has(.dock-scrub:is(:hover, :focus-visible)) .dock-time, .is-scrubbing .dock-time { opacity: 1; }
+.dock-copy:has(.dock-scrub:is(:hover, :focus-visible)) .dock-artist, .is-scrubbing .dock-artist { opacity: 0; }
+.dock-scrub { display: grid; align-items: center; height: 24px; margin: -3px 0 -9px; cursor: pointer; touch-action: none; }
+.dock-scrub[aria-disabled=true] { cursor: wait; }
+.dock-bar {
+    display: block;
+    overflow: hidden;
+    height: 5px;
+    border-radius: 999px;
+    background: #ffffff30;
+    transition: height .18s;
+}
+.dock-scrub:is(:hover, :focus-visible) .dock-bar, .is-scrubbing .dock-bar { height: 8px; }
+/* Parked off the left edge; previews.js slides it in by the played share. */
+.dock-fill {
+    display: block;
+    position: relative;
+    left: -100%;
+    height: 100%;
+    border-radius: inherit;
+    background: white;
 }
 .preview-dock button {
     display: grid;
     place-items: center;
     flex: none;
+    width: 36px;
+    height: 44px;
     border: 0;
     padding: 0;
-    color: white;
+    background: none;
+    color: #ffffffa6;
     cursor: pointer;
+    transition: color .18s, background .2s, transform .2s;
 }
-.preview-dock svg { grid-area: 1 / 1; width: 26px; height: 26px; fill: currentColor; }
-.dock-toggle {
-    position: relative;
-    width: var(--dock-height);
-    overflow: hidden;
-    background: #17171b;
-}
-.dock-toggle:disabled { cursor: wait; }
-.dock-art {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: brightness(.62);
-    transition: filter .2s;
-}
-.dock-toggle:hover .dock-art { filter: brightness(.45); }
-.dock-toggle svg { position: relative; opacity: 0; transform: scale(.7); transition: opacity .16s, transform .24s; }
-.preview-dock .dock-spinner, .dock-close svg {
-    width: 22px;
-    height: 22px;
+.preview-dock .dock-toggle { width: 44px; border-radius: 50%; background: #ffffff1a; color: white; }
+.preview-dock .dock-toggle:hover { background: #ffffff2e; }
+.preview-dock .dock-toggle:disabled { cursor: wait; }
+.preview-dock .dock-close:hover { color: white; }
+.preview-dock button:active { transform: scale(.9); }
+.preview-dock svg { grid-area: 1 / 1; width: 24px; height: 24px; fill: currentColor; }
+.dock-toggle svg { opacity: 0; transform: scale(.7); transition: opacity .16s, transform .24s; }
+.preview-dock .dock-spinner, .preview-dock .dock-close svg {
+    width: 20px;
+    height: 20px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -1660,53 +1729,8 @@ button.cover-action[data-paused=true] .icon-play { opacity: 1; transform: transl
 .dock-spinner { stroke-dasharray: 29 15; }
 [data-state=loading] .dock-spinner { opacity: 1; animation: preview-spin .8s linear infinite; }
 [data-state=paused] .dock-icon-play, [data-state=playing] .dock-icon-pause { opacity: 1; transform: scale(1); }
-.dock-track {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-}
-/* Parked off the left edge; previews.js slides it in by the played share. */
-.dock-fill {
-    position: absolute;
-    inset: 0 100% 0 -100%;
-    background: var(--dock-tint, #5b5a67);
-    transition: background-color .3s;
-}
-.dock-copy {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: 100%;
-    padding: 0 46px 0 14px;
-    box-sizing: border-box;
-}
-.dock-song, .dock-artist, .dock-time {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    line-height: 19px;
-}
-.dock-song { font-size: .95rem; color: white; letter-spacing: -.02em; }
-.dock-artist, .dock-time { font-size: .8rem; color: #e4e4e7; transition: opacity .16s; }
-.dock-time { position: absolute; top: 50%; opacity: 0; font-variant-numeric: tabular-nums; }
-.dock-track:has(.dock-scrub:focus-visible) .dock-time, .is-scrubbing .dock-time { opacity: 1; }
-.dock-track:has(.dock-scrub:focus-visible) .dock-artist, .is-scrubbing .dock-artist { opacity: 0; }
-.dock-scrub { position: absolute; inset: 0; cursor: ew-resize; touch-action: none; }
-.dock-scrub[aria-disabled=true] { cursor: wait; }
-.preview-dock .dock-close {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: 44px;
-    background: none;
-    color: #ffffffb3;
-    transition: color .18s;
-}
-.preview-dock .dock-close:hover { color: white; }
-.preview-dock button:focus-visible { outline: 2px solid #8bc2ff; outline-offset: -2px; border-radius: 12px; }
-.dock-scrub:focus-visible { outline: none; }
-.preview-dock:has(.dock-scrub:focus-visible) { outline: 2px solid #8bc2ff; outline-offset: 2px; }
+.preview-dock :focus-visible { outline: 2px solid #8bc2ff; outline-offset: 2px; }
+.dock-scrub:focus-visible { border-radius: 6px; outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) {
     .preview-dock, .preview-dock *, .preview-track, .cover-badge, .cover-badge *,
     #history-panel, #history-panel > div, .genre-sheet, .genre-option,
