@@ -163,7 +163,7 @@ async function drawTimeline(panel, names, last) {
     days.forEach((value, i) => {
         const bar = el('i');
         bar.style.setProperty('--height', value / peak * 100 + '%');
-        if (value) bar.style.setProperty('--bar', '#ffbf3e');
+        if (value) bar.style.setProperty('--bar', '#77b6ff');
         bar.onpointerenter = () => title.textContent = label(i) + ' · ' + duration(value);
         graph.append(bar);
     });

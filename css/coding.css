@@ -11,15 +11,15 @@
     text-decoration: none;
 }
 .hours b {
-    letter-spacing: -0.03em;
     display: block;
     font-size: clamp(5rem, 14vw, 8.5rem);
     font-weight: 800;
     line-height: 0.9;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
 }
 .hours > span {
-    color: var(--cheese);
+    color: #60a5fa;
 }
 .hours:hover > span {
     text-decoration: underline;
@@ -55,7 +55,7 @@
 }
 .bars span:last-child {
     text-align: right;
-    color: var(--muted);
+    color: #a1a1aa;
     font-variant-numeric: tabular-nums;
 }
 .commits {
@@ -70,7 +70,7 @@
     margin: 0 0 8px;
 }
 #commits-day {
-    color: var(--muted);
+    color: #a1a1aa;
 }
 .heat {
     contain: layout;
@@ -88,12 +88,12 @@
     white-space: nowrap;
     font-size: 0.8rem;
     line-height: 1;
-    color: var(--muted);
+    color: #a1a1aa;
 }
 .heat i {
     aspect-ratio: 1;
     border-radius: 3px;
-    background: var(--panel);
+    background: #1c1c20;
 }
 .heat.seen {
     animation: cell 0.6s ease-out backwards;
@@ -102,16 +102,16 @@
     outline: 2px solid #ffffff;
 }
 .heat [data-level="1"] {
-    background: #5e2f26;
+    background: #1d3a63;
 }
 .heat [data-level="2"] {
-    background: var(--beef);
+    background: #2563a8;
 }
 .heat [data-level="3"] {
-    background: var(--cheese);
+    background: #60a5fa;
 }
 .heat [data-level="4"] {
-    background: var(--cheese-light);
+    background: #dbeafe;
 }
 @keyframes cell {
     from {
@@ -126,12 +126,12 @@
     gap: 18px;
     margin: 1.6rem 0 0;
     padding: 16px 20px 16px 16px;
-    border-radius: var(--corner);
-    background: var(--panel);
+    border-radius: 12px;
+    background: #1c1c20;
     transition: background 0.3s;
 }
 .profile:hover {
-    background: var(--panel-up);
+    background: #1d3a63;
 }
 .profile img {
     flex: none;
@@ -163,13 +163,13 @@
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: var(--corner);
+    border-radius: 12px;
 }
 .profile a:focus-visible {
     outline: none;
 }
 .profile a:focus-visible::after {
-    outline: 2px solid var(--cheese);
+    outline: 2px solid #60a5fa;
     outline-offset: 2px;
 }
 

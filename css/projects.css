@@ -4,13 +4,47 @@
     gap: 14px;
 }
 .projects li {
+    --rx: 0deg;
+    --ry: 0deg;
     position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     padding: 0 20px 20px;
-    border-radius: var(--corner);
-    background: var(--bg, var(--panel));
+    border-radius: 16px;
+    background: var(--bg, #1c1c20);
+    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: box-shadow 0.4s ease;
+}
+.projects li::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.12), transparent 68%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .projects li:is(:hover, :focus-within) {
+        box-shadow: 0 18px 38px -20px rgba(0, 0, 0, 0.95);
+    }
+    .projects li:is(:hover, :focus-within)::before {
+        opacity: 1;
+    }
+}
+.projects li.tilting {
+    will-change: transform;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+    .projects li {
+        transform: none;
+    }
+    .projects li::before {
+        display: none;
+    }
 }
 .project-heading {
     display: flex;
@@ -25,7 +59,7 @@
 }
 #building {
     font-size: 0.875rem;
-    color: var(--muted);
+    color: #a1a1aa;
 }
 #building::before {
     content: "";
@@ -34,7 +68,7 @@
     height: 1.35em;
     margin-right: .45em;
     vertical-align: -.29em;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffbf3e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 7-5 5 5 5M14.5 4l-5 16M18 7l5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238bc2ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 7-5 5 5 5M14.5 4l-5 16M18 7l5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 #building a {
     font-weight: 600;
@@ -63,7 +97,7 @@
     transition: background 180ms;
 }
 .project-activity.open .project-time {
-    background: var(--panel);
+    background: #17171c;
 }
 .timeline {
     position: absolute;
@@ -71,10 +105,10 @@
     right: 6px;
     width: 202px;
     padding: 11px 13px;
-    border-radius: var(--corner);
-    background: #281927f7;
+    border-radius: 11px;
+    background: #15151af7;
     box-shadow: inset 0 0 0 1px #ffffff18, 0 6px 20px #0003;
-    color: var(--text);
+    color: #fafafa;
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.4;
@@ -122,7 +156,7 @@
 .timeline-dates {
     display: flex;
     justify-content: space-between;
-    color: var(--muted);
+    color: #a1a1aa;
     font-weight: 500;
     font-size: 0.7rem;
 }
@@ -161,7 +195,7 @@
     outline: none;
 }
 .projects li:has(> a:focus-visible) {
-    outline: 2px solid var(--cheese);
+    outline: 2px solid #60a5fa;
     outline-offset: 2px;
 }
 .projects img, .projects video {
@@ -280,7 +314,7 @@ body#home .projects .yamper-art img {
 .buttons a:active, .profile:active .buttons > span { transform: scale(.95); }
 .buttons a:is(:hover, :focus-visible), .profile:hover .buttons > span {
     background: #ffffff;
-    color: var(--bg);
+    color: #111113;
     text-decoration: none;
 }
 .buttons svg {
@@ -309,7 +343,7 @@ body#home .projects .yamper-art img {
 .status {
     margin: 1.2rem 0 0;
     font-size: 0.9rem;
-    color: var(--muted);
+    color: #a1a1aa;
 }
 
 /* AI CODE START */
@@ -412,11 +446,11 @@ body#home .projects .yamper-art img {
     fill: currentColor;
 }
 .projects .tidelight > a {
-    letter-spacing: -0.02em;
     padding: 0;
     color: inherit;
     font-size: 2.2rem;
     line-height: 1.2;
+    letter-spacing: -0.02em;
 }
 .tidelight .meta {
     margin-top: 0;
@@ -475,7 +509,7 @@ body#home .projects .yamper-art img {
     aspect-ratio: 8 / 5;
     translate: 0 -50%;
     overflow: hidden;
-    border-radius: var(--corner);
+    border-radius: 10px;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
 }
 .projects .window img {
@@ -534,9 +568,9 @@ body#home .projects .yamper-art img {
     width: 100%;
     min-height: 48px;
     border: 0;
-    border-radius: var(--corner);
-    background: var(--panel);
-    color: var(--text);
+    border-radius: 12px;
+    background: #1c1c20;
+    color: #e4e4e7;
     font: inherit;
     font-size: 0.95rem;
     font-weight: 700;
@@ -556,7 +590,7 @@ body#home .projects .yamper-art img {
     content: "";
     width: 7px;
     height: 7px;
-    border: solid var(--cheese);
+    border: solid #60a5fa;
     border-width: 0 2px 2px 0;
     transform: translateY(-2px) rotate(45deg);
     transition: transform 230ms ease;
@@ -568,10 +602,10 @@ body#home .projects .yamper-art img {
     margin-top: 14px;
 }
 .more-projects > summary:hover, .more-projects > button:hover, .repo-archive > summary:hover {
-    background: var(--panel-up);
+    background: #29292f;
 }
 .more-projects > summary:focus-visible, .more-projects > button:focus-visible, .repo-archive > summary:focus-visible {
-    outline: 2px solid var(--cheese);
+    outline: 2px solid #60a5fa;
     outline-offset: 3px;
 }
 
@@ -581,7 +615,7 @@ body#home .projects .yamper-art img {
 }
 .repo-archive-intro {
     margin: 0 4px 12px;
-    color: var(--muted);
+    color: #a1a1aa;
     font-size: .9rem;
     line-height: 1.5;
 }
@@ -590,9 +624,9 @@ body#home .projects .yamper-art img {
     margin: 0;
     padding: 14px 16px;
     border: 1px solid #ffffff12;
-    border-radius: var(--corner);
-    background: var(--panel);
-    color: var(--muted);
+    border-radius: 12px;
+    background: #151519;
+    color: #a1a1aa;
     font-size: .9rem;
     line-height: 1.5;
 }
@@ -616,7 +650,7 @@ body#home .projects .yamper-art img {
     }
 }
 .repo-archive-fallback a, .repo-archive-github a {
-    color: var(--cheese);
+    color: #8bc2ff;
 }
 .repo-archive-list {
     display: grid;
@@ -634,14 +668,14 @@ body#home .projects .yamper-art img {
     box-sizing: border-box;
     padding: 16px 18px;
     border: 1px solid #ffffff0d;
-    border-radius: var(--corner);
-    background: var(--panel);
+    border-radius: 14px;
+    background: #1c1c20;
     box-shadow: 0 4px 16px #00000012;
     transition: background-color 160ms ease, border-color 160ms ease;
 }
 .repo-archive-item:hover {
     border-color: #ffffff1f;
-    background: var(--panel-up);
+    background: #24242a;
 }
 .repo-archive-heading {
     grid-column: 1;
@@ -651,7 +685,7 @@ body#home .projects .yamper-art img {
     gap: 8px;
 }
 .repo-archive-name {
-    color: var(--text);
+    color: #f4f4f5;
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.35;
@@ -661,13 +695,13 @@ body#home .projects .yamper-art img {
 .repo-archive-name::after {
     content: "↗";
     margin-left: 7px;
-    color: var(--cheese);
+    color: #8bc2ff;
     font-size: .8em;
     font-weight: 400;
 }
 .repo-archive-item:hover .repo-archive-name,
 .repo-archive-name:is(:hover, :focus-visible) {
-    color: var(--cheese);
+    color: #8bc2ff;
 }
 .repo-archive-tags {
     display: inline-flex;
@@ -679,15 +713,17 @@ body#home .projects .yamper-art img {
     border: 1px solid #ffffff0d;
     border-radius: 6px;
     background: #ffffff08;
-    color: var(--muted);
+    color: #b7b7c0;
     font-size: .68rem;
     font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
 }
 .repo-archive-description {
     grid-column: 1;
     max-width: 65ch;
     margin: 6px 0 0;
-    color: var(--muted);
+    color: #b9b9c3;
     font-size: .88rem;
     line-height: 1.5;
 }
@@ -701,12 +737,12 @@ body#home .projects .yamper-art img {
     justify-content: center;
     gap: 7px;
     margin: 0;
-    color: var(--muted);
+    color: #92929d;
     font-size: .75rem;
     text-align: right;
 }
 .repo-archive-meta time {
-    color: var(--muted);
+    color: #a1a1aa;
     font-weight: 600;
 }
 .repo-archive-meta .repo-archive-visit {
@@ -727,7 +763,7 @@ body#home .projects .yamper-art img {
 }
 .repo-archive-meta .repo-archive-visit:is(:hover, :focus-visible) {
     background: #ffffff;
-    color: var(--bg);
+    color: #111113;
 }
 .repo-archive-github {
     margin: 14px 4px 0;
@@ -748,7 +784,7 @@ body#home .projects .yamper-art img {
 }
 .repo-archive a:focus-visible {
     border-radius: 3px;
-    outline: 2px solid var(--cheese);
+    outline: 2px solid #60a5fa;
     outline-offset: 3px;
 }
 .repo-archive [hidden] {
@@ -818,9 +854,9 @@ body#home .projects .yamper-art img {
     aspect-ratio: 3 / 2;
     margin: 0 -20px 16px;
     border: 1px dashed #ffffff2b;
-    border-radius: var(--corner);
-    background: var(--panel);
-    color: var(--cheese-light);
+    border-radius: 12px;
+    background: #10182b;
+    color: #bedfff;
     font-size: .875rem;
     text-align: center;
 }

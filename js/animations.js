@@ -62,10 +62,110 @@ if (!calm.matches) {
 
     letItFall();
 
+    const revealer = new IntersectionObserver(entries => {
+        entries.filter(e => e.isIntersecting).forEach(({ target }, i) => {
+            const delay = Math.min(i, 3) * (target.matches('.photo-grid button') ? 24 : 42);
+            target.style.setProperty('--d', delay + 'ms');
+            target.classList.add('in');
+            revealer.unobserve(target);
+        });
+    }, { rootMargin: '0px 0px 96px' });
+    for (const target of document.querySelectorAll('h2, .projects li, .status, .profile, .socials li, .gear > li, .photo-grid button')) {
+        target.classList.add('reveal');
+        revealer.observe(target);
+    }
+
+    heroParallax();
     nameWave();
     yamperEyes();
+    cardTilt();
     photoLens();
+    magnetic();
     /* AI CODE END */
+}
+
+// A cool light follows the pointer across the banner while the photo eases
+// a few pixels against it. Both settle back when the pointer leaves the hero.
+function heroParallax() {
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    let x = 0, y = 0, tx = 0, ty = 0, frame = 0;
+    let bounds = null;
+    const measure = () => {
+        if (document.hidden || calm.matches) {
+            bounds = null;
+            return;
+        }
+        bounds = hero.getBoundingClientRect();
+    };
+    addEventListener('resize', measure, { passive: true });
+    addEventListener('scroll', measure, { passive: true });
+
+    function paint() {
+        hero.style.setProperty('--hero-x', x.toFixed(3));
+        hero.style.setProperty('--hero-y', y.toFixed(3));
+    }
+    function step() {
+        frame = 0;
+        if (calm.matches || document.hidden) return;
+        const dx = tx - x, dy = ty - y;
+        if (Math.abs(dx) + Math.abs(dy) < 0.002) {
+            x = tx;
+            y = ty;
+            paint();
+            return;
+        }
+        x += dx * 0.09;
+        y += dy * 0.09;
+        paint();
+        frame = requestAnimationFrame(step);
+    }
+    function wake() {
+        if (!frame && !calm.matches && !document.hidden) frame = requestAnimationFrame(step);
+    }
+    function rest() {
+        tx = ty = 0;
+        hero.style.setProperty('--glow', '0');
+        hero.classList.remove('is-parallax-active');
+        wake();
+    }
+
+    addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' || calm.matches) return;
+        const rect = bounds || (bounds = hero.getBoundingClientRect());
+        if (!rect.height || e.clientY < 0 || e.clientY > rect.bottom) {
+            if (hero.style.getPropertyValue('--glow') !== '0') rest();
+            return;
+        }
+        const ny = (e.clientY - rect.top) / rect.height;
+        hero.classList.add('is-parallax-active');
+        hero.style.setProperty('--mx', (e.clientX / innerWidth * 100).toFixed(1) + '%');
+        hero.style.setProperty('--my', (Math.max(0, Math.min(1, ny)) * 100).toFixed(1) + '%');
+        hero.style.setProperty('--glow', '1');
+        tx = Math.max(-1, Math.min(1, (e.clientX / innerWidth - 0.5) * 2));
+        ty = Math.max(-1, Math.min(1, (ny - 0.5) * 2));
+        wake();
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', rest);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) { bounds = null; wake(); return; }
+        cancelAnimationFrame(frame);
+        frame = 0;
+        x = y = tx = ty = 0;
+        hero.classList.remove('is-parallax-active');
+        paint();
+    });
+    calm.addEventListener('change', () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        bounds = null;
+        if (calm.matches) {
+            x = y = tx = ty = 0;
+            hero.style.setProperty('--glow', '0');
+            hero.classList.remove('is-parallax-active');
+            paint();
+        }
+    });
 }
 
 // Hovering the name sends a little wave through the letters once the intro
@@ -185,6 +285,74 @@ function yamperEyes() {
     wake();
 }
 
+// Project cards lean a couple of degrees toward the pointer, with a soft
+// highlight that tracks the cursor. Nothing moves unless you are on a mouse.
+function cardTilt() {
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    for (const card of document.querySelectorAll('.projects li:not(.tidelight)')) {
+        let tx = 0, ty = 0, x = 0, y = 0, frame = 0, hover = false;
+
+        function paint() {
+            card.style.setProperty('--rx', x.toFixed(2) + 'deg');
+            card.style.setProperty('--ry', y.toFixed(2) + 'deg');
+        }
+        function reset() {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            hover = false;
+            x = y = tx = ty = 0;
+            paint();
+            card.style.removeProperty('--mx');
+            card.style.removeProperty('--my');
+            card.classList.remove('tilting');
+        }
+        function step() {
+            frame = 0;
+            if (calm.matches) { reset(); return; }
+            x += (tx - x) * 0.16;
+            y += (ty - y) * 0.16;
+            const settled = Math.abs(tx - x) + Math.abs(ty - y) < 0.015;
+            if (settled) {
+                x = tx;
+                y = ty;
+                if (!hover) {
+                    card.style.removeProperty('--mx');
+                    card.style.removeProperty('--my');
+                    card.classList.remove('tilting');
+                }
+            }
+            paint();
+            if (!settled) frame = requestAnimationFrame(step);
+        }
+        function wake() {
+            if (!frame && !calm.matches) frame = requestAnimationFrame(step);
+        }
+
+        card.addEventListener('pointermove', e => {
+            if (e.pointerType !== 'mouse' || calm.matches || !fine.matches) return;
+            const rect = card.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+            card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+            card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+            hover = true;
+            card.classList.add('tilting');
+            tx = (py - 0.5) * 4.4;
+            ty = -(px - 0.5) * 5.2;
+            wake();
+        });
+        card.addEventListener('pointerleave', e => {
+            if (e.pointerType !== 'mouse') return;
+            hover = false;
+            tx = ty = 0;
+            wake();
+        });
+        card.addEventListener('pointercancel', reset);
+        calm.addEventListener('change', () => { if (calm.matches) reset(); });
+    }
+}
+
 // Photos drift a few pixels under the cursor inside their tiles, like a tiny
 // viewfinder. The existing shuffle and hover lift still do the heavy lifting.
 function photoLens() {
@@ -213,6 +381,61 @@ function photoLens() {
     calm.addEventListener('change', () => {
         if (calm.matches) grid.querySelectorAll('button').forEach(reset);
     });
+}
+
+// The two big CTA cards lean a few pixels toward the pointer like magnets.
+function magnetic() {
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    for (const target of document.querySelectorAll('.stats-page-link, .profile')) {
+        let x = 0, y = 0, tx = 0, ty = 0, frame = 0;
+
+        function paint() {
+            target.style.setProperty('--mag-x', x.toFixed(2) + 'px');
+            target.style.setProperty('--mag-y', y.toFixed(2) + 'px');
+        }
+        function reset() {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            x = y = tx = ty = 0;
+            target.style.removeProperty('--mag-x');
+            target.style.removeProperty('--mag-y');
+        }
+        function step() {
+            frame = 0;
+            if (calm.matches) { reset(); return; }
+            const dx = tx - x, dy = ty - y;
+            if (Math.abs(dx) + Math.abs(dy) < 0.025) {
+                x = tx;
+                y = ty;
+                paint();
+                return;
+            }
+            x += dx * 0.18;
+            y += dy * 0.18;
+            paint();
+            frame = requestAnimationFrame(step);
+        }
+        function wake() {
+            if (!frame && !calm.matches) frame = requestAnimationFrame(step);
+        }
+
+        target.addEventListener('pointermove', e => {
+            if (e.pointerType !== 'mouse' || calm.matches || !fine.matches) return;
+            const rect = target.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const clamp = (value, max) => Math.max(-max, Math.min(max, value));
+            tx = clamp((e.clientX - rect.left - rect.width / 2) * 0.22, 4.5);
+            ty = clamp((e.clientY - rect.top - rect.height / 2) * 0.28, 3.5);
+            wake();
+        });
+        target.addEventListener('pointerleave', e => {
+            if (e.pointerType !== 'mouse') return;
+            tx = ty = 0;
+            wake();
+        });
+        target.addEventListener('pointercancel', reset);
+        calm.addEventListener('change', () => { if (calm.matches) reset(); });
+    }
 }
 
 // Project cards keep a stable hit target; hover feedback is handled in CSS.

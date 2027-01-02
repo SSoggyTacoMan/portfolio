@@ -19,7 +19,7 @@
 .blog-nav .feed:focus-visible,
 .back-home:focus-visible,
 .dock-controls button:focus-visible {
-    outline: 2px solid var(--cheese);
+    outline: 2px solid #60a5fa;
     outline-offset: 2px;
 }
 
@@ -78,7 +78,7 @@
     gap: 8px;
     padding: 7px 11px;
     margin-left: -11px;
-    border-radius: var(--corner);
+    border-radius: 10px;
     list-style: none;
     transition: color 0.2s ease, background-color 0.2s ease, transform 0.24s var(--btn-spring);
 }
@@ -99,7 +99,7 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     #changes summary:hover {
-        color: var(--text);
+        color: #e4e4e7;
         background: #ffffff0b;
     }
     #changes summary:hover::after {
@@ -125,7 +125,7 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .project-activity:not(.open) .project-time:hover {
-        background: var(--panel-up);
+        background: #2b2b33;
         box-shadow: 0 5px 12px -4px #000b;
         transform: translateY(-1px) scale(1.04);
     }
@@ -204,13 +204,13 @@
     transition: color 0.2s ease;
 }
 .intro a:hover {
-    color: var(--cheese);
+    color: #8bc2ff;
 }
 .status a, .footer a {
     transition: color 0.2s ease;
 }
 .status a:hover, .footer a:hover {
-    color: var(--cheese);
+    color: #8bc2ff;
 }
 .photo-caption a {
     transition: color 0.2s ease;
@@ -365,7 +365,7 @@
         transition-duration: 80ms;
     }
     .dock-controls button {
-        border-radius: var(--corner);
+        border-radius: 12px;
         transition: background-color 0.2s ease, color 0.18s ease, transform 0.24s var(--btn-spring);
     }
     .dock-controls button:hover {
@@ -457,7 +457,7 @@
     }
     .places button:hover::before {
         scale: 1.35;
-        box-shadow: 0 0 0 5px #ffbf3e33;
+        box-shadow: 0 0 0 5px #8bc2ff33;
     }
     .album button:hover {
         box-shadow: 0 10px 26px -12px #000d;
@@ -501,7 +501,7 @@
     transition: scale 0.3s var(--btn-spring), box-shadow 0.25s ease;
 }
 .places button[aria-pressed=true]::before {
-    box-shadow: 0 0 0 4px #ffbf3e2e;
+    box-shadow: 0 0 0 4px #8bc2ff2e;
 }
 .album-picker {
     appearance: none;
@@ -510,14 +510,14 @@
     min-height: 40px;
     padding: 8px 34px 8px 12px;
     border: 1px solid #ffffff12;
-    border-radius: var(--corner);
-    background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7'%3E%3Cpath d='m1 1.5 4 4 4-4' fill='none' stroke='%23ffbf3e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center / 10px 7px no-repeat;
-    color: var(--text);
+    border-radius: 12px;
+    background: #1c1c20 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7'%3E%3Cpath d='m1 1.5 4 4 4-4' fill='none' stroke='%2391c6ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center / 10px 7px no-repeat;
+    color: #eee;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.24s ease, scale 0.2s var(--btn-spring);
 }
 .album-picker:hover {
-    background-color: var(--panel-up);
+    background-color: #25262d;
     border-color: #ffffff2b;
     box-shadow: 0 4px 14px -6px #000a;
 }
@@ -536,7 +536,7 @@
 
 /* Blog + page navigation */
 .back-home, .blog-nav .feed {
-    border-radius: var(--corner);
+    border-radius: 999px;
     transition: color 0.2s ease, background-color 0.2s ease, transform 0.26s var(--btn-spring);
 }
 @media (min-width: 641px) {
@@ -582,9 +582,9 @@
     align-items: center;
     padding: 8px 13px;
     margin-left: -13px;
-    border-radius: var(--corner);
-    background: var(--panel);
-    color: var(--soft);
+    border-radius: 999px;
+    background: #1c1c20;
+    color: #d4d4d8;
     font-size: 0.9rem;
     font-weight: 600;
     transition: color 0.2s ease, background-color 0.2s ease, transform 0.26s var(--btn-spring), box-shadow 0.26s ease;
@@ -592,7 +592,7 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .blog main > a:hover {
         color: #ffffff;
-        background: var(--panel-up);
+        background: #29292f;
         text-decoration: none;
         transform: translateX(-3px);
         box-shadow: 0 6px 16px -8px #000c;
@@ -610,13 +610,13 @@
     transition: color 0.2s ease;
 }
 .blog article a:hover {
-    color: var(--cheese);
+    color: #8bc2ff;
 }
 @media (min-width: 641px) {
     .post-list a {
         padding: 18px 12px;
         margin-inline: -12px;
-        border-radius: var(--corner);
+        border-radius: 12px;
         transition: color 0.2s ease, background-color 0.24s ease, transform 0.28s var(--btn-spring);
     }
 }

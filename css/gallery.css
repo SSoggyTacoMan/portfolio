@@ -11,7 +11,7 @@
     font-size: 0.95rem;
     font-weight: 400;
     letter-spacing: normal;
-    color: var(--muted);
+    color: #a1a1aa;
 }
 .photo-caption svg {
     width: 0.9em;
@@ -34,7 +34,7 @@
     padding: 0;
     width: 100%;
     border-radius: 8px;
-    background: var(--panel) center / cover;
+    background: #1c1c20 center / cover;
     cursor: zoom-in;
     transition: scale 0.4s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.4s;
 }
@@ -55,7 +55,7 @@
     }
 }
 .photo-grid button:focus-visible {
-    outline: 2px solid var(--cheese);
+    outline: 2px solid #60a5fa;
     outline-offset: 2px;
 }
 #viewer {
@@ -180,9 +180,9 @@
 .viewer-controls { position: absolute; top: 12px; right: 12px; display: flex; gap: 5px; }
 .viewer-controls button, .filters button, .places button {
     border: 0;
-    background: var(--panel);
-    color: var(--text);
-    border-radius: var(--corner);
+    background: #22232a;
+    color: #e4e4e7;
+    border-radius: 20px;
     font-size: .87rem; font-weight: 600;
     font-family: inherit;
     padding: 10px 14px;
@@ -190,33 +190,33 @@
     transition: color .18s, background .18s, transform .2s;
 }
 .viewer-controls button { font-size: 24px; width: 40px; height: 40px; padding: 0; }
-#viewer .settings { color: var(--muted); font-variant-numeric: tabular-nums; }
+#viewer .settings { color: #b6b6bf; font-variant-numeric: tabular-nums; }
 .album-head, .album-info, .filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .album-head, .album-info { justify-content: space-between; }
 .album-info { margin: 12px 0 18px; gap: 14px 24px; }
-.album-note { flex: 1 1 26ch; min-width: 0; max-width: 62ch; margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
+.album-note { flex: 1 1 26ch; min-width: 0; max-width: 62ch; margin: 0; color: #b6b6bf; font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
 .album-info .filters { flex: auto; justify-content: flex-end; }
 .album-head h1 { margin: 0; }
-.album-picker { font: inherit; font-size: .88rem; color: var(--text); border: 0; background: transparent; padding: 8px 0; cursor: pointer; }
-.album-picker option { background: var(--panel); }
+.album-picker { font: inherit; font-size: .88rem; color: #eee; border: 0; background: transparent; padding: 8px 0; cursor: pointer; }
+.album-picker option { background: #22232a; }
 .album > a { display: block; aspect-ratio: 640 / 520; }
 .more-photos {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 10px 14px;
-    border-radius: var(--corner);
-    background: var(--panel-up);
+    border-radius: 22px;
+    background: #24252b;
     color: #f5f5f7;
     font-size: .9rem;
     font-weight: 600;
     transition: background .2s, color .2s;
 }
-.more-photos span { color: var(--cheese); transition: transform .2s; }
+.more-photos span { color: #91c6ff; transition: transform .2s; }
 .more-photos:is(:hover, :focus-visible) { background: #303440; color: white; text-decoration: none; }
 .more-photos:is(:hover, :focus-visible) span { transform: translate(2px, -2px); }
 
-.places button[aria-pressed=true], .filters button[aria-expanded=true], .places button:hover { color: var(--bg); background: var(--cheese); }
+.places button[aria-pressed=true], .filters button[aria-expanded=true], .places button:hover { color: #111113; background: #91c6ff; }
 @media (max-width: 540px) {
     .album-info .filters { flex-basis: 100%; justify-content: space-between; }
 }
@@ -224,23 +224,23 @@
     position: relative;
     aspect-ratio: 920 / 380;
     margin-bottom: 18px;
-    background: var(--panel) url('../images/places.svg') center / cover;
-    border-radius: var(--corner);
+    background: #181d26 url('../images/places.svg') center / cover;
+    border-radius: 14px;
     animation: arrive .25s ease-out;
 }
-.places button { position: absolute; transform: translate(-50%, 8px); background: #1f131eed; padding: 5px 9px; font-size: clamp(11px, 2vw, 14px); }
+.places button { position: absolute; transform: translate(-50%, 8px); background: #101015ed; padding: 5px 9px; font-size: clamp(11px, 2vw, 14px); }
 .places button:first-child { transform: translate(-40%, calc(-100% - 8px)); }
 .places button:last-child { transform: translate(-50%, calc(-100% - 8px)); }
-.places button::before { content: ''; position: absolute; width: 8px; height: 8px; background: var(--cheese); border-radius: 50%; left: calc(50% - 4px); top: -12px; }
+.places button::before { content: ''; position: absolute; width: 8px; height: 8px; background: #8bc2ff; border-radius: 50%; left: calc(50% - 4px); top: -12px; }
 .places button:not(:nth-child(2))::before { top: calc(100% + 4px); }
 .places button:first-child::before { left: calc(40% - 4px); }
 .album { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.album button { border: 0; padding: 0; background: var(--panel); border-radius: var(--corner); overflow: hidden; aspect-ratio: 640/520; position: relative; cursor: zoom-in; }
+.album button { border: 0; padding: 0; background: #212126; border-radius: 10px; overflow: hidden; aspect-ratio: 640/520; position: relative; cursor: zoom-in; }
 .album img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
 @media (hover: hover) {
     .album button:hover img { transform: scale(1.045); }
 }
-.album button:focus-visible { outline: 2px solid var(--cheese); outline-offset: 2px; }
+.album button:focus-visible { outline: 2px solid #91c6ff; outline-offset: 2px; }
 .viewer-controls button:active, .map-toggle:active { transform: scale(.93); }
 @media (max-width: 640px) {
     .album { grid-template-columns: repeat(2, 1fr); gap: 6px; }

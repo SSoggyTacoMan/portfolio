@@ -672,7 +672,7 @@ test('timelines split sessions at UTC midnight and expose accessible details', a
     assert.equal(graph.children[0].style.getPropertyValue('--height'), '100%');
     assert.ok(Math.abs(parseFloat(graph.children[1].style.getPropertyValue('--height')) - 100 / 3) < 1e-10);
     assert.equal(graph.children[2].style.getPropertyValue('--height'), '0%');
-    assert.equal(graph.children[0].style.getPropertyValue('--bar'), '#ffbf3e');
+    assert.equal(graph.children[0].style.getPropertyValue('--bar'), '#77b6ff');
     assert.equal(graph.children[2].style.getPropertyValue('--bar'), '');
     graph.children[0].onpointerenter();
     assert.equal(title.textContent, '4 Dec · 3h');
