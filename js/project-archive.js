@@ -118,7 +118,7 @@ export const archiveProjects = [
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const githubUrl = 'https://github.com/SSoggyTacoMan?tab=repositories';
 
-function element(doc, tag, className = '', text) {
+function element(doc, tag, className, text) {
     const node = doc.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
@@ -138,6 +138,44 @@ function formatDate(date) {
     return `${months[month - 1]} ${year}`;
 }
 
+function projectTags(doc, project) {
+    const labels = [...(project.tags || [])];
+    if (project.fork) labels.push('fork');
+    if (project.archived) labels.push('archived');
+    if (!labels.length) return null;
+    const tags = element(doc, 'span', 'repo-archive-tags');
+    for (const label of labels) tags.append(element(doc, 'span', 'repo-archive-tag', label));
+    return tags;
+}
+
+function projectItem(doc, project, index) {
+    const item = element(doc, 'li', 'repo-archive-item');
+    item.style.setProperty?.('--i', index);
+    const heading = element(doc, 'div', 'repo-archive-heading');
+    const displayName = project.name || project.repo;
+    const name = link(doc, `https://github.com/SSoggyTacoMan/${project.repo}`, displayName, 'repo-archive-name');
+    if (project.name) name.setAttribute('title', project.repo);
+    heading.append(name);
+
+    const tags = projectTags(doc, project);
+    if (tags) heading.append(tags);
+
+    const description = element(doc, 'p', 'repo-archive-description', project.description);
+    const meta = element(doc, 'div', 'repo-archive-meta');
+    const dateValue = project.lastCommit || project.created;
+    const date = element(doc, 'time', '', formatDate(dateValue));
+    date.setAttribute('datetime', dateValue);
+    meta.append(date);
+    if (project.language) meta.append(element(doc, 'span', '', project.language));
+    if (project.homepage) {
+        const visit = link(doc, project.homepage, 'visit', 'repo-archive-visit');
+        visit.setAttribute('aria-label', `visit ${displayName}`);
+        meta.append(visit);
+    }
+    item.append(heading, description, meta);
+    return item;
+}
+
 export function renderProjectArchive(details, doc = document) {
     const content = details.querySelector('.repo-archive-content');
     const fallback = details.querySelector('.repo-archive-fallback');
@@ -147,37 +185,7 @@ export function renderProjectArchive(details, doc = document) {
     const list = element(doc, 'ol', 'repo-archive-list');
     list.setAttribute('aria-label', 'Older public repositories');
     for (const [index, project] of archiveProjects.entries()) {
-        const item = element(doc, 'li', 'repo-archive-item');
-        item.style.setProperty?.('--i', index);
-        const heading = element(doc, 'div', 'repo-archive-heading');
-        const displayName = project.name || project.repo;
-        const name = link(doc, `https://github.com/SSoggyTacoMan/${project.repo}`, displayName, 'repo-archive-name');
-        if (project.name) name.setAttribute('title', project.repo);
-        heading.append(name);
-
-        const labels = [...(project.tags || [])];
-        if (project.fork) labels.push('fork');
-        if (project.archived) labels.push('archived');
-        if (labels.length) {
-            const tags = element(doc, 'span', 'repo-archive-tags');
-            for (const label of labels) tags.append(element(doc, 'span', 'repo-archive-tag', label));
-            heading.append(tags);
-        }
-
-        const description = element(doc, 'p', 'repo-archive-description', project.description);
-        const meta = element(doc, 'div', 'repo-archive-meta');
-        const dateValue = project.lastCommit || project.created;
-        const date = element(doc, 'time', '', formatDate(dateValue));
-        date.setAttribute('datetime', dateValue);
-        meta.append(date);
-        if (project.language) meta.append(element(doc, 'span', '', project.language));
-        if (project.homepage) {
-            const visit = link(doc, project.homepage, 'visit', 'repo-archive-visit');
-            visit.setAttribute('aria-label', `visit ${displayName}`);
-            meta.append(visit);
-        }
-        item.append(heading, description, meta);
-        list.append(item);
+        list.append(projectItem(doc, project, index));
     }
 
     const more = element(doc, 'p', 'repo-archive-github');

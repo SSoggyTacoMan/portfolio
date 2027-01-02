@@ -92,8 +92,7 @@ body.blog { max-width: 680px; }
 .feed svg { color: #ffab66; transition: transform .2s ease-out; }
 .feed:is(:hover, :focus-visible) svg { transform: rotate(-10deg) scale(1.1); }
 .post-list { margin-top: 32px; }
-.post-list a { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; padding: 18px 0; border-top: 1px solid #303036; color: white; font-weight: 700; }
-.post-list a { transition: color .2s, transform .24s; }
+.post-list a { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; padding: 18px 0; border-top: 1px solid #303036; color: white; font-weight: 700; transition: color .2s, transform .24s; }
 .post-list a:is(:hover, :focus-visible) { color: #8bc2ff; text-decoration: none; transform: translateX(4px); }
 .blog time { color: #a1a1aa; white-space: nowrap; font-size: .875rem; font-weight: 400; }
 .blog article { font-size: 1.1rem; line-height: 1.75; overflow-wrap: anywhere; }

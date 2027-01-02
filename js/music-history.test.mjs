@@ -252,3 +252,26 @@ test('a stale period response cannot overwrite a newer selection', async () => {
     assert.equal(shown.length, 3, 'the stale response renders nothing');
     assert.equal(slides.hasAttribute('aria-busy'), false);
 });
+
+test('now playing keeps its artwork when its slide is synced again', async () => {
+    const painted = [];
+    const np = new Element();
+    np.classList = { remove() {}, toggle() {}, add() {} };
+    const npBg = new Element();
+    npBg.getContext = () => ({ clearRect() { painted.push('cleared'); } });
+    np.querySelector = () => npBg;
+    const art = { dataset: { track: '1' } };
+    const context = vm.createContext({
+        np, npBg, song: '', turn: 0,
+        npCover: { parentElement: art }, npDisc: { style: {} }, npLabel: {}, npSong: {}, npArtist: {},
+        calm: { matches: false }, document: { hidden: false },
+        small: url => url, setProgress() {}, setArtwork() {},
+        paintBackground(canvas, url) { painted.push(url); },
+    });
+    const show = source.slice(source.indexOf('async function showTrack'), source.indexOf("npArtist.textContent = track.artists"));
+    const sync = source.slice(source.indexOf('function syncArtwork'), source.indexOf('function enter(slide)'));
+    vm.runInContext(show + '}\n' + sync, context);
+    await context.showTrack({ id: 1, name: 'song', albums: [{ image: 'cover.jpg' }], artists: [] }, 'label', true);
+    context.syncArtwork(np);
+    assert.deepEqual(painted, ['cover.jpg', 'cover.jpg']);
+});

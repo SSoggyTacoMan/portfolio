@@ -65,7 +65,7 @@
     max-height: none;
     box-sizing: border-box;
     margin: 0;
-    padding: 24px;
+    padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
     border: 0;
     background: rgba(10, 10, 12, 0.92);
     outline: none;
@@ -177,7 +177,7 @@
 }
 /* AI CODE START */
 .photo-caption > a { color: inherit; }
-.viewer-controls { position: absolute; top: 12px; right: 12px; display: flex; gap: 5px; }
+.viewer-controls { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 5px; }
 .viewer-controls button, .filters button, .places button {
     border: 0;
     background: #22232a;

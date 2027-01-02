@@ -14,7 +14,7 @@ function whenSeen(target, run) {
 // Below-the-fold stats should not compete with the hero and music requests.
 // The fallback keeps this module usable on pages without the homepage landmarks.
 function whenNear(target, run) {
-    const start = () => Promise.resolve().then(run).catch(() => {});
+    const start = () => { Promise.resolve().then(run).catch(() => {}); };
     if (!target || typeof IntersectionObserver === 'undefined') {
         start();
         return;

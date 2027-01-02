@@ -1,4 +1,4 @@
-import { coverAction, stopPreviewWithin, smallArtwork } from './previews.js?v=42';
+import { coverAction, stopPreviewWithin, smallArtwork } from './previews.js?v=43';
 import { fetchWithTimeout } from './timeout.js?v=1';
 import { updateFavicon } from './favicon.js';
 import { calm, countUp, el, rollTo } from './shared.js';
@@ -185,6 +185,7 @@ async function showTrack(track, label, playing, start) {
     }
     npCover.hidden = !cover;
     if (artwork && npCover.src !== artwork) npCover.src = artwork;
+    np.dataset.artwork = artwork;
     paintBackground(npBg, artwork);
     npDisc.style.backgroundImage = artwork ? `url("${artwork}")` : '';
     np.classList.remove('changing');
@@ -206,7 +207,8 @@ function ago(endTime, compact = false) {
     const hours = Math.floor(mins / 60);
     if (hours < 24) return prefix + hours + (compact ? 'h ago' : ' hr ago');
     const days = Math.floor(hours / 24);
-    return prefix + days + (compact ? 'd ago' : days === 1 ? ' day ago' : ' days ago');
+    if (compact) return prefix + days + 'd ago';
+    return prefix + days + (days === 1 ? ' day ago' : ' days ago');
 }
 
 async function recentTracks() {
@@ -734,7 +736,7 @@ function positionGenreMenu() {
 }
 
 function closeGenreMenu(restoreFocus = false) {
-    if (!genreOverlay || !genreOverlay.classList.contains('open')) return;
+    if (!genreOverlay?.classList.contains('open')) return;
     const returnTo = restoreFocus ? genreTrigger : null;
     genreOverlay.classList.remove('open');
     genreOverlay.inert = true;

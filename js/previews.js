@@ -64,6 +64,13 @@ export const smallArtwork = url => (url || '').replace('768x768bb', '200x200bb')
     .replace('ab6761610000e5eb', 'ab67616100005174');
 
 // AI CODE START
+// Position on the color wheel, in sixths of a turn.
+function hueSextant(r, g, b, max, chroma) {
+    if (max === r) return (g - b) / chroma + 6;
+    if (max === g) return (b - r) / chroma + 2;
+    return (r - g) / chroma + 4;
+}
+
 // The strongest hue on a cover, kept dark enough for white text and bright
 // enough to stand out from the bar. Returns null for black and white covers.
 export function coverTint(pixels) {
@@ -75,11 +82,10 @@ export function coverTint(pixels) {
         const chroma = max - Math.min(r, g, b);
         total++;
         if (chroma < 28) continue;
-        const sextant = max === r ? (g - b) / chroma + 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4;
-        const hue = hues[Math.round(sextant * 2) % 12];
+        const hue = hues[Math.round(hueSextant(r, g, b, max, chroma) * 2) % 12];
         [r, g, b, 1].forEach((v, n) => { hue[n] += v * chroma; });
     }
-    const best = hues.reduce((a, b) => b[3] > a[3] ? b : a);
+    const best = hues.reduce((a, b) => b[3] > a[3] ? b : a, hues[0]);
     if (best[3] < total * 3) return null;
     const mean = (best[0] + best[1] + best[2]) / 3;
     // A little gray keeps neon covers from glowing on the dark page.
@@ -184,8 +190,10 @@ function ensureDock() {
         if (!active || dock.dataset.state === 'loading' || !Number.isFinite(dur) || dur <= 0) return;
         if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
             e.preventDefault();
-            player.currentTime = e.key === 'Home' ? 0 : e.key === 'End' ? dur :
-                Math.min(dur, Math.max(0, player.currentTime + (e.key === 'ArrowRight' ? 2 : -2)));
+            let target = player.currentTime + (e.key === 'ArrowRight' ? 2 : -2);
+            if (e.key === 'Home') target = 0;
+            if (e.key === 'End') target = dur;
+            player.currentTime = Math.min(dur, Math.max(0, target));
             syncProgress();
         }
     });
@@ -376,7 +384,7 @@ function clearProgress() {
 function syncProgress() {
     for (const anim of progressAnims) anim.cancel();
     progressAnims = [];
-    if (!active || active.getAttribute('aria-pressed') !== 'true') return;
+    if (active?.getAttribute('aria-pressed') !== 'true') return;
     const dur = player.duration;
     if (!Number.isFinite(dur) || dur <= 0) return;
 
@@ -437,7 +445,7 @@ function pauseActive() {
     activePaused = true;
     const pausedMine = ++attempt;
     activeHost?.classList?.add('is-paused');
-    active.setAttribute('data-paused', 'true');
+    active.dataset.paused = 'true';
     if (dock) {
         dock.dataset.state = 'paused';
         dockToggle.setAttribute('aria-label', 'Resume preview');
@@ -476,7 +484,7 @@ async function resumeActive() {
     const mine = ++attempt;
     activePaused = false;
     activeHost?.classList?.remove('is-paused');
-    active.removeAttribute('data-paused');
+    delete active.dataset.paused;
     cancelFade();
     setVolume(0);
     if (dock) {
@@ -499,7 +507,7 @@ function markPlaying(button, track) {
     activeHost?.classList?.remove('is-paused');
     activeHost?.classList?.add('is-previewing');
     button.removeAttribute('aria-busy');
-    button.removeAttribute('data-paused');
+    delete button.dataset.paused;
     button.setAttribute('aria-pressed', 'true');
     showDock(track, 'playing');
     syncProgress();
@@ -532,13 +540,13 @@ function stop(fade = false, keepDock = false) {
     if (!active) return;
     active.setAttribute('aria-pressed', 'false');
     active.removeAttribute('aria-busy');
-    active.removeAttribute('data-paused');
+    delete active.dataset.paused;
     active = null;
 }
 
 player.onended = () => stop(false);
 player.onerror = () => {
-    if (active && active.getAttribute('aria-pressed') === 'true') stop(false);
+    if (active?.getAttribute('aria-pressed') === 'true') stop(false);
 };
 for (const event of ['durationchange', 'loadedmetadata', 'playing', 'seeked']) {
     player.addEventListener?.(event, syncProgress);
@@ -636,6 +644,44 @@ async function tryCandidates(urls, mine, tried, onFound) {
     return 'none';
 }
 
+// Full stats.fm track record (often has appleMusicPreview even when stream
+// payloads omit it). Also collects Apple Music IDs for the next lookup.
+async function statsPreviews(track, appleIds, tried) {
+    const urls = [];
+    if (track.id == null) return urls;
+    const { item } = await fetchJson(`https://api.stats.fm/api/v1/tracks/${encodeURIComponent(track.id)}`);
+    addUnique(urls, item?.spotifyPreview, tried);
+    addUnique(urls, item?.appleMusicPreview, tried);
+    for (const id of item?.externalIds?.appleMusic || []) {
+        if (!appleIds.includes(id)) appleIds.push(id);
+    }
+    return urls;
+}
+
+// iTunes lookup by Apple Music ID (CORS-enabled)
+async function itunesPreviewsById(track, appleIds, tried) {
+    const urls = [];
+    if (!appleIds.length) return urls;
+    const ids = appleIds.slice(0, 5).map(encodeURIComponent).join(',');
+    const { results = [] } = await fetchJson(`https://itunes.apple.com/lookup?id=${ids}&entity=song`);
+    addUnique(urls, pickItunesMatch(results, track), tried);
+    for (const r of results) {
+        if (!r.kind || r.kind === 'song') addUnique(urls, r.previewUrl, tried);
+    }
+    return urls;
+}
+
+// iTunes search by title + primary artist (CORS-enabled)
+async function itunesPreviewsByName(track, appleIds, tried) {
+    const urls = [];
+    const firstArtist = track.artists?.[0]?.name;
+    if (!track.name || !firstArtist) return urls;
+    const term = encodeURIComponent(`${track.name} ${firstArtist}`);
+    const { results = [] } = await fetchJson(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=5`);
+    addUnique(urls, pickItunesMatch(results, track), tried);
+    return urls;
+}
+
 async function playWithFallback(track, action, mine) {
     const key = trackKey(track);
     const tried = new Set();
@@ -661,54 +707,10 @@ async function playWithFallback(track, action, mine) {
 
     let hadError = false;
     const appleIds = [...(track.externalIds?.appleMusic || [])];
-
-    // 1. Full stats.fm track record (often has appleMusicPreview even when stream payloads omit it)
-    if (track.id != null) {
+    for (const lookup of [statsPreviews, itunesPreviewsById, itunesPreviewsByName]) {
         try {
-            const { item } = await fetchJson(`https://api.stats.fm/api/v1/tracks/${encodeURIComponent(track.id)}`);
+            const urls = await lookup(track, appleIds, tried);
             if (mine !== attempt) return;
-            const urls = [];
-            addUnique(urls, item?.spotifyPreview, tried);
-            addUnique(urls, item?.appleMusicPreview, tried);
-            for (const id of item?.externalIds?.appleMusic || []) {
-                if (!appleIds.includes(id)) appleIds.push(id);
-            }
-            if (urls.length && await runStep(urls)) return;
-        } catch {
-            if (mine !== attempt) return;
-            hadError = true;
-        }
-    }
-
-    // 2. iTunes lookup by Apple Music ID (CORS-enabled)
-    if (appleIds.length) {
-        try {
-            const ids = appleIds.slice(0, 5).map(encodeURIComponent).join(',');
-            const { results = [] } = await fetchJson(`https://itunes.apple.com/lookup?id=${ids}&entity=song`);
-            if (mine !== attempt) return;
-            const urls = [];
-            const matched = pickItunesMatch(results, track);
-            addUnique(urls, matched, tried);
-            for (const r of results) {
-                if (!r.kind || r.kind === 'song') addUnique(urls, r.previewUrl, tried);
-            }
-            if (urls.length && await runStep(urls)) return;
-        } catch {
-            if (mine !== attempt) return;
-            hadError = true;
-        }
-    }
-
-    // 3. iTunes search by title + primary artist (CORS-enabled)
-    const firstArtist = track.artists?.[0]?.name;
-    if (track.name && firstArtist) {
-        try {
-            const term = encodeURIComponent(`${track.name} ${firstArtist}`);
-            const { results = [] } = await fetchJson(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=5`);
-            if (mine !== attempt) return;
-            const matched = pickItunesMatch(results, track);
-            const urls = [];
-            addUnique(urls, matched, tried);
             if (urls.length && await runStep(urls)) return;
         } catch {
             if (mine !== attempt) return;
