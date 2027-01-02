@@ -865,6 +865,7 @@ async function loadStats(range) {
     const [totals, songs, artists, genres] = await Promise.allSettled([get('streams/stats?'), get('top/tracks?limit=100&'), get('top/artists?limit=5&'), get('top/genres?limit=20&')]);
     const data = {
         failed: totals.status === 'rejected' || songs.status === 'rejected' || artists.status === 'rejected',
+        genresFailed: genres.status === 'rejected',
         totals: totals.value,
         genres: Array.isArray(genres.value) ? genres.value.filter(g =>
             g?.genre?.tag && Number.isFinite(g.streams) && Array.isArray(g.previewArtists) &&
@@ -930,7 +931,7 @@ async function changePeriod(range, initial = false) {
     slides.setAttribute('aria-busy', 'true');
     try {
         const data = await loadStats(range);
-        if (!initial && data.failed) throw new Error('Incomplete period');
+        if (!initial && (data.failed || data.genresFailed)) throw new Error('Incomplete period');
         const { totals, songs, artists, genres, tracks } = data;
         selected = range;
         if (totals) {

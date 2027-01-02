@@ -116,10 +116,108 @@ test('period changes tolerate a failed genre request and retry it later', async 
     vm.runInContext(source.slice(start, end), context);
     const partial = await context.loadStats('days');
     assert.ok(context.hasCoreStats(partial));
+    assert.equal(partial.genresFailed, true);
     assert.equal(partial.genres.length, 0);
     assert.equal(context.hasCoreStats({ ...partial, artists: [] }), false);
     const complete = await context.loadStats('days');
+    assert.equal(complete.genresFailed, false);
     assert.equal(complete.genres[0].genre.tag, 'rock');
     assert.equal(await context.loadStats('days'), complete);
     assert.equal(attempts, 2);
+});
+
+function statsContext(fetch) {
+    const sections = new Map();
+    const section = id => {
+        if (!sections.has(id)) {
+            const element = new Element();
+            element.id = id;
+            sections.set(id, element);
+        }
+        return sections.get(id);
+    };
+    const slides = {
+        attributes: new Set(),
+        setAttribute(name) { this.attributes.add(name); },
+        removeAttribute(name) { this.attributes.delete(name); },
+        hasAttribute(name) { return this.attributes.has(name); },
+    };
+    const shown = [];
+    const periodStatus = new Element();
+    const context = vm.createContext({
+        AbortSignal,
+        fetch,
+        el: () => new Element(),
+        periods: { days: 'last 7 days', weeks: 'last 4 weeks' },
+        periodStatus,
+        slides,
+        closeGenreMenu() {},
+        renderStats() {},
+        showSlide(slide, visible) { shown.push([slide, visible]); },
+        rollTo() {},
+        topList: () => new Element(),
+        genreExplorer: () => new Element(),
+        mixArtists() {},
+        document: {
+            getElementById: id => section(id),
+            querySelectorAll: () => [],
+        },
+    });
+    const loadStart = source.indexOf('const statsCache');
+    const loadEnd = source.indexOf('function renderStats', loadStart);
+    const changeStart = source.indexOf('async function changePeriod', loadEnd);
+    const changeEnd = source.indexOf("music.classList.add('loading')", changeStart);
+    vm.runInContext(
+        'let selected = "weeks";\n' +
+        source.slice(loadStart, loadEnd) + '\n' +
+        source.slice(changeStart, changeEnd),
+        context
+    );
+    return { context, slides, periodStatus, shown, section };
+}
+
+test('non-initial genre failures keep the previous period and show the retry message', async () => {
+    const state = { failGenres: true, genreAttempts: 0 };
+    const artist = { id: 1, name: 'Artist' };
+    const { context, periodStatus, slides, shown } = statsContext(async url => {
+        let items;
+        if (url.includes('/top/genres')) {
+            state.genreAttempts++;
+            if (state.failGenres) return { ok: false, status: 503 };
+            items = [{ genre: { tag: 'rock' }, previewArtists: [{ artist }], streams: 4 }];
+        } else if (url.includes('/top/tracks')) items = [{ track: { name: 'Song', artists: [artist] } }];
+        else if (url.includes('/top/artists')) items = [{ artist }];
+        else items = { count: 10 };
+        return { ok: true, json: async () => ({ items }) };
+    });
+
+    await context.changePeriod('days');
+    assert.equal(vm.runInContext('selected', context), 'weeks');
+    assert.equal(periodStatus.textContent, 'couldn’t load last 7 days, try again');
+    assert.equal(slides.hasAttribute('aria-busy'), false);
+    assert.equal(shown.length, 0);
+
+    state.failGenres = false;
+    await context.changePeriod('days');
+    assert.equal(vm.runInContext('selected', context), 'days');
+    assert.equal(periodStatus.textContent, '');
+    assert.equal(state.genreAttempts, 2);
+});
+
+test('initial genre failures are tolerated', async () => {
+    const artist = { id: 1, name: 'Artist' };
+    const { context, periodStatus, slides, shown, section } = statsContext(async url => {
+        let items;
+        if (url.includes('/top/genres')) return { ok: false, status: 503 };
+        if (url.includes('/top/tracks')) items = [{ track: { name: 'Song', artists: [artist] } }];
+        else if (url.includes('/top/artists')) items = [{ artist }];
+        else items = { count: 10 };
+        return { ok: true, json: async () => ({ items }) };
+    });
+
+    await context.changePeriod('days', true);
+    assert.equal(vm.runInContext('selected', context), 'days');
+    assert.equal(periodStatus.textContent, '');
+    assert.equal(slides.hasAttribute('aria-busy'), false);
+    assert.deepEqual(shown, [[section('genres'), false]]);
 });

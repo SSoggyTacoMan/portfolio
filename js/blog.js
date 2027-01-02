@@ -10,7 +10,7 @@ function date(file) {
 }
 
 async function posts() {
-    const response = await fetch('posts/index.json', { signal: AbortSignal.timeout?.(5000) });
+    const response = await fetch('/blog/posts/index.json', { signal: AbortSignal.timeout?.(5000) });
     if (!response.ok) throw new Error('Missing post list');
     const files = await response.json();
     return files.map(item => item.name ?? item).filter(name => valid.test(name)).sort().reverse();
@@ -45,7 +45,7 @@ async function render(turn) {
         const article = el('article');
         try {
             const [response, { default: MarkdownIt }] = await Promise.all([
-                fetch('posts/' + file, { signal: AbortSignal.timeout?.(8000) }),
+                fetch('/blog/posts/' + file, { signal: AbortSignal.timeout?.(8000) }),
                 import('./vendor/markdown-it/markdown-it.esm.min.mjs')
             ]);
             if (!response.ok) throw new Error('Missing post ' + file);

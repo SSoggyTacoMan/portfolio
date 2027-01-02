@@ -45,12 +45,12 @@ async function settle() {
     assert.fail('Blog post did not finish rendering');
 }
 
-const indexCalls = () => fetchCalls.filter(url => url === 'posts/index.json').length;
+const indexCalls = () => fetchCalls.filter(url => url === '/blog/posts/index.json').length;
 
 // --- initial import on localhost with a working local index -------------------
 
 fetchBehavior = async url => {
-    if (url === 'posts/index.json') {
+    if (url === '/blog/posts/index.json') {
         return {
             ok: true,
             json: async () => [
@@ -91,7 +91,7 @@ test('lists valid posts newest first with dates and slug links', () => {
 
 test('navigates to a post and renders its markdown', async () => {
     fetchBehavior = async url => {
-        if (url === 'posts/2026-01-02-new-post.md') {
+        if (url === '/blog/posts/2026-01-02-new-post.md') {
             return { ok: true, text: async () => '# Hello\n\nSome **bold** text' };
         }
         throw new Error('Unexpected fetch: ' + url);
@@ -115,7 +115,7 @@ test('navigates to a post and renders its markdown', async () => {
 
 test('shows an inline error when the post file cannot be loaded', async () => {
     fetchBehavior = async url => {
-        if (url === 'posts/2025-01-01-old.md') return { ok: false, status: 404, text: async () => '' };
+        if (url === '/blog/posts/2025-01-01-old.md') return { ok: false, status: 404, text: async () => '' };
         throw new Error('Unexpected fetch: ' + url);
     };
     location.hash = '#2025-01-01-old';
@@ -151,7 +151,7 @@ for (const host of ['maarenaurich.com', 'www.maarenaurich.com']) {
         };
         await import('../js/blog.js?host=' + host);
         await settle();
-        assert.deepEqual(calls, ['posts/index.json']);
+        assert.deepEqual(calls, ['/blog/posts/index.json']);
         assert.equal(main.children[1].children[0].href, '#2026-01-01-local');
     });
 }
@@ -166,7 +166,7 @@ test('shows a page-level error when no post list can be loaded', async () => {
 test('a failed listing request is retried on the next navigation', async () => {
     let calls = 0;
     fetchBehavior = async url => {
-        if (url === 'posts/index.json') {
+        if (url === '/blog/posts/index.json') {
             calls++;
             if (calls === 1) throw new Error('offline');
             return { ok: true, json: async () => ['2026-02-02-retried.md'] };
@@ -190,8 +190,8 @@ test('a stale listing rejection does not replace the newer post', async () => {
     location.hash = '';
     let rejectListing;
     fetchBehavior = async url => {
-        if (url === 'posts/index.json') return new Promise((resolve, reject) => { rejectListing = reject; });
-        if (url === 'posts/2026-01-02-newer.md') return { ok: true, text: async () => '# Newer post' };
+        if (url === '/blog/posts/index.json') return new Promise((resolve, reject) => { rejectListing = reject; });
+        if (url === '/blog/posts/2026-01-02-newer.md') return { ok: true, text: async () => '# Newer post' };
         throw new Error('Unexpected fetch: ' + url);
     };
     await import('../js/blog.js?case=stale-listing-error');
@@ -212,8 +212,8 @@ test('a stale listing rejection does not replace the newer post', async () => {
 test('stale navigations never overwrite a newer render', async () => {
     let resolvePost;
     fetchBehavior = async url => {
-        if (url === 'posts/index.json') return { ok: true, json: async () => ['2026-01-02-aaa.md'] };
-        if (url === 'posts/2026-01-02-aaa.md') {
+        if (url === '/blog/posts/index.json') return { ok: true, json: async () => ['2026-01-02-aaa.md'] };
+        if (url === '/blog/posts/2026-01-02-aaa.md') {
             return new Promise(resolve => {
                 resolvePost = () => resolve({ ok: true, text: async () => '# AAA' });
             });
@@ -239,7 +239,7 @@ test('stale navigations never overwrite a newer render', async () => {
 
 test('old links still open the renamed my site post', async () => {
     fetchBehavior = async url => {
-        assert.equal(url, 'posts/2026-12-31-my-site.md');
+        assert.equal(url, '/blog/posts/2026-12-31-my-site.md');
         return { ok: true, text: async () => '# my site :D' };
     };
     location.hash = '#2026-12-31-my-portfolio';
