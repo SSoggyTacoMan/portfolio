@@ -1,3 +1,4 @@
+// AI CODE START
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { El, installPhotoDom } from './dom.mjs';
@@ -293,3 +294,4 @@ test('clicking a tile opens the photo in the viewer and pauses rotation', async 
     controls.children[2].fire('click'); // close button
     assert.equal(viewer.open, false);
 });
+// AI CODE END

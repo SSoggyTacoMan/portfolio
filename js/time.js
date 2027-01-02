@@ -1,3 +1,4 @@
+// AI CODE START
 const amsterdam = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Amsterdam', hourCycle: 'h23',
     year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'
@@ -16,3 +17,4 @@ export function timeDifference(now) {
     const direction = diff > 0 ? ' ahead of me' : ' behind me';
     return diff ? "you're " + length + direction : 'same time :D';
 }
+// AI CODE END

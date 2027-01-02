@@ -27,6 +27,7 @@ function projectLink(source) {
     return link;
 }
 
+/* AI CODE START */
 function watchCoding() {
     const status = document.getElementById('coding-live');
     const recent = 3 * 60 * 1000;
@@ -98,6 +99,7 @@ function watchCoding() {
     new IntersectionObserver(check, { rootMargin: '120px' }).observe(status.parentElement);
     document.addEventListener('visibilitychange', check);
 }
+/* AI CODE END */
 watchCoding();
 
 const day = 86400;
@@ -273,6 +275,7 @@ async function loadHours() {
     whenSeen(bars);
 }
 
+/* AI CODE START */
 async function loadCommits() {
     const { total, contributions: days } = await getJson('https://github-contributions-api.jogruber.de/v4/SSoggyTacoMan?y=last');
     if (!days.length) return;
@@ -339,6 +342,7 @@ async function loadCommits() {
     document.getElementById('commits').hidden = false;
     whenSeen(heat);
 }
+/* AI CODE END */
 
 for (const load of [loadHours, loadCommits, loadProjects]) load().catch(() => {});
 setInterval(() => {

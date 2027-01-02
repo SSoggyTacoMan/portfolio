@@ -1,3 +1,4 @@
+// AI CODE START
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import MarkdownIt from '../../js/vendor/markdown-it/markdown-it.esm.min.mjs';
 
@@ -52,3 +53,4 @@ ${items.join('\n')}
 `;
 await writeFile('blog/feed.xml', feed);
 await writeFile('blog/posts/index.json', JSON.stringify(files, null, 4) + '\n');
+// AI CODE END

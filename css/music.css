@@ -1416,7 +1416,6 @@ button.cover-action:disabled { cursor: default; }
     pointer-events: none;
     transition: background-color .22s ease, opacity .2s ease, transform .28s cubic-bezier(.22,1,.36,1), border-color .22s ease, box-shadow .28s ease;
 }
-/* AI CODE END */
 .cover-badge svg {
     position: absolute;
     width: 18px;
@@ -1717,3 +1716,4 @@ button.cover-action[data-paused=true] .icon-play { opacity: 1; transform: transl
         animation: none !important;
     }
 }
+/* AI CODE END */

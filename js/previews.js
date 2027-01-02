@@ -1,3 +1,4 @@
+// AI CODE START
 import { calm } from './shared.js';
 
 const player = new Audio();
@@ -720,3 +721,4 @@ export function coverAction(track) {
 export function stopPreviewWithin(container) {
     if (active && container.contains(active)) stop(true);
 }
+// AI CODE END

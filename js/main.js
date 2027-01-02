@@ -4,6 +4,7 @@ import { calm, el } from './shared.js';
 const clock = document.getElementById('clock');
 const clockFormat = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' });
 
+/* AI CODE START */
 const times = document.getElementById('times');
 const compare = document.getElementById('compare');
 const local = new Intl.DateTimeFormat('nl-NL', { hour: '2-digit', minute: '2-digit' });
@@ -29,7 +30,6 @@ times.addEventListener('beforetoggle', e => {
 });
 addEventListener('resize', () => { if (!compare.disabled && times.matches(':popover-open')) positionTimes(); });
 addEventListener('scroll', () => { if (!compare.disabled && times.matches(':popover-open')) times.hidePopover(); }, { passive: true });
-/* AI CODE START */
 let clockTimer;
 function updateClock() {
     clearTimeout(clockTimer);

@@ -261,6 +261,7 @@ p {
     content: attr(data-digits);
     white-space: pre;
 }
+/* AI CODE START */
 #clock > span:has(.clock-strip)::after {
     content: '';
     position: absolute;
@@ -329,6 +330,7 @@ ul {
         transform: translateY(13px) scale(.985);
     }
 }
+/* AI CODE END */
 .intro a:hover i, .intro i:hover {
     animation: wiggle 0.5s;
 }
@@ -478,6 +480,7 @@ ul {
     animation-play-state: paused !important;
 }
 
+/* AI CODE START */
 @media (prefers-reduced-motion: reduce) {
     .reveal { opacity: 1; }
     *, ::before, ::after {
@@ -489,6 +492,7 @@ ul {
         transition: none !important;
     }
 }
+/* AI CODE END */
 
 .banner-meta {
     position: absolute;

@@ -1,12 +1,14 @@
 import { calm } from './shared.js';
 
 const videos = document.querySelectorAll('.projects video');
+/* AI CODE START */
 let updatePrompt;
 function updateVideo(video) {
     if (video.classList.contains('nugget')) updatePrompt?.();
     if (video.inView && !document.hidden && !calm.matches) video.play().catch(() => {});
     else video.pause();
 }
+/* AI CODE END */
 const videoObserver = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
         target.inView = isIntersecting;
@@ -35,6 +37,7 @@ if (!calm.matches) {
     card.addEventListener('pointerenter', () => nugget.playbackRate = 1.65);
     card.addEventListener('pointerleave', () => nugget.playbackRate = 1);
 
+    /* AI CODE START */
     const ask = document.getElementById('ask');
     const asks = ['@nugget tldr', '@nugget review my pr', '/nugget reminder 10m stretch', '@nugget run this code', '/nugget poll "lunch?" "pizza" "tacos"'];
     let turnAsk = 0, typed = asks[0].length, timer;
@@ -71,6 +74,7 @@ if (!calm.matches) {
         target.classList.add('reveal');
         revealer.observe(target);
     }
+    /* AI CODE END */
 }
 
 // Project cards keep a stable hit target; hover feedback is handled in CSS.

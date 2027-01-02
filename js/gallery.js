@@ -1,3 +1,4 @@
+/* AI CODE START */
 import { calm, el } from './shared.js';
 import { landscapes, portraits, photoPages } from './photos.js?v=4';
 
@@ -179,3 +180,4 @@ for (const img of photos) {
     slotObserver.observe(slot);
     slot.addEventListener('click', () => openPhoto(slot.firstElementChild));
 }
+/* AI CODE END */

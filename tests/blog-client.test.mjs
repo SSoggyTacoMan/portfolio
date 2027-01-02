@@ -1,3 +1,4 @@
+// AI CODE START
 import { setImmediate as nextTurn } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -247,3 +248,4 @@ test('old links still open the renamed my site post', async () => {
     await settle();
     assert.match(main.children[1].innerHTML, /my site :D/);
 });
+// AI CODE END

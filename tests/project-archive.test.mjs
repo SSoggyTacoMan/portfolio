@@ -1,3 +1,4 @@
+// AI CODE START
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -110,3 +111,4 @@ test('homepage keeps the requested project order and a lazy no-JS archive fallba
     assert.ok(!html.includes('devin-hackatime'));
     assert.ok(!html.includes('<details class="archive">'));
 });
+// AI CODE END

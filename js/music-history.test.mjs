@@ -1,3 +1,4 @@
+// AI CODE START
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -221,3 +222,4 @@ test('initial genre failures are tolerated', async () => {
     assert.equal(slides.hasAttribute('aria-busy'), false);
     assert.deepEqual(shown, [[section('genres'), false]]);
 });
+// AI CODE END

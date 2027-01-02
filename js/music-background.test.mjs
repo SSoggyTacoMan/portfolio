@@ -1,3 +1,4 @@
+// AI CODE START
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -59,3 +60,4 @@ test('the ambient renderer has no JavaScript frame loop or WebGL context', async
     const source = await readFile(new URL('./music-background.js', import.meta.url), 'utf8');
     assert.doesNotMatch(source, /requestAnimationFrame|setInterval|webgl|Kawarp/i);
 });
+// AI CODE END

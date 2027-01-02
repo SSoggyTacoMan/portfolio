@@ -1,3 +1,4 @@
+/* AI CODE START */
 import { coverAction, stopPreviewWithin } from './previews.js?v=37';
 import { updateFavicon } from './favicon.js';
 import { calm, countUp, el, rollTo } from './shared.js';
@@ -979,3 +980,4 @@ Promise.allSettled([changePeriod(selected, true), updateNowPlaying()]).then(() =
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) updateNowPlaying().catch(() => {});
 });
+/* AI CODE END */

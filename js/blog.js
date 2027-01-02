@@ -1,3 +1,4 @@
+// AI CODE START
 import { el, calm } from './shared.js';
 
 const main = document.querySelector('main');
@@ -75,3 +76,4 @@ function navigate() {
 }
 addEventListener('hashchange', navigate);
 navigate();
+// AI CODE END

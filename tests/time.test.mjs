@@ -1,3 +1,4 @@
+// AI CODE START
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { timeDifference } from '../js/time.js';
@@ -28,3 +29,4 @@ test('matching clocks have no direction', () => {
     process.env.TZ = 'Europe/Amsterdam';
     assert.equal(timeDifference('2026-10-25T01:00Z'), 'same time :D');
 });
+// AI CODE END

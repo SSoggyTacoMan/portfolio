@@ -1,3 +1,4 @@
+// AI CODE START
 import { calm, el } from './shared.js';
 import { landscapes, portraits, extraPhotos, photoPages } from './photos.js?v=4';
 import { openPhoto } from './viewer.js?v=10';
@@ -78,3 +79,4 @@ toggle.onclick = () => {
 picker.onchange = () => show(picker.value);
 filters.append(picker, toggle);
 show('all');
+// AI CODE END

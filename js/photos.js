@@ -130,6 +130,7 @@ export const photoPages = {
     '1771264755852-107936c29802': ['hYTlDVGxFIA', 'Ischgl, Austria', 'Pixel 9'],
 };
 
+/* AI CODE START */
 export const extraPhotos = {
     "1771264755517-d40d951373b4": "Snowy valley between mountains",
     "1773432682150-2a9ab6f4e35a": "Halo around the sun above a ski slope",
@@ -221,3 +222,4 @@ export const settings = {
     "UT8fV3qQRaQ": "5.4mm · f/1.8 · 1/357s · ISO 50",
     "lLUjMVkOWWM": "6.9mm · f/1.7 · 1/100s · ISO 1073"
 };
+/* AI CODE END */
