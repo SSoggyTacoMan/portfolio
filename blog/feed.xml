@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Maaren Aurich</title>
+    <link>https://maarenaurich.com/blog/</link>
+    <atom:link href="https://maarenaurich.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>my blog :D</description>
+    <language>en</language>
+    <item>
+      <title>my site :D</title>
+      <link>https://maarenaurich.com/blog/#2026-12-31-my-site</link>
+      <guid isPermaLink="true">https://maarenaurich.com/blog/#2026-12-31-my-site</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>&lt;p&gt;this used to be one html file with like 20 lines until i somehow got it to over 2000 of em SOB&lt;/p&gt;
+&lt;p&gt;theres some stuff ive built, what im listening to rn (with stats.fm api), my coding stats and a bunch of &lt;a href="https://unsplash.com/@maaren"&gt;photos i took from unsplash&lt;/a&gt;. also if you hover over the chicen nugget he dances faster (i didnt know what to put for the image sooo i made the chicen dance in 3d super useful!!)&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

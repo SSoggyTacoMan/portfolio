@@ -1,0 +1,669 @@
+/* Button feel: one tactile language for every control.
+   Hover lifts or nudges, press compresses, and release settles on a light spring. */
+
+:root {
+    --btn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --btn-spring: cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+/* Shared focus ring for controls that did not have one yet. */
+.viewer-controls button:focus-visible,
+.filters button:focus-visible,
+.places button:focus-visible,
+.album-picker:focus-visible,
+.period-picker button:focus-visible,
+.dots button:focus-visible,
+.genre-close:focus-visible,
+#changes summary:focus-visible,
+.blog main > a:focus-visible,
+.blog-nav .feed:focus-visible,
+.back-home:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+}
+
+/* Lifting a control moves its edge out from under the pointer, which drops the
+   hover and makes it flicker. This invisible apron keeps the pointer inside. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .socials li:hover a::after {
+        inset: 0 0 -5px;
+    }
+    .buttons a, .controls > button, #compare, .hours, .more-photos,
+    .more-projects > summary, .more-projects > button, .repo-archive > summary,
+    .viewer-controls button, .filters button, .repo-archive-visit,
+    .back-home, .post-list a, .blog main > a, .project-time {
+        position: relative;
+    }
+    :is(.buttons a, .controls > button, #compare, .hours, .more-photos):hover::before,
+    :is(.more-projects > summary, .more-projects > button, .repo-archive > summary):hover::before,
+    :is(.viewer-controls button, .filters button, .repo-archive-visit):hover::before,
+    :is(.back-home, .post-list a, .blog main > a):hover::before,
+    .project-time:hover::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0 -5px -5px;
+        border-radius: inherit;
+    }
+}
+
+/* Project action buttons + chops */
+.buttons a, .profile .buttons > span {
+    transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.26s ease, transform 0.24s var(--btn-spring);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .buttons a:hover, .profile:hover .buttons > span {
+        transform: translateY(-1.5px);
+        box-shadow: 0 6px 16px -4px #000b, 0 2px 4px #0006;
+    }
+    .buttons a:hover svg, .profile:hover svg {
+        transform: scale(1.08);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .buttons a:active, .profile:active .buttons > span {
+        transform: translateY(1px) scale(0.92);
+        transition-duration: 80ms;
+    }
+}
+@media (max-width: 640px) {
+    body#home .projects .tidelight.is-day .buttons a:active {
+        background: #ffffff;
+        color: #111113;
+    }
+}
+
+/* Show more / show less / older repos / recent changes */
+.more-projects > summary, .more-projects > button, .repo-archive > summary {
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.26s ease, transform 0.28s var(--btn-spring);
+}
+.more-projects > summary::after, .more-projects > button::after, .repo-archive > summary::after {
+    transition: transform 0.3s var(--btn-spring);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .more-projects > summary:hover, .more-projects > button:hover, .repo-archive > summary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px -10px #000c;
+    }
+    .more-projects > summary:hover::after, .repo-archive > summary:hover::after {
+        transform: translateY(0) rotate(45deg) scale(1.2);
+    }
+    .more-projects[open] > summary:hover::after, .repo-archive[open] > summary:hover::after {
+        transform: translateY(0) rotate(225deg) scale(1.2);
+    }
+    .more-projects > button:hover::after {
+        transform: translateY(1px) rotate(225deg) scale(1.2);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .more-projects > summary:active, .more-projects > button:active, .repo-archive > summary:active {
+        transform: translateY(1px) scale(0.988);
+        transition-duration: 80ms;
+    }
+}
+
+#changes summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    margin-left: -11px;
+    border-radius: 10px;
+    list-style: none;
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.24s var(--btn-spring);
+}
+#changes summary::-webkit-details-marker {
+    display: none;
+}
+#changes summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.3s var(--btn-spring);
+}
+#changes[open] summary::after {
+    transform: translateY(2px) rotate(225deg);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    #changes summary:hover {
+        color: #e4e4e7;
+        background: #ffffff0b;
+    }
+    #changes summary:hover::after {
+        transform: translateY(0) rotate(45deg) scale(1.2);
+    }
+    #changes[open] summary:hover::after {
+        transform: translateY(0) rotate(225deg) scale(1.2);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #changes summary:active {
+        transform: scale(0.95);
+        transition-duration: 80ms;
+    }
+}
+
+/* Project activity clock pill */
+.project-time {
+    transition: background-color 0.2s ease, box-shadow 0.24s ease, transform 0.24s var(--btn-spring);
+}
+.project-time::before {
+    transition: transform 0.35s var(--btn-spring);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .project-activity:not(.open) .project-time:hover {
+        background: #2b2b33;
+        box-shadow: 0 5px 12px -4px #000b;
+        transform: translateY(-1px) scale(1.04);
+    }
+    .project-activity:not(.open) .project-time:hover::before {
+        transform: rotate(-22deg) scale(1.08);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .project-activity .project-time:active, .project-activity:not(.open) .project-time:active {
+        transform: scale(0.92);
+        transition-duration: 80ms;
+    }
+}
+
+/* Archive repo links */
+.repo-archive-meta .repo-archive-visit {
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.24s var(--btn-spring), box-shadow 0.24s ease;
+}
+.repo-archive-meta .repo-archive-visit::after, .repo-archive-name::after {
+    display: inline-block;
+    transition: transform 0.24s var(--btn-spring);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .repo-archive-meta .repo-archive-visit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px -3px #000b;
+    }
+    .repo-archive-meta .repo-archive-visit:hover::after,
+    .repo-archive-item:hover .repo-archive-name::after {
+        transform: translate(2px, -2px);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .repo-archive-meta .repo-archive-visit:active {
+        transform: scale(0.93);
+        transition-duration: 80ms;
+    }
+}
+
+/* Hero and inline links */
+#taco {
+    transition: background-color 0.2s ease, transform 0.24s var(--btn-spring);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    #taco:hover {
+        background: #ffffff0d;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #taco:active {
+        transform: scale(0.92);
+        transition-duration: 80ms;
+    }
+    #taco:active img {
+        transform: translateY(1px) rotate(8deg) scale(0.9);
+    }
+}
+#compare {
+    border-radius: 6px;
+    transition: color 0.2s ease, transform 0.24s var(--btn-spring);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    #compare:not(:disabled):hover {
+        transform: translateY(-1px);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #compare:not(:disabled):active {
+        transform: scale(0.95);
+        transition-duration: 80ms;
+    }
+}
+.intro a {
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
+}
+.intro a:hover {
+    color: #8bc2ff;
+}
+.status a, .footer a {
+    transition: color 0.2s ease;
+}
+.status a:hover, .footer a:hover {
+    color: #8bc2ff;
+}
+.photo-caption a {
+    transition: color 0.2s ease;
+}
+.photo-caption a svg {
+    transition: transform 0.25s var(--btn-spring);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .photo-caption a:hover {
+        color: #ffffff;
+    }
+    .photo-caption a:hover svg {
+        transform: translate(2px, -2px);
+    }
+}
+
+/* Social cards + GitHub profile card (desktop only; mobile has its own press states) */
+@media (min-width: 641px) {
+    .socials li {
+        transition: background-color 0.22s ease, translate 0.26s var(--btn-spring), box-shadow 0.26s ease, scale 0.2s var(--btn-spring);
+    }
+    .profile {
+        transition: background-color 0.3s ease, box-shadow 0.3s ease, scale 0.2s var(--btn-spring);
+    }
+}
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .socials li:is(:hover, :focus-within) {
+        translate: 0 -3px;
+        box-shadow: 0 10px 22px -10px #000b, inset 0 0 0 1px #ffffff0f;
+    }
+    .socials li:hover svg {
+        animation: wiggle 0.5s;
+    }
+    .profile:hover {
+        box-shadow: 0 14px 34px -18px #000d, inset 0 0 0 1px #ffffff12;
+    }
+}
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+    .socials li:active {
+        translate: 0 0;
+        scale: 0.965;
+        transition-duration: 80ms;
+    }
+    .profile:active {
+        scale: 0.992;
+        transition-duration: 80ms;
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hours:hover {
+        transform: translateY(-2px);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .hours {
+        transition: transform 0.26s var(--btn-spring);
+    }
+    .hours:active {
+        transform: translateY(0) scale(0.985);
+        transition-duration: 80ms;
+    }
+}
+
+/* Main nav + project cards */
+@media (prefers-reduced-motion: no-preference) {
+    .site-nav a:active {
+        transform: translateY(0) scale(0.94);
+        transition-duration: 70ms;
+    }
+}
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+    .projects li {
+        transition: box-shadow 0.4s ease, scale 0.22s var(--btn-spring);
+    }
+    .projects li:has(> a:active) {
+        scale: 0.988;
+        transition-duration: 0.4s, 80ms;
+    }
+}
+
+/* Music: arrows, dots, period picker, genres, cover buttons.
+   Hover comes first here: a press has to win while the pointer is still over it. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .controls > button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px -6px #000c, inset 0 0 0 1px #ffffff14;
+    }
+    #next:hover svg {
+        transform: translateX(4px);
+    }
+    #prev:hover svg {
+        transform: translateX(-4px);
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .dots button:not(.active):hover i {
+        transform: scale(1.3);
+    }
+    .genre-close:hover {
+        transform: rotate(90deg) scale(1.05);
+    }
+    .period-options button:hover {
+        transform: translateX(2px);
+    }
+    .genre-choice:hover .genre-choice-avatar {
+        transform: scale(1.12) rotate(-5deg);
+    }
+    .genre-choice:hover .genre-choice-chevron {
+        transform: translateY(1px);
+    }
+    .genre-choice[aria-expanded=true]:hover .genre-choice-chevron {
+        transform: rotate(180deg) translateY(-1px);
+    }
+    .genre-option:hover {
+        transform: translateX(2px);
+    }
+    .genre-option:hover .genre-opt-avatar {
+        transform: scale(1.12);
+    }
+    .songs .row:hover .cover-action img {
+        transform: scale(1.06);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .controls > button {
+        transition: background-color 0.2s ease, box-shadow 0.24s ease, transform 0.26s var(--btn-spring);
+    }
+    .controls > button svg {
+        transition: transform 0.32s var(--btn-spring);
+    }
+    .controls > button:active {
+        transform: translateY(0) scale(0.86);
+        transition-duration: 80ms;
+    }
+    #next:active svg {
+        transform: translateX(6px) scale(0.9);
+    }
+    #prev:active svg {
+        transform: translateX(-6px) scale(0.9);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .dots button:not(.active):active i {
+        transform: scale(0.72);
+        transition-duration: 80ms;
+    }
+    .dots .active:active i {
+        transform: scaleX(4) scaleY(0.7);
+    }
+    .period-picker button {
+        transition: background-color 0.18s ease, color 0.18s ease, transform 0.22s var(--btn-spring);
+    }
+    .period-picker button:active {
+        transform: scale(0.94);
+        transition-duration: 80ms;
+    }
+    .period-options button {
+        transition: background-color 0.16s ease, color 0.16s ease, transform 0.22s var(--btn-spring);
+    }
+    .period-options button:active {
+        transform: scale(0.96);
+        transition-duration: 80ms;
+    }
+    .genre-choice-avatar, .genre-choice-chevron, .genre-opt-avatar {
+        transition: transform 0.3s var(--btn-spring), color 0.2s ease;
+    }
+    .genre-choice:active {
+        transform: scale(0.95);
+        transition-duration: 80ms;
+    }
+    .genre-option:active {
+        transform: scale(0.98);
+        transition-duration: 80ms;
+    }
+    .genre-close {
+        transition: background-color 0.2s ease, transform 0.26s var(--btn-spring);
+    }
+    .genre-close:active {
+        transform: rotate(90deg) scale(0.86);
+        transition-duration: 80ms;
+    }
+    .songs .cover-action img {
+        transition: transform 0.34s var(--btn-spring);
+    }
+    .songs .row .cover-action:active img {
+        transform: scale(0.9);
+        transition-duration: 80ms;
+    }
+    .cover-fan button {
+        transition: transform 0.35s var(--btn-spring), scale 0.22s var(--btn-spring);
+    }
+    .cover-fan button:active {
+        scale: 0.94;
+        transition-duration: 80ms;
+    }
+}
+
+/* Photo grid + viewer + album controls */
+@media (prefers-reduced-motion: no-preference) {
+    .photo-grid button {
+        transition: scale 0.28s var(--btn-spring), opacity 0.3s ease;
+    }
+    .photo-grid button:active {
+        scale: 0.97;
+        transition-duration: 90ms;
+    }
+}
+.viewer-controls button, .filters button, .places button {
+    transition: color 0.2s ease, background-color 0.22s ease, box-shadow 0.24s ease, scale 0.24s var(--btn-spring), transform 0.24s var(--btn-spring);
+}
+.filters button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.filters button::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border: solid currentColor;
+    border-width: 0 1.8px 1.8px 0;
+    transform: translateY(-1px) rotate(45deg);
+    transition: transform 0.3s var(--btn-spring);
+}
+.filters button[aria-expanded=true]::after {
+    transform: translateY(1px) rotate(225deg);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .viewer-controls button:hover, .filters button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px -5px #0009;
+    }
+    .viewer-controls button[aria-label="previous"]:hover {
+        transform: translateX(-2px);
+    }
+    .viewer-controls button[aria-label="next"]:hover {
+        transform: translateX(2px);
+    }
+    .viewer-controls button[aria-label="close"]:hover {
+        transform: scale(1.12);
+    }
+    .places button:hover {
+        scale: 1.08;
+        box-shadow: 0 6px 16px -4px #000b;
+    }
+    .places button:hover::before {
+        scale: 1.35;
+        box-shadow: 0 0 0 5px #8bc2ff33;
+    }
+    .album button:hover {
+        box-shadow: 0 10px 26px -12px #000d;
+    }
+    .more-photos:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px -8px #000c;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .viewer-controls button:active, .filters button:active {
+        transform: translateY(0) scale(0.9);
+        transition-duration: 80ms;
+    }
+    .viewer-controls button[aria-label="close"]:active {
+        transform: scale(0.9);
+    }
+    .viewer-controls button[aria-label="previous"]:active {
+        transform: translateX(-4px) scale(0.9);
+    }
+    .viewer-controls button[aria-label="next"]:active {
+        transform: translateX(4px) scale(0.9);
+    }
+    .places button:active {
+        scale: 0.93;
+        transition-duration: 80ms;
+    }
+    .album button {
+        transition: scale 0.24s var(--btn-spring), box-shadow 0.28s ease;
+    }
+    .album button:active {
+        scale: 0.97;
+        transition-duration: 90ms;
+    }
+    .more-photos span {
+        transition: transform 0.28s var(--btn-spring);
+    }
+    .more-photos:active {
+        transform: translateY(0) scale(0.95);
+        transition-duration: 80ms;
+    }
+}
+.places button::before {
+    transition: scale 0.3s var(--btn-spring), box-shadow 0.25s ease;
+}
+.places button[aria-pressed=true]::before {
+    box-shadow: 0 0 0 4px #8bc2ff2e;
+}
+.album-picker {
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 8px 34px 8px 12px;
+    border: 1px solid #ffffff12;
+    border-radius: 12px;
+    background: #1c1c20 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7'%3E%3Cpath d='m1 1.5 4 4 4-4' fill='none' stroke='%2391c6ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center / 10px 7px no-repeat;
+    color: #eee;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.24s ease, scale 0.2s var(--btn-spring);
+}
+.album-picker:hover {
+    background-color: #25262d;
+    border-color: #ffffff2b;
+    box-shadow: 0 4px 14px -6px #000a;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .album-picker:active {
+        scale: 0.98;
+    }
+}
+.more-photos {
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.26s ease, transform 0.26s var(--btn-spring);
+}
+@media (max-width: 640px) {
+    .album-picker {
+        min-height: 44px;
+        padding: 0 34px 0 12px;
+    }
+}
+
+/* Blog + page navigation */
+.back-home, .blog-nav .feed {
+    border-radius: 999px;
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.26s var(--btn-spring);
+}
+@media (min-width: 641px) {
+    .back-home {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 12px;
+        margin-left: -12px;
+    }
+    .blog-nav .feed {
+        padding: 8px 12px;
+        margin-block: 0;
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .back-home:hover {
+        color: #ffffff;
+        background: #ffffff0b;
+        text-decoration: none;
+        transform: translateX(-3px);
+    }
+    .blog-nav .feed:hover {
+        color: #ffffff;
+        background: #ffffff0b;
+        text-decoration: none;
+    }
+    .post-list a:hover {
+        background: #ffffff08;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .back-home:active {
+        transform: translateX(-1px) scale(0.95);
+        transition-duration: 80ms;
+    }
+    .blog-nav .feed:active {
+        transform: scale(0.95);
+        transition-duration: 80ms;
+    }
+}
+.blog main > a {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+    margin-left: -13px;
+    border-radius: 999px;
+    background: #1c1c20;
+    color: #d4d4d8;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.26s var(--btn-spring), box-shadow 0.26s ease;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .blog main > a:hover {
+        color: #ffffff;
+        background: #29292f;
+        text-decoration: none;
+        transform: translateX(-3px);
+        box-shadow: 0 6px 16px -8px #000c;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .blog main > a:active {
+        transform: translateX(-1px) scale(0.95);
+        transition-duration: 80ms;
+    }
+}
+.blog article a {
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
+}
+.blog article a:hover {
+    color: #8bc2ff;
+}
+@media (min-width: 641px) {
+    .post-list a {
+        padding: 18px 12px;
+        margin-inline: -12px;
+        border-radius: 12px;
+        transition: color 0.2s ease, background-color 0.24s ease, transform 0.28s var(--btn-spring);
+    }
+}
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .post-list a:is(:hover, :focus-visible) {
+        transform: translateX(4px);
+    }
+}
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+    .post-list a:active {
+        transform: translateX(2px) scale(0.992);
+        transition-duration: 80ms;
+    }
+}

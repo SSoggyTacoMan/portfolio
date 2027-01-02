@@ -6,7 +6,6 @@ document.addEventListener('visibilitychange', pauseMotion);
 calm.addEventListener('change', pauseMotion);
 
 const numberFormat = new Intl.NumberFormat('en');
-
 export function rollTo(target, to, from, animate = true) {
     const end = Math.round(to);
     const start = from == null ? Number(target.dataset.value ?? 0) : Math.round(from);

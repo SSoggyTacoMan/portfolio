@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>404 · Maaren Aurich</title>
+    <link rel="icon" href="/favicon.ico?v=2">
+    <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml" sizes="any">
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png?v=2" sizes="180x180">
+    <link rel="stylesheet" href="/css/base.css?v=21">
+    <style>
+        body { max-width: 680px; padding: 22vh max(6vw, env(safe-area-inset-right)) 3rem max(6vw, env(safe-area-inset-left)); }
+        h1 { margin: 0; letter-spacing: -.05em; }
+        h1 small {
+            display: block;
+            margin-bottom: .65rem;
+            color: #a1a1aa;
+            font: 600 1rem ui-monospace, monospace;
+            letter-spacing: normal;
+        }
+        code {
+            display: block;
+            margin-top: .75rem;
+            overflow-wrap: anywhere;
+            color: #b6b6bf;
+            font-size: .95rem;
+        }
+        a {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 1.5rem;
+            padding: .6rem 1rem;
+            border-radius: 999px;
+            background: #1c1c20;
+            color: #e4e4e7;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color .2s ease, color .2s ease, box-shadow .26s ease, transform .28s cubic-bezier(.22, 1.32, .36, 1);
+        }
+        a:hover {
+            background: #ffffff;
+            color: #111113;
+            text-decoration: none;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -6px #000c;
+        }
+        a:active { transform: translateY(0) scale(.95); transition-duration: 80ms; }
+        a:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) {
+            a { transition: none; }
+            a:hover, a:active { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1><small>404</small>page not found</h1>
+        <a href="/">← home</a>
+    </main>
+    <script>
+        if (location.pathname !== '/404.html') {
+            const path = document.createElement('code');
+            path.textContent = location.pathname;
+            document.querySelector('h1').after(path);
+        }
+    </script>
+</body>
+</html>

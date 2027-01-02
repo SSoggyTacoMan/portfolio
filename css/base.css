@@ -7,7 +7,7 @@ body {
     color: #e4e4e7;
     max-width: 920px;
     margin: 0 auto;
-    padding: 300px 20px 60px;
+    padding: 300px max(20px, env(safe-area-inset-right)) 60px max(20px, env(safe-area-inset-left));
     line-height: 1.6;
 }
 .hero {
@@ -28,10 +28,34 @@ body {
 }
 .hero img {
     object-fit: cover;
+    translate: calc(var(--hero-x, 0) * -10px) calc(var(--hero-y, 0) * -7px);
+    scale: 1.04;
     animation: settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hero.is-parallax-active img {
+    will-change: translate;
+}
+/* The light is its own layer, so following the pointer never repaints the banner. */
+.hero::before {
+    content: "";
+    position: absolute;
+    top: -440px;
+    left: -440px;
+    width: 880px;
+    height: 880px;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgba(160, 206, 255, 0.2), transparent 68%);
+    translate: var(--mx, 50vw) var(--my, 150px);
+    opacity: var(--glow, 0);
+    transition: opacity 0.45s ease;
+}
+.hero.is-parallax-active::before {
+    will-change: translate, opacity;
 }
 .hero::after {
     content: "";
+    z-index: 2;
     background:
         linear-gradient(rgba(17, 17, 19, 0.45), transparent 24%),
         linear-gradient(rgba(17, 17, 19, 0) 35%, rgba(17, 17, 19, 0.72) 70%, #111113);
@@ -74,7 +98,7 @@ h1 {
         pointer-events: none;
         transform-origin: top;
         transform: scaleY(0);
-        animation: shutter 880ms cubic-bezier(.76, 0, .14, 1) backwards;
+        animation: shutter 720ms cubic-bezier(.76, 0, .14, 1) backwards;
     }
     .hero picture::after {
         inset: 50% 0 0;
@@ -82,22 +106,35 @@ h1 {
     }
     h1 > span {
         display: inline-block;
-        animation: greeting-in 660ms cubic-bezier(.2, 1.18, .35, 1) 210ms backwards;
     }
-    h1 > span:last-child {
-        animation-delay: 320ms;
+    h1 > .greeting {
+        animation: greeting-in 560ms cubic-bezier(.2, 1.12, .35, 1) 130ms backwards;
+    }
+    h1 .name .word {
+        display: inline-block;
+        white-space: nowrap;
+    }
+    h1 .char {
+        display: inline-block;
+        animation: letter-in 560ms cubic-bezier(.2, 1.08, .3, 1) calc(250ms + var(--i) * 30ms) backwards;
+    }
+    h1 .name.ready .char {
+        animation: none;
+    }
+    h1 .name.ready.wave .char {
+        animation: letter-wave 560ms cubic-bezier(.3, 1.25, .5, 1) calc(var(--i) * 26ms) both;
     }
     .byline, .intro, .music {
-        animation: intro-in 560ms cubic-bezier(.18, .84, .25, 1) 440ms backwards;
+        animation: intro-in 460ms cubic-bezier(.18, .84, .25, 1) 430ms backwards;
     }
     .intro {
-        animation-delay: 520ms;
+        animation-delay: 490ms;
     }
     .intro + .intro {
-        animation-delay: 600ms;
+        animation-delay: 540ms;
     }
     .music {
-        animation-delay: 680ms;
+        animation-delay: 600ms;
     }
     .intro:focus-within, .music:focus-within {
         opacity: 1 !important;
@@ -114,6 +151,17 @@ h1 {
         opacity: 0;
         transform: translateY(0.75em) rotate(-3deg);
     }
+}
+@keyframes letter-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.8em) rotate(6deg) scale(0.9);
+    }
+}
+@keyframes letter-wave {
+    0%, 100% { transform: none; }
+    32% { transform: translateY(-0.24em) rotate(-5deg); }
+    62% { transform: translateY(0.04em) rotate(2deg); }
 }
 @keyframes intro-in {
     from {
@@ -167,7 +215,7 @@ h1 {
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            animation: coding-shimmer 7s 450ms ease-in-out infinite;
+            animation: coding-shimmer 7s 450ms ease-in-out 1 both;
         }
     }
 }
@@ -257,6 +305,19 @@ p {
     content: attr(data-digits);
     white-space: pre;
 }
+#clock > span:has(.clock-strip)::after {
+    content: '';
+    position: absolute;
+    inset: -0.1em -0.15em;
+    border-radius: 4px;
+    background: radial-gradient(ellipse at center, #8bc2ff55 0%, transparent 70%);
+    pointer-events: none;
+    animation: clock-glow .45s ease-out forwards;
+}
+@keyframes clock-glow {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
 .roll-strip {
     position: relative;
     display: block;
@@ -287,29 +348,41 @@ ul {
     margin: 0;
     padding: 0;
 }
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
 
 .reveal {
     opacity: 0;
 }
 .reveal.in {
     opacity: 1;
-    animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+    animation: rise .54s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
     animation-delay: var(--d, 0ms);
 }
 .photo-grid .reveal.in {
     animation-name: photo-rise;
-    animation-duration: 0.48s;
+    animation-duration: .4s;
 }
 @keyframes rise {
     from {
         opacity: 0;
-        transform: translateY(50px) scale(0.94);
+        transform: translateY(22px) scale(.985);
     }
 }
 @keyframes photo-rise {
     from {
         opacity: 0;
-        transform: translateY(20px) scale(0.975);
+        transform: translateY(13px) scale(.985);
     }
 }
 .intro a:hover i, .intro i:hover {
@@ -325,7 +398,6 @@ ul {
         scale: 1.1;
     }
 }
-
 .socials {
     display: flex;
     flex-wrap: wrap;
@@ -346,11 +418,15 @@ ul {
     fill: #ffffff;
 }
 .socials li {
-    transition: background 0.2s;
+    position: relative;
+    transition: background .2s, translate .2s;
 }
-.socials li:hover {
-    background: #2c2c31;
+.socials a::after { content: ""; position: absolute; inset: 0; }
+.socials li:is(:hover, :focus-within) {
+    background: #282930;
+    translate: 0 -2px;
 }
+.socials li:active { translate: 0 0; }
 .socials li:hover svg {
     animation: wiggle 0.5s;
 }
@@ -451,14 +527,18 @@ ul {
         display: block;
     }
 }
-
 .motion-paused *, .motion-paused *::before, .motion-paused *::after,
 .away *, .away::before, .away::after, .away *::before, .away *::after {
     animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    .reveal { opacity: 1; }
+    *, ::before, ::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
         animation: none !important;
         transition: none !important;
     }
@@ -541,4 +621,38 @@ ul {
         transform: translate3d(0, 0, 0) scale(1);
         transition: opacity 240ms ease 25ms, transform 380ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
     }
+}
+
+/* Disclosure panels glide open and shut. "show less" adds .snap to close at
+   once, so its scroll compensation still lands exactly. */
+@supports selector(::details-content) {
+    .more-projects, .repo-archive, #changes {
+        interpolate-size: allow-keywords;
+    }
+    :is(.more-projects, .repo-archive, #changes)::details-content {
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+        transition: block-size 0.36s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.22s ease, content-visibility 0.36s allow-discrete;
+    }
+    /* Clip only while moving, so focus rings and card shadows are never cut off. */
+    :is(.more-projects, .repo-archive, #changes)[open]::details-content {
+        block-size: auto;
+        overflow: visible;
+        opacity: 1;
+        transition: block-size 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, content-visibility 0.52s allow-discrete, overflow 0s 0.52s allow-discrete;
+    }
+    .more-projects.snap::details-content {
+        transition: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        :is(.more-projects, .repo-archive, #changes)::details-content {
+            transition: none !important;
+        }
+    }
+}
+
+/* CTA cards lean toward the pointer by a few pixels. */
+.stats-page-link, .profile {
+    translate: var(--mag-x, 0px) var(--mag-y, 0px);
 }

@@ -90,6 +90,12 @@
     line-height: 1;
     color: #a1a1aa;
 }
+/* A month that starts at the right edge grows back into the chart. */
+.heat .edge {
+    display: flex;
+    justify-content: flex-end;
+    justify-self: end;
+}
 .heat i {
     aspect-ratio: 1;
     border-radius: 3px;
@@ -97,6 +103,16 @@
 }
 .heat.seen {
     animation: cell 0.6s ease-out backwards;
+}
+/* ripple.js draws the cells while a wave runs; the real ones stay hoverable. */
+.heat canvas {
+    position: absolute;
+    top: -16px;
+    left: -16px;
+    pointer-events: none;
+}
+.heat.rippling i {
+    background: none;
 }
 .heat i:hover {
     outline: 2px solid #ffffff;

@@ -1,4 +1,7 @@
 import { calm, countUp, el } from './shared.js';
+import { rippler } from './ripple.js?v=1';
+import { fetchWithTimeout } from './timeout.js?v=2';
+import { updateFavicon } from './favicon.js';
 
 function whenSeen(target, run) {
     new IntersectionObserver(([e], watcher) => {
@@ -9,8 +12,44 @@ function whenSeen(target, run) {
     }, { rootMargin: '0px 0px -60px' }).observe(target);
 }
 
+const pageSettled = new Promise(resolve => {
+    const settle = () => {
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(resolve, { timeout: 1500 });
+        else setTimeout(resolve, 300);
+    };
+    if (document.readyState === 'complete') settle();
+    else addEventListener('load', settle, { once: true });
+});
+
+// Below-the-fold stats should not compete with the hero and music requests, but
+// waiting for the scroll alone would insert them while a nav link is scrolling
+// past, and the page would stop short of its target.
+// The fallback keeps this module usable on pages without the homepage landmarks.
+function whenNear(target, run) {
+    let started = false;
+    const start = () => {
+        if (started) return;
+        started = true;
+        Promise.resolve().then(run).catch(() => {});
+    };
+    if (!target || typeof IntersectionObserver === 'undefined') {
+        start();
+        return;
+    }
+    const watcher = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        start();
+    }, { rootMargin: '240px 0px' });
+    watcher.observe(target);
+    void pageSettled.then(() => {
+        watcher.disconnect();
+        start();
+    });
+}
+
 async function getJson(url) {
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url, {}, 10000);
     if (!res.ok) throw new Error();
     return res.json();
 }
@@ -29,8 +68,11 @@ function projectLink(source) {
 function watchCoding() {
     const status = document.getElementById('coding-live');
     const recent = 3 * 60 * 1000;
+    function setLive(live) {
+        status.hidden = !live;
+        updateFavicon({ coding: live });
+    }
     const text = status.querySelector('.coding-text');
-    let visible = false;
     let shown, checked;
     function render(source) {
         if (shown === source) return;
@@ -45,7 +87,6 @@ function watchCoding() {
         clearTimeout(poll);
         request?.abort();
         request = null;
-        if (!visible || document.hidden) return;
 
         const controller = new AbortController();
         request = controller;
@@ -62,9 +103,10 @@ function watchCoding() {
             const last = Math.max(0, ...spans.map(span => span.end_time * 1000));
             const remaining = last + recent - Date.now();
             clearTimeout(expiry);
-            status.hidden = !(remaining > 0 && remaining <= recent + 10000);
+            setLive(remaining > 0 && remaining <= recent + 10000);
             if (status.hidden) return;
-            expiry = setTimeout(() => status.hidden = true, remaining);
+            // Hide at expiry, then recheck so newer activity can relight the icon.
+            expiry = setTimeout(() => { setLive(false); check().catch(() => {}); }, remaining);
             // Project timestamps have second precision. Recheck each new session,
             // even when two sessions end within the same second.
             const second = Math.floor(last / 1000);
@@ -80,17 +122,18 @@ function watchCoding() {
             checked = last;
             render(featured?.second === second ? featured.source : null);
         } catch {
-            if (request === controller) status.hidden = true;
+            if (request === controller) {
+                clearTimeout(expiry);
+                setLive(false);
+            }
         } finally {
             clearTimeout(timeout);
-            if (request === controller && visible && !document.hidden) poll = setTimeout(check, 30000);
+            if (request === controller) poll = setTimeout(check, 30000);
         }
     }
 
-    new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        check();
-    }, { rootMargin: '120px' }).observe(status.parentElement);
+    // Keep polling for the favicon even when the header is offscreen or the tab is hidden.
+    new IntersectionObserver(check, { rootMargin: '120px' }).observe(status.parentElement);
     document.addEventListener('visibilitychange', check);
 }
 watchCoding();
@@ -226,7 +269,7 @@ async function refreshProjects() {
         if (!old?.isConnected) addTimeline(card, matches.map(p => p.name), last, duration(seconds));
         if (last > latest) {
             latest = last;
-            current = card.querySelector('a');
+            current = card.querySelector(':scope > a');
         }
     });
     featured = current && { source: current, second: Math.floor(latest / 1000) };
@@ -271,7 +314,10 @@ async function loadHours() {
 async function loadCommits() {
     const { total, contributions: days } = await getJson('https://github-contributions-api.jogruber.de/v4/SSoggyTacoMan?y=last');
     if (!days.length) return;
-    const nice = date => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const nice = date => dateLabel.format(new Date(date));
+    const monthLabel = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
+    const counts = new Intl.NumberFormat('en');
+    const cells = document.createDocumentFragment();
     const heat = document.getElementById('heat');
     const label = document.getElementById('commits-day');
 
@@ -289,40 +335,28 @@ async function loadCommits() {
             node.style.setProperty('--col', col);
             node.style.setProperty('--row', row);
             node.classList.toggle('old', col <= old);
-            heat.append(node);
+            cells.append(node);
         };
         if (date.slice(0, 7) !== month) {
             month = date.slice(0, 7);
-            place(el('span', '', new Date(date).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3)), 1);
+            place(el('span', days.length - i <= 14 ? 'edge' : '', monthLabel.format(new Date(date)).slice(0, 3)), 1);
         }
         const cell = el('i');
         cell.dataset.level = level(count);
-        cell.dataset.day = count.toLocaleString('en') + ' on ' + nice(date);
+        cell.dataset.day = counts.format(count) + ' on ' + nice(date);
         place(cell, (offset + i) % 7 + 2);
     });
 
+    heat.append(cells);
     const best = days.reduce((a, b) => b.count > a.count ? b : a);
     const record = 'most in one day: ' + best.count.toLocaleString('en') + ' on ' + nice(best.date);
     label.textContent = record;
     heat.addEventListener('pointerover', e => label.textContent = e.target.dataset.day || record);
     heat.addEventListener('pointerleave', () => label.textContent = record);
 
-    let ripple = [];
-    const phone = matchMedia('(max-width: 640px)');
-    heat.addEventListener('click', e => {
-        if (!e.target.dataset.day || calm.matches) return;
-        ripple.forEach(animation => animation.cancel());
-        ripple = [];
-        const at = cell => [+cell.style.getPropertyValue('--col'), +cell.style.getPropertyValue('--row')];
-        const [x, y] = at(e.target);
-        const visible = [...heat.querySelectorAll('i')].filter(cell => !phone.matches || !cell.classList.contains('old'));
-        for (const cell of visible) {
-            const [cx, cy] = at(cell);
-            const distance = Math.hypot(cx - x, cy - y);
-            if (distance > 5) continue;
-            ripple.push(cell.animate([{}, { transform: 'scale(1.35)', opacity: 0.5 }, {}], { duration: 350, delay: distance * 28, easing: 'ease-out' }));
-        }
-    });
+    // A click sends a shockwave through the whole year.
+    const ripple = rippler(heat);
+    heat.addEventListener('click', e => { if (e.target.dataset.day) ripple(e.target); });
 
     const text = total.lastYear.toLocaleString('en') + ' github contributions in the last year';
     document.getElementById('commits-total').textContent = text;
@@ -331,7 +365,11 @@ async function loadCommits() {
     whenSeen(heat);
 }
 
-for (const load of [loadHours, loadCommits, loadProjects]) load().catch(() => {});
+const statsHeading = document.getElementById('coding-stats');
+const projectsHeading = document.querySelector?.('.project-heading');
+whenNear(statsHeading, loadHours);
+whenNear(statsHeading, loadCommits);
+whenNear(projectsHeading, loadProjects);
 setInterval(() => {
     if (!document.hidden) loadProjects().catch(() => {});
 }, 5 * 60 * 1000);

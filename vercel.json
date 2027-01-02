@@ -1,0 +1,18 @@
+{
+  "buildCommand": "node .github/scripts/blog.mjs",
+  "outputDirectory": ".",
+  "functions": {
+    "api/share.mjs": { "includeFiles": "{index.html,blog/index.html,photos/index.html}" }
+  },
+  "routes": [
+    {
+      "src": "^/(?:(blog|photos)(?:/index\\.html|/)?|index\\.html)?$",
+      "has": [{
+        "type": "header",
+        "key": "user-agent",
+        "value": ".*(?:Discordbot|Slackbot|TelegramBot|WhatsApp|Twitterbot|facebookexternalhit|LinkedInBot|SkypeUriPreview|Google-Chat|redditbot|Cardyb|MicrosoftPreview).*"
+      }],
+      "dest": "/api/share?section=$1"
+    }
+  ]
+}

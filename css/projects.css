@@ -4,13 +4,47 @@
     gap: 14px;
 }
 .projects li {
+    --rx: 0deg;
+    --ry: 0deg;
     position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     padding: 0 20px 20px;
-    border-radius: 12px;
+    border-radius: 16px;
     background: var(--bg, #1c1c20);
+    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: box-shadow 0.4s ease;
+}
+.projects li::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.12), transparent 68%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .projects li:is(:hover, :focus-within) {
+        box-shadow: 0 18px 38px -20px rgba(0, 0, 0, 0.95);
+    }
+    .projects li:is(:hover, :focus-within)::before {
+        opacity: 1;
+    }
+}
+.projects li.tilting {
+    will-change: transform;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+    .projects li {
+        transform: none;
+    }
+    .projects li::before {
+        display: none;
+    }
 }
 .project-heading {
     display: flex;
@@ -28,13 +62,13 @@
     color: #a1a1aa;
 }
 #building::before {
-    content: "›_";
-    margin-right: 0.5em;
-    padding: 0.18em 0.32em 0.24em;
-    border-radius: 0.35em;
-    background: #77b6ff21;
-    color: #8bc2ff;
-    font: bold 0.95em/1 monospace;
+    content: "";
+    display: inline-block;
+    width: 1.35em;
+    height: 1.35em;
+    margin-right: .45em;
+    vertical-align: -.29em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238bc2ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 7-5 5 5 5M14.5 4l-5 16M18 7l5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 #building a {
     font-weight: 600;
@@ -145,24 +179,6 @@
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M8 4.5V8l2.5 1.5'/%3E%3C/svg%3E");
     opacity: 0.85;
 }
-.projects li.tilting {
-    will-change: transform;
-}
-.glow {
-    position: absolute;
-    top: -260px;
-    left: -260px;
-    z-index: 1;
-    width: 520px;
-    height: 520px;
-    pointer-events: none;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), transparent);
-    opacity: 0;
-    transition: opacity 0.4s;
-}
-.tilting .glow {
-    opacity: 1;
-}
 .projects li > a {
     display: block;
     padding-top: 16px;
@@ -190,31 +206,63 @@
     aspect-ratio: 3 / 2;
     object-fit: cover;
 }
-.projects img, .projects video, .blink {
-    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+.projects li:not(.tidelight) > a > img {
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.projects li:hover img, .projects li:hover video, .projects li:hover .blink {
-    transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+    .projects li:not(.tidelight):has(> a:hover) > a > img {
+        transform: scale(1.045);
+    }
 }
-.blink {
+@media (prefers-reduced-motion: reduce) {
+    .projects li:not(.tidelight) > a > img {
+        transform: none !important;
+    }
+}
+/* Yamper: the eyes are a soft patch over the render, so the pupils can follow
+   the pointer without changing how the 3D printed model looks at rest. */
+.yamper-art {
+    position: relative;
+    display: block;
+    width: calc(100% + 40px);
+    margin: -16px -20px 16px;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+}
+body#home .projects .yamper-art img {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
-    fill: #101416;
-    opacity: 0;
-    animation: blink 4.5s step-end infinite;
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
 }
-.blink .lid {
+.yamper-art .eyes, .yamper-art .blink {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.yamper-art .pupil {
+    transform: translate(calc(var(--ex, 0) * 1px), calc(var(--ey, 0) * 1px));
+}
+.yamper-art .blink {
+    fill: #0e0f11;
+    opacity: 0;
+    animation: blink 4.8s step-end infinite;
+}
+.yamper-art .blink .lid {
     fill: none;
-    stroke: #f4f4f2;
-    stroke-width: 10;
+    stroke: #f4f1ea;
+    stroke-width: 9;
+    stroke-linecap: round;
 }
 @keyframes blink {
-    0%, 48%, 52%, 100% {
+    0%, 43%, 46%, 100% {
         opacity: 0;
     }
-    45%, 49.5% {
+    44%, 45.2% {
         opacity: 1;
     }
 }
@@ -236,10 +284,11 @@
     width: 20px;
     height: 20px;
     fill: #ffffff;
-    transition: transform 0.3s cubic-bezier(0.2, 2, 0.4, 1);
+    transition: opacity 160ms ease;
 }
+/* Fade only: moving the icon can move its hover target out from under the pointer. */
 .langs svg:hover {
-    transform: scale(1.35) rotate(-8deg);
+    opacity: .65;
 }
 .buttons {
     display: flex;
@@ -258,9 +307,10 @@
     color: #ffffff;
     font-size: 0.9rem;
     font-weight: 700;
-    transition: background 0.2s, color 0.2s;
+    transition: background .2s, color .2s, transform .2s;
 }
-.buttons a:hover, .profile:hover .buttons > span {
+.buttons a:active, .profile:active .buttons > span { transform: scale(.95); }
+.buttons a:is(:hover, :focus-visible), .profile:hover .buttons > span {
     background: #ffffff;
     color: #111113;
     text-decoration: none;
@@ -289,9 +339,26 @@
     }
 }
 .status {
+    max-width: none;
     margin: 1.2rem 0 0;
     font-size: 0.9rem;
     color: #a1a1aa;
+    text-align: center;
+    text-wrap: balance;
+}
+.status a {
+    color: #e4e4e7;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.status svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: #60a5fa;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .ai-art {
@@ -327,7 +394,7 @@
     border-radius: 3cqw;
     background: #ffffff;
     animation: bob 2.6s ease-in-out calc(var(--n) * -0.7s) infinite alternate;
-    transition: transform 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+    transition: opacity 160ms ease;
 }
 .projects li:not(.away) .tile, .projects li:not(.away) .tide {
     will-change: transform;
@@ -339,7 +406,7 @@
     fill: currentColor;
 }
 .projects li:hover .tile {
-    transform: translateX(calc(var(--side) * 3cqw)) scale(1.1);
+    opacity: .75;
 }
 @keyframes bob {
     from {
@@ -419,6 +486,35 @@
 .is-day .day {
     opacity: 1;
 }
+/* Tidelight's daylight arrives as a slow sunrise from the top-right corner.
+   The mask stays fixed to the card while the scrolling tide runs inside it. */
+.tide-day {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    clip-path: circle(0% at 84% 14%);
+    transition: clip-path 1.7s cubic-bezier(0.35, 0, 0.2, 1);
+}
+.tide-day .tide {
+    z-index: auto;
+}
+.tide-day .day {
+    opacity: 1;
+    transition: none;
+}
+.tidelight.is-day .tide-day {
+    clip-path: circle(150% at 84% 14%);
+}
+.tidelight .window .day {
+    opacity: 1;
+    clip-path: circle(0% at 84% 14%);
+    transition: clip-path 1.7s cubic-bezier(0.35, 0, 0.2, 1);
+}
+.tidelight.is-day .window .day {
+    clip-path: circle(150% at 84% 14%);
+}
 .window {
     position: absolute;
     top: 50%;
@@ -453,8 +549,15 @@
     .projects {
         grid-template-columns: 1fr;
     }
+    .projects .yamper-art {
+        width: calc(100% + 36px);
+        margin: -18px -18px 15px;
+    }
     .projects .tidelight {
         padding: 20px;
+    }
+    body#home .projects .tidelight.is-day {
+        color: #14222a;
     }
     .window {
         position: relative;
@@ -466,10 +569,10 @@
     }
 }
 
-.more-projects {
+.more-projects, .repo-archive {
     margin-top: 14px;
 }
-.more-projects summary, .more-projects > button {
+.more-projects > summary, .more-projects > button, .repo-archive > summary {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -488,12 +591,157 @@
     list-style: none;
     transition: background 180ms;
 }
-.more-projects summary::-webkit-details-marker,
-.more-projects:not([open]) summary span:last-child,
-.more-projects[open] summary span:first-child {
+.more-projects > summary::-webkit-details-marker,
+.repo-archive > summary::-webkit-details-marker {
     display: none;
 }
-.more-projects summary::after, .more-projects > button::after {
+
+/* Both labels share one spot and roll past each other when toggled. */
+.toggle-label {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    overflow-y: clip;
+    interpolate-size: allow-keywords;
+}
+.toggle-label > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, width 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s;
+}
+details:not([open]) > summary .toggle-label > span:last-child,
+details[open] > summary .toggle-label > span:first-child {
+    width: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(100%);
+}
+details[open] > summary .toggle-label > span:first-child {
+    transform: translateY(-100%);
+}
+
+/* A small hand of project cards: fans out on hover, gets dealt on open. */
+.toggle-hand {
+    --spread: 7px;
+    --tilt: 4deg;
+    display: grid;
+    width: 54px;
+    height: 20px;
+    justify-content: center;
+    pointer-events: none;
+    transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1), margin 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Give the space back once the hand is dealt, so the label sits in the middle. */
+.more-projects[open] > summary .toggle-hand {
+    width: 0;
+    margin-right: -12px;
+}
+.toggle-hand img {
+    --at: calc(var(--n) - 1.5);
+    grid-area: 1 / 1;
+    width: 30px;
+    height: 20px;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px #ffffff24, 0 3px 8px #0008;
+    transform-origin: 50% 160%;
+    transform: translateX(calc(var(--at) * var(--spread))) rotate(calc(var(--at) * var(--tilt)));
+    transition: transform 0.46s cubic-bezier(0.22, 1.32, 0.36, 1) calc(var(--n) * 24ms), opacity 0.2s ease calc(var(--n) * 24ms);
+}
+.toggle-hand img:nth-child(1) { --n: 0; }
+.toggle-hand img:nth-child(2) { --n: 1; }
+.toggle-hand img:nth-child(3) { --n: 2; }
+.toggle-hand img:nth-child(4) { --n: 3; }
+.more-projects:not([open]) > summary:active .toggle-hand {
+    --spread: 12px;
+    --tilt: 9deg;
+}
+.more-projects[open] > summary .toggle-hand img {
+    opacity: 0;
+    transform: translateY(34px) scale(0.5) rotate(calc(var(--at) * -14deg));
+    transition-duration: 0.3s, 0.2s;
+    transition-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4), ease-in;
+}
+
+/* A commit graph that grows a new branch on hover. */
+.toggle-branch {
+    flex: none;
+    width: 54px;
+    height: 24px;
+    overflow: visible;
+    fill: #8a8a96;
+    stroke: #55555f;
+    stroke-width: 2;
+    stroke-linecap: round;
+    /* The trunk rests level with the label and dips to make room for the branch. */
+    transform: translateY(-6px);
+    transition: transform 0.4s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+.repo-archive[open] .toggle-branch,
+.repo-archive > summary:is(:active, :focus-visible) .toggle-branch {
+    transform: none;
+}
+.toggle-branch path {
+    fill: none;
+}
+.toggle-branch circle {
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.36s cubic-bezier(0.22, 1.6, 0.36, 1), fill 0.24s ease;
+}
+.toggle-branch .twig {
+    stroke: #60a5fa;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.1;
+    transition: stroke-dashoffset 0.34s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.toggle-branch .new {
+    fill: #8bc2ff;
+    transform: scale(0);
+}
+.repo-archive[open] .toggle-branch .twig,
+.repo-archive > summary:is(:active, :focus-visible) .twig {
+    stroke-dashoffset: 0;
+}
+.repo-archive[open] .toggle-branch .new,
+.repo-archive > summary:is(:active, :focus-visible) .new {
+    transform: none;
+    transition-delay: 0.12s;
+}
+.repo-archive[open] .toggle-branch .new + .new,
+.repo-archive > summary:is(:active, :focus-visible) .new + .new {
+    transition-delay: 0.24s;
+}
+@media (hover: hover) and (pointer: fine) {
+    .more-projects:not([open]) > summary:hover .toggle-hand {
+        --spread: 30px;
+        --tilt: 8deg;
+    }
+    .more-projects:not([open]) > summary:hover .toggle-hand img {
+        transform: translate(calc(var(--at) * var(--spread)), -21px) rotate(calc(var(--at) * var(--tilt))) scale(1.75);
+    }
+    .more-projects:not([open]) > summary:active .toggle-hand img {
+        transform: translate(calc(var(--at) * 20px), -8px) rotate(calc(var(--at) * var(--tilt))) scale(1.5);
+        transition-duration: 0.12s;
+        transition-delay: 0s;
+    }
+    .repo-archive > summary:hover .toggle-branch {
+        transform: none;
+    }
+    .repo-archive > summary:hover .twig {
+        stroke-dashoffset: 0;
+    }
+    .repo-archive > summary:hover .new {
+        transform: none;
+        transition-delay: 0.12s;
+    }
+    .repo-archive > summary:hover .new + .new {
+        transition-delay: 0.24s;
+    }
+}
+.more-projects > summary::after, .more-projects > button::after, .repo-archive > summary::after {
     content: "";
     width: 7px;
     height: 7px;
@@ -502,18 +750,223 @@
     transform: translateY(-2px) rotate(45deg);
     transition: transform 230ms ease;
 }
-.more-projects[open] summary::after, .more-projects > button::after {
+.more-projects[open] > summary::after, .more-projects > button::after, .repo-archive[open] > summary::after {
     transform: translateY(2px) rotate(225deg);
 }
 .more-projects .projects, .more-projects > button {
     margin-top: 14px;
 }
-.more-projects summary:hover, .more-projects > button:hover {
+.more-projects > summary:hover, .more-projects > button:hover, .repo-archive > summary:hover {
     background: #29292f;
 }
-.more-projects summary:focus-visible, .more-projects > button:focus-visible {
+.more-projects > summary:focus-visible, .more-projects > button:focus-visible, .repo-archive > summary:focus-visible {
     outline: 2px solid #60a5fa;
     outline-offset: 3px;
+}
+
+.repo-archive-body {
+    box-sizing: border-box;
+    margin-top: 14px;
+}
+.repo-archive-intro {
+    margin: 0 4px 12px;
+    color: #a1a1aa;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+.repo-archive-fallback, .repo-archive-loading {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid #ffffff12;
+    border-radius: 12px;
+    background: #151519;
+    color: #a1a1aa;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+.repo-archive-fallback + .repo-archive-loading {
+    margin-top: 8px;
+}
+.repo-archive-loading:not([hidden]) {
+    display: block;
+    animation: archive-loading 1.3s ease-in-out infinite alternate;
+}
+@keyframes archive-loading {
+    to { opacity: 0.55; }
+}
+.repo-archive-content:not([hidden]) .repo-archive-item {
+    animation: archive-item-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(min(var(--i, 0), 8) * 26ms);
+}
+@keyframes archive-item-in {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+    }
+}
+.repo-archive-fallback a, .repo-archive-github a {
+    color: #8bc2ff;
+}
+.repo-archive-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.repo-archive-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 20px;
+    box-sizing: border-box;
+    padding: 16px 18px;
+    border: 1px solid #ffffff0d;
+    border-radius: 14px;
+    background: #1c1c20;
+    box-shadow: 0 4px 16px #00000012;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+.repo-archive-item:hover {
+    border-color: #ffffff1f;
+    background: #24242a;
+}
+.repo-archive-heading {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.repo-archive-name {
+    color: #f4f4f5;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    transition: color 160ms ease;
+}
+.repo-archive-name::after {
+    content: "↗";
+    margin-left: 7px;
+    color: #8bc2ff;
+    font-size: .8em;
+    font-weight: 400;
+}
+.repo-archive-item:hover .repo-archive-name,
+.repo-archive-name:is(:hover, :focus-visible) {
+    color: #8bc2ff;
+}
+.repo-archive-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.repo-archive-tag {
+    padding: 3px 7px;
+    border: 1px solid #ffffff0d;
+    border-radius: 6px;
+    background: #ffffff08;
+    color: #b7b7c0;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+.repo-archive-description {
+    grid-column: 1;
+    max-width: 65ch;
+    margin: 6px 0 0;
+    color: #b9b9c3;
+    font-size: .88rem;
+    line-height: 1.5;
+}
+.repo-archive-meta {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 7px;
+    margin: 0;
+    color: #92929d;
+    font-size: .75rem;
+    text-align: right;
+}
+.repo-archive-meta time {
+    color: #a1a1aa;
+    font-weight: 600;
+}
+.repo-archive-meta .repo-archive-visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: #00000052;
+    color: #ffffff;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+.repo-archive-meta .repo-archive-visit::after {
+    content: "↗";
+    font-size: .85em;
+}
+.repo-archive-meta .repo-archive-visit:is(:hover, :focus-visible) {
+    background: #ffffff;
+    color: #111113;
+}
+.repo-archive-github {
+    margin: 14px 4px 0;
+    font-size: .85rem;
+}
+.repo-archive-github a {
+    font-weight: 700;
+}
+.repo-archive a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.repo-archive a:focus-visible {
+    border-radius: 3px;
+    outline: 2px solid #60a5fa;
+    outline-offset: 3px;
+}
+.repo-archive [hidden] {
+    display: none;
+}
+@media (max-width: 640px) {
+    .repo-archive-item {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 15px;
+    }
+    .repo-archive-heading, .repo-archive-description, .repo-archive-meta {
+        grid-column: 1;
+    }
+    .repo-archive-meta {
+        grid-row: auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        margin-top: 12px;
+        text-align: left;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .repo-archive-item, .repo-archive-name, .repo-archive-meta .repo-archive-visit {
+        transition: none;
+    }
 }
 
 /* Keep platform icons and project links together on narrow cards. */
@@ -545,4 +998,21 @@
         font-size: 0.825rem;
         padding: 8px 6px;
     }
+}
+
+.symbian-placeholder {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3 / 2;
+    margin: 0 -20px 16px;
+    border: 1px dashed #ffffff2b;
+    border-radius: 12px;
+    background: #10182b;
+    color: #bedfff;
+    font-size: .875rem;
+    text-align: center;
 }
