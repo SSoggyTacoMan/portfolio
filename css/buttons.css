@@ -42,6 +42,12 @@
         transition-duration: 80ms;
     }
 }
+@media (max-width: 640px) {
+    body#home .projects .tidelight.is-day .buttons a:active {
+        background: #ffffff;
+        color: #111113;
+    }
+}
 
 /* Show more / show less / older repos / recent changes */
 .more-projects > summary, .more-projects > button, .repo-archive > summary {
@@ -272,11 +278,20 @@
     }
 }
 
-/* Main nav */
+/* Main nav + project cards */
 @media (prefers-reduced-motion: no-preference) {
     .site-nav a:active {
         transform: translateY(0) scale(0.94);
         transition-duration: 70ms;
+    }
+}
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+    .projects li {
+        transition: box-shadow 0.4s ease, scale 0.22s var(--btn-spring);
+    }
+    .projects li:has(> a:active) {
+        scale: 0.988;
+        transition-duration: 0.4s, 80ms;
     }
 }
 
@@ -362,6 +377,13 @@
     }
     .songs .cover-action:active img {
         transform: scale(0.9);
+        transition-duration: 80ms;
+    }
+    .cover-fan button {
+        transition: transform 0.35s var(--btn-spring), scale 0.22s var(--btn-spring);
+    }
+    .cover-fan button:active {
+        scale: 0.94;
         transition-duration: 80ms;
     }
     .dock-controls button {
@@ -521,8 +543,10 @@
     border-color: #ffffff2b;
     box-shadow: 0 4px 14px -6px #000a;
 }
-.album-picker:active {
-    scale: 0.98;
+@media (prefers-reduced-motion: no-preference) {
+    .album-picker:active {
+        scale: 0.98;
+    }
 }
 .more-photos {
     transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.26s ease, transform 0.26s var(--btn-spring);

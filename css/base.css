@@ -7,7 +7,7 @@ body {
     color: #e4e4e7;
     max-width: 920px;
     margin: 0 auto;
-    padding: 300px 20px 60px;
+    padding: 300px max(20px, env(safe-area-inset-right)) 60px max(20px, env(safe-area-inset-left));
     line-height: 1.6;
 }
 .hero {
