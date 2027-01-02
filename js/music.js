@@ -296,24 +296,32 @@ function goTo(slide, direction) {
 
     const list = shown();
     const box = slides.getBoundingClientRect();
-    const scrollFrom = slides.scrollLeft;
-    // Measure current positions (including in-flight transforms) only once.
-    // Post-scroll positions are the old positions minus the scroll delta.
     const left = s => s.getBoundingClientRect().left - box.left;
-    const actual = new Map(list.map(s => [s, left(s)]));
-    const before = new Map([...actual].filter(([, x]) => x > -box.width && x < box.width));
+    // Snapshot what is on screen right now, including any in-flight slide.
+    const visual = new Map(list.map(s => [s, left(s)]));
+    const before = new Map([...visual].filter(([, x]) => x > -box.width && x < box.width));
     const way = direction || Math.sign(list.indexOf(slide) - list.indexOf(active));
     const step = way * (box.width + 14);
-    if (!before.has(slide)) before.set(slide, (before.get(active) ?? 0) + step);
+    if (!before.has(slide)) {
+        const activeX = visual.get(active) ?? 0;
+        const targetX = visual.get(slide);
+        // Adjacent slides (including rapid clicks) enter from their real spot;
+        // a multi-slide jump still comes in from one step away for a clean slide.
+        const adjacent = Number.isFinite(targetX) && Math.abs(targetX - activeX) <= Math.abs(step) + 1;
+        before.set(slide, adjacent ? targetX : activeX + step);
+    }
     const distance = before.get(slide);
 
+    // Cancel, jump the native scroll, then measure again without transforms.
+    // Starting each slide at (visualBefore - nativeAfter) keeps rapid clicks
+    // continuous instead of dropping the in-flight offset.
     sliding.forEach(a => a.cancel());
     slides.style.scrollSnapType = 'none';
     slides.classList.add('sliding');
     slides.scrollLeft = slide.offsetLeft;
-    const scrollDelta = slides.scrollLeft - scrollFrom;
-    const positions = [...before].map(([s, x]) => [s, x, (actual.get(s) ?? x) - scrollDelta]);
-    sliding = positions.map(([s, x, now]) => {
+    const after = new Map(list.map(s => [s, left(s)]));
+    sliding = [...before].map(([s, x]) => {
+        const now = after.get(s) ?? x;
         return s.animate([{ transform: `translateX(${x - now}px)` }, { transform: `translateX(${x - distance - now}px)` }], { duration: 540, easing: 'cubic-bezier(.26,.06,.12,1)' });
     });
     enter(slide);
@@ -394,9 +402,11 @@ function showSlide(slide, visible) {
 }
 
 let controlsQueued = false;
+let previousSlides = '';
 function refreshControls() {
     controlsQueued = false;
     const list = shown();
+    const ids = list.map(s => s.id).join('|');
     dots.replaceChildren(...list.map(s => {
         const dot = document.createElement('button');
         dot.type = 'button';
@@ -412,13 +422,19 @@ function refreshControls() {
     }));
     music.tabIndex = list.length > 1 ? 0 : -1;
     document.getElementById('controls').hidden = list.length < 2;
-    if (!list.length) return;
+    if (!list.length) {
+        previousSlides = '';
+        return;
+    }
     if (!moved || !list.includes(active)) {
         active = list[0];
         slides.scrollLeft = active.offsetLeft;
+    } else if (ids !== previousSlides) {
+        // The set of visible slides changed, so earlier offsets moved. Keep the
+        // active slide aligned without yanking a steady carousel on refresh.
+        slides.scrollLeft = active.offsetLeft;
     }
-    // Once the visitor has moved, a background stats refresh must not yank
-    // the carousel back to the active slide's offset.
+    previousSlides = ids;
     markActive(active);
 }
 
@@ -822,8 +838,14 @@ function genreExplorer(genres, tracks) {
             avatarWrap.animate?.([{ transform: 'scale(.72)', opacity: .4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
         }
         const image = previewArtists.find(p => p.artist.image)?.artist.image;
-        const bg = document.querySelector('#genres .slide-bg');
-        if (bg && image) paintBackground(bg, small(image));
+        const slide = document.getElementById('genres');
+        const bg = slide?.querySelector('.slide-bg');
+        if (image) {
+            if (slide) slide.dataset.artwork = small(image);
+            if (bg) paintBackground(bg, small(image));
+        } else if (slide) {
+            delete slide.dataset.artwork;
+        }
     }
     const open = () => openGenreMenu(trigger, genres, selectedIndex, idx => {
         if (idx === selectedIndex) return;
@@ -954,8 +976,8 @@ function renderStats(id, title, image, content) {
     if (id === 'top-songs') {
         const cover = slide.querySelector('.top-cover');
         if (!image) cover?.remove();
-        else if (cover) cover.src = small(image);
-        else body.before(picture(small(image), 'top-cover'));
+        else if (cover) cover.src = image;
+        else body.before(picture(image, 'top-cover'));
     }
     body.querySelector('.stats-period').textContent = periods[selected];
     for (const option of body.querySelectorAll('[data-range]')) {

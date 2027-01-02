@@ -37,7 +37,7 @@
         top: max(10px, env(safe-area-inset-top));
         padding: 5px;
     }
-    .site-nav.floating:not(.scrolled) .section-link { display: block; }
+    .site-nav.floating:not(.scrolled) .section-link { display: inline-flex; }
     .site-nav.floating.tucked:not(:focus-within) {
         opacity: 0;
         pointer-events: none;
@@ -85,7 +85,7 @@
     body#home {
         --photo-height: clamp(176px, 47vw, 248px);
         --page-x: clamp(18px, 5vw, 24px);
-        padding: var(--photo-height) var(--page-x) calc(46px + env(safe-area-inset-bottom));
+        padding: var(--photo-height) max(var(--page-x), env(safe-area-inset-right)) calc(46px + env(safe-area-inset-bottom)) max(var(--page-x), env(safe-area-inset-left));
         font-size: 1rem;
         line-height: 1.65;
     }
@@ -849,7 +849,7 @@
 /* Blog & photos pages */
 @media (max-width: 640px) {
     body.page {
-        padding: max(18px, env(safe-area-inset-top)) clamp(18px, 5vw, 24px) calc(48px + env(safe-area-inset-bottom));
+        padding: max(18px, env(safe-area-inset-top)) max(clamp(18px, 5vw, 24px), env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(clamp(18px, 5vw, 24px), env(safe-area-inset-left));
         font-size: 1rem;
     }
     body.page main { margin-top: 26px; }
