@@ -338,7 +338,6 @@ ul {
         scale: 1.1;
     }
 }
-
 .socials {
     display: flex;
     flex-wrap: wrap;
@@ -468,7 +467,6 @@ ul {
         display: block;
     }
 }
-
 .motion-paused *, .motion-paused *::before, .motion-paused *::after,
 .away *, .away::before, .away::after, .away *::before, .away *::after {
     animation-play-state: paused !important;

@@ -171,7 +171,6 @@
         transform: none;
     }
 }
-
 .photo-caption > a { color: inherit; }
 .viewer-controls { position: absolute; top: 12px; right: 12px; display: flex; gap: 5px; }
 .viewer-controls button, .filters button, .places button {

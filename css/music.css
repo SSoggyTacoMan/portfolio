@@ -744,7 +744,6 @@ body:has(.preview-dock.open) .music .dots i::after,
         font-size: min(13cqw, 8.5rem);
     }
 }
-
 #genres, #recent { background: #1a2030; }
 #genres::before, #recent::before {
     content: "";

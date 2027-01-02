@@ -29,7 +29,6 @@ times.addEventListener('beforetoggle', e => {
 });
 addEventListener('resize', () => { if (!compare.disabled && times.matches(':popover-open')) positionTimes(); });
 addEventListener('scroll', () => { if (!compare.disabled && times.matches(':popover-open')) times.hidePopover(); }, { passive: true });
-
 let clockTimer;
 function updateClock() {
     clearTimeout(clockTimer);
