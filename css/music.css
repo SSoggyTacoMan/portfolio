@@ -581,7 +581,7 @@ body:has(.preview-dock.open) .music .dots i::after,
         margin-top: 1.45rem;
     }
     .music.loading {
-        min-height: 592px;
+        min-height: 566px;
     }
     .music.loading .slides {
         min-height: 447px;

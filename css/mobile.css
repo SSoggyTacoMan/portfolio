@@ -92,8 +92,23 @@
     body#home a,
     body#home button,
     body#home summary { touch-action: manipulation; }
+    /* Every control has its own press state, so skip the gray tap flash. */
+    body { -webkit-tap-highlight-color: transparent; }
+
+    /* Keep the photo credit clear of the floating nav. */
+    body#home .banner-meta {
+        top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+        right: max(12px, env(safe-area-inset-right));
+    }
+    body#home .banner-caption {
+        max-width: 72vw;
+        padding-block: 12px;
+        font-size: .78rem;
+    }
     body#home .hero { height: calc(var(--photo-height) + 172px); }
     body#home .hero::after {
+        /* Cover the photo's last partial pixel, which showed as a thin line. */
+        height: calc(100% + 2px);
         background:
             linear-gradient(rgba(17, 17, 19, 0.5), transparent 26%),
             linear-gradient(transparent 20%, #111113b8 calc(var(--photo-height) + 6px), #111113 97%);
@@ -172,6 +187,7 @@
         margin-top: 2px;
         font-size: .82rem;
     }
+    body#home #building a { margin-block: -12px; padding-block: 12px; }
 
     /* Music */
     body#home .music {
@@ -242,7 +258,7 @@
         border-radius: 999px;
         background: #ffffff0a;
         color: #cfe2ff;
-        font-size: .7rem;
+        font-size: .75rem;
         font-weight: 600;
         letter-spacing: .02em;
         text-transform: none;
@@ -277,7 +293,7 @@
     }
     body#home #now-playing #history-list b { font-weight: 650; }
     body#home #now-playing #history-list small,
-    body#home #now-playing #history-list time { font-size: .68rem; color: #b1b1bc; }
+    body#home #now-playing #history-list time { font-size: .75rem; color: #b1b1bc; }
     body#home #history-list li.is-previewing { background: #8bc2ff14; box-shadow: inset 0 0 0 1px #8bc2ff2e; }
 
     body#home .slide-body .stats-heading {
@@ -377,7 +393,7 @@
         font-size: .9rem;
     }
     body#home .genre-choice-avatar { width: 30px; height: 30px; }
-    body#home .genre-choice-name { flex: 1; }
+    body#home .genre-choice-name { flex: 1; text-align: left; }
     body#home .genre-choice-count { padding: 3px 8px; font-size: .72rem; }
     body#home .genre-choice-chevron { margin-left: 0; }
     body#home .genre-detail { gap: 12px; margin-top: 12px; }
@@ -442,6 +458,14 @@
         bottom: max(12px, env(safe-area-inset-bottom));
         width: min(372px, calc(100vw - 20px));
     }
+    body#home .preview-dock .dock-close { width: 44px; }
+    /* A thin bar with a thumb-sized grab area around it. */
+    body#home .dock-scrub { position: relative; }
+    body#home .dock-scrub::after {
+        content: "";
+        position: absolute;
+        inset: -6px 0 -12px;
+    }
     body#home:has(.preview-dock.open) .footer { padding-bottom: 86px; }
 
     /* Projects */
@@ -455,6 +479,12 @@
         line-height: 1.52;
         color: #f4f4f6eb;
         transition: transform .2s cubic-bezier(.22, 1, .36, 1);
+    }
+    body#home .project-time { position: relative; }
+    body#home .project-time::after {
+        content: "";
+        position: absolute;
+        inset: -10px -8px;
     }
     body#home .projects li:has(> a:active) { transform: scale(.985); }
     body#home .projects li > a {
@@ -658,6 +688,7 @@
         font-size: .86rem;
         font-weight: 700;
         opacity: .85;
+        pointer-events: none;
     }
     body#home .socials li:is(:hover, :focus-within) { translate: none; background: linear-gradient(135deg, #202026, #1a1a1f); }
     body#home .socials li:focus-within { box-shadow: inset 0 0 0 2px #60a5fa, inset 0 1px 0 #ffffff08; }
@@ -745,6 +776,7 @@
         box-shadow: 0 0 18px #60a5fa66;
     }
     body#home .photo-caption span { font-size: .86rem; font-weight: 500; }
+    body#home .photo-caption span a { display: inline-block; margin-block: -12px; padding-block: 12px; }
     body#home .photo-grid {
         gap: 8px;
         border-radius: 18px;
@@ -911,7 +943,8 @@
         border: 1px solid #ffffff0d;
         border-radius: 13px;
         background: #1c1c20;
-        font-size: .86rem;
+        /* iOS zooms the page when a smaller field takes focus. */
+        font-size: 1rem;
     }
     .places {
         margin-top: 40px;
