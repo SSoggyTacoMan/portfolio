@@ -29,7 +29,7 @@ class Page(HTMLParser):
 
 
 pages = {}
-for path in ("index.html", "404.html", "photos/index.html", "blog/index.html"):
+for path in ("index.html", "404.html", "photos/index.html", "blog/index.html", "guestbook/index.html", "guestbook/review/index.html"):
     pages[path] = Page(ROOT / path)
 
 icons = {node.get("id") for node in ElementTree.parse(ROOT / "images/icons/sprite.svg").iter()}
@@ -52,7 +52,7 @@ for path, page in pages.items():
 ElementTree.parse(ROOT / "blog/feed.xml")
 sitemap = ElementTree.parse(ROOT / "sitemap.xml")
 locations = {node.text for node in sitemap.findall(".//{*}loc")}
-expected = {ORIGIN + file.removesuffix("index.html") for file in pages if file != "404.html"}
+expected = {ORIGIN + file.removesuffix("index.html") for file in pages if file not in ("404.html", "guestbook/review/index.html")}
 if expected != locations:
     errors.append(f"sitemap mismatch: {locations ^ expected}")
 

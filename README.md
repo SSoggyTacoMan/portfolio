@@ -24,6 +24,18 @@ and then open [localhost:8123](http://localhost:8123). the browser needs a local
 - [favicon.js](js/favicon.js) updates the taco when i'm coding or listening to music.
 - [share.mjs](api/share.mjs) picks a photo for link previews on Vercel (as int he embed thingy you see when sharing in chat apps like whatsapp). the local Python server uses the default image for each page.
 
+## the guestbook and song suggestions
+
+visitors can [leave a doodle](https://maarenaurich.com/#guestbook) or send me a song. nothing shows up until i approve it on `/guestbook/review/`.
+
+doodles are saved as pen strokes, not images ([doodle.js](js/doodle.js) has the format). the server part is in [api](api) and keeps everything in a small Postgres database. to try all of it locally, with an in-memory database and some example doodles, run
+
+```sh
+node .github/scripts/dev.mjs 8123
+```
+
+the review password is `dev` there. on Vercel it needs `GUESTBOOK_DATABASE_URL` and `GUESTBOOK_PASSWORD`, and [guestbook-schema.mjs](.github/scripts/guestbook-schema.mjs) creates the tables once.
+
 ## adding a blog post
 
 i can write posts directly on GitHub. each one is a Markdown file in [blog/posts](blog/posts), like [2026-12-31-my-site.md](blog/posts/2026-12-31-my-site.md).

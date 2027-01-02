@@ -166,6 +166,33 @@ if (repoArchive) {
     repoArchive.addEventListener('toggle', () => { if (repoArchive.open) loadArchive(); });
 }
 
+// Opening a link like /#guestbook starts scrolling before the music card and
+// stats have their final height. Stay on the section until things settle or the
+// visitor takes over.
+const landing = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+if (landing && typeof ResizeObserver !== 'undefined' && performance.getEntriesByType?.('navigation')[0]?.type !== 'back_forward') {
+    const taken = new AbortController();
+    const land = () => {
+        // Landing fires scrollend again, so only scroll when it is out of place.
+        const off = landing.getBoundingClientRect().top - (parseFloat(getComputedStyle(landing).scrollMarginTop) || 0);
+        const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+        if (Math.abs(off) < 2 || (off > 0 && atEnd)) return;
+        landing.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    const settle = new ResizeObserver(land);
+    settle.observe(document.body);
+    // A smooth scroll that was already under way ends somewhere else.
+    addEventListener('scrollend', land, { signal: taken.signal });
+    const release = () => {
+        settle.disconnect();
+        taken.abort();
+    };
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange']) {
+        addEventListener(type, release, { passive: true, signal: taken.signal });
+    }
+    setTimeout(release, 6000);
+}
+
 const nav = document.querySelector('.floating');
 const progress = document.querySelector('.scroll-progress');
 const progressQuery = matchMedia('(max-width: 700px)');

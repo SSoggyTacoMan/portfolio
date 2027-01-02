@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+    <title>review · Maaren Aurich</title>
+    <link rel="icon" href="/favicon.ico?v=2">
+    <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml" sizes="any">
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png?v=2" sizes="180x180">
+    <link rel="stylesheet" href="/css/base.css?v=21">
+    <link rel="stylesheet" href="/css/pages.css?v=18">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="/css/music.css?v=51">
+    <link rel="stylesheet" href="/css/review.css?v=1">
+    <link rel="stylesheet" href="/css/mobile.css?v=11">
+    <link rel="stylesheet" href="/css/buttons.css?v=5">
+</head>
+<body class="page review" data-view="wait">
+    <a class="back-home" href="/">← home</a>
+    <main>
+        <div class="review-head">
+            <h1 tabindex="-1">review</h1>
+            <button type="button" class="review-button" id="sign-out" hidden>sign out</button>
+        </div>
+
+        <p class="review-wait" data-for="wait">one sec...</p>
+        <noscript><p>this page needs javascript, sorry</p></noscript>
+
+        <div class="review-down" data-for="down" hidden>
+            <p id="down-message"></p>
+            <button type="button" class="review-button" id="try-again">try again</button>
+        </div>
+
+        <form class="review-login" data-for="login" method="post" action="/api/review" hidden>
+            <p>this bit is just for me. the real thing is <a href="/guestbook/">over here</a></p>
+            <!-- Password managers want a name to save the password under. -->
+            <input class="sr-only" type="text" name="username" value="maaren" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+            <label for="password">password</label>
+            <div class="review-login-row">
+                <input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" enterkeyhint="go" maxlength="200" required aria-describedby="login-message">
+                <button type="submit">let me in</button>
+            </div>
+            <p id="login-message" role="alert"></p>
+        </form>
+
+        <div class="review-desk" data-for="desk" hidden>
+            <div class="review-tabs" role="tablist" aria-label="What to review">
+                <span class="review-marker" aria-hidden="true"></span>
+                <button type="button" role="tab" id="tab-doodles" aria-controls="panel-doodles" aria-selected="true">doodles <span class="review-count">0</span><span class="sr-only"> waiting</span></button>
+                <button type="button" role="tab" id="tab-songs" aria-controls="panel-songs" aria-selected="false" tabindex="-1">songs <span class="review-count">0</span><span class="sr-only"> waiting</span></button>
+            </div>
+            <section role="tabpanel" id="panel-doodles" aria-labelledby="tab-doodles"></section>
+            <section role="tabpanel" id="panel-songs" aria-labelledby="tab-songs" hidden></section>
+            <p class="review-keys"><kbd>←</kbd> <kbd>→</kbd> move <kbd>a</kbd> <span id="key-approve">approve</span> <kbd>d</kbd> delete <kbd>z</kbd> undo</p>
+        </div>
+    </main>
+    <div class="review-toasts">
+        <div class="review-toast" id="oops" hidden><span></span></div>
+        <div class="review-toast" id="undo" hidden>
+            <span></span>
+            <button type="button">undo</button>
+            <i aria-hidden="true"></i>
+        </div>
+    </div>
+    <p class="sr-only" id="review-status" role="status"></p>
+    <script type="module" src="/js/review.js?v=1"></script>
+</body>
+</html>

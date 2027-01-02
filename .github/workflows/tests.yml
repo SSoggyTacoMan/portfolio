@@ -27,7 +27,7 @@ jobs:
           node-version: 24
       - name: Check JavaScript syntax
         run: |
-          for file in js/*.js .github/scripts/*.mjs; do
+          for file in js/*.js .github/scripts/*.mjs api/*.mjs api/_lib/*.mjs; do
             node --check "$file"
           done
       - name: Run unit and regression tests

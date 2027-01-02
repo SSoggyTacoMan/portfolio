@@ -1,0 +1,694 @@
+/* Guestbook: a sticky note to draw on and a wall full of them. */
+
+.guestbook {
+    --hand: "Noteworthy", "Segoe Print", "Bradley Hand", "Ink Free", "Comic Neue", cursive;
+    --page: #fff0b8;
+    position: relative;
+}
+.guestbook button, .guestbook input {
+    font: inherit;
+}
+.guestbook [hidden] {
+    display: none !important;
+}
+
+/* The page with all of them */
+.guests h1 {
+    margin: 0 0 1.4rem;
+}
+
+/* The sheet */
+.doodle-pad {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 56px);
+    padding: 30px clamp(28px, 4vw, 44px) 34px 34px;
+    border-radius: 16px;
+    background: #1c1c20;
+}
+.pad {
+    position: relative;
+    container-type: inline-size;
+}
+/* The rest of the pack, peeking out from under the top sheet. */
+.pad::before, .pad::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    background: #e9cfd5;
+    rotate: 2.6deg;
+    box-shadow: 0 8px 20px -8px #000a;
+}
+.pad::after {
+    background: #cddcee;
+    rotate: -1.7deg;
+    box-shadow: 0 2px 6px #0003;
+}
+.sheet {
+    position: relative;
+    z-index: 1;
+    border-radius: 3px;
+    color: #2b2b33;
+    background: linear-gradient(172deg, #ffffff59, #fff0 38%, #0000 70%, #00000009), var(--page);
+    box-shadow: 0 1px 1px #0003, 0 10px 20px -10px #0009;
+}
+.ink {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+}
+.ink + .ink {
+    position: absolute;
+    inset: 0 0 auto;
+    outline: none;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+.sending .ink + .ink {
+    cursor: progress !important;
+}
+.sheet-hint {
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 4 / 3;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2cqw;
+    color: #6f6540;
+    font: 5.4cqw/1.3 var(--hand);
+    pointer-events: none;
+    transition: opacity .3s ease, transform .45s var(--btn-ease);
+}
+.sheet-hint svg {
+    width: 27cqw;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: .55;
+}
+.sheet-hint path {
+    stroke-dasharray: 1 2;
+    animation: doodle-trace 1s .5s ease-in-out backwards;
+}
+.sheet-hint path:nth-child(2) { animation-duration: .2s; animation-delay: 1.5s; }
+.sheet-hint path:nth-child(3) { animation-duration: .2s; animation-delay: 1.75s; }
+.sheet-hint path:nth-child(4) { animation-duration: .5s; animation-delay: 2s; }
+@keyframes doodle-trace {
+    from { stroke-dashoffset: 1.05; }
+}
+.drawn .sheet-hint {
+    opacity: 0;
+    transform: scale(.94);
+    transition-duration: .18s;
+}
+.sheet-name {
+    display: flex;
+    align-items: baseline;
+    gap: .35em;
+    box-sizing: border-box;
+    height: 14.5cqw;
+    padding: 0 5cqw 1cqw;
+    font: max(16px, 6.6cqw)/12.5cqw var(--hand);
+    cursor: text;
+}
+.sheet-name span {
+    color: #6f6540;
+    font-size: .8em;
+}
+.guestbook .sheet-name input {
+    flex: 1;
+    min-width: 0;
+    height: 12.5cqw;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    color: inherit;
+    background: none;
+    caret-color: #2f7de1;
+    font: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.sheet-name input::placeholder {
+    color: #7a7048;
+    font-size: .8em;
+    opacity: 1;
+}
+/* A pen line under the name instead of a box around it. */
+.sheet-name::after {
+    content: "";
+    position: absolute;
+    inset: auto 5cqw 2.4cqw;
+    height: 2px;
+    border-radius: 2px;
+    background: #2f7de1;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .4s var(--btn-ease);
+}
+.sheet-name:focus-within::after {
+    transform: none;
+}
+/* The copy that gets pulled off when you clear the sheet. */
+.sheet-page {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 3px;
+    color: #2b2b33;
+    background: linear-gradient(172deg, #ffffff59, #fff0 38%, #0000 70%, #00000009), var(--page);
+    box-shadow: 0 14px 30px -12px #000c;
+    pointer-events: none;
+}
+
+/* The tools next to it */
+.pad-tools {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+    min-width: 0;
+}
+.pad-tools p {
+    margin: 0;
+}
+.pad-intro {
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-wrap: balance;
+}
+.inks {
+    display: flex;
+    gap: 2px;
+    margin-left: -4px;
+}
+.inks label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.inks input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+/* A dot of paper with a drop of ink, so the black one shows up too. */
+.inks i {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #fbf6e9;
+    scale: .86;
+    transition: scale .4s var(--btn-spring), box-shadow .2s ease;
+}
+.inks i::before {
+    content: "";
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #ffffff8c, #fff0 34%), var(--ink);
+    scale: .56;
+    transition: scale .45s cubic-bezier(.3, 1.9, .45, 1);
+}
+.inks label:hover i {
+    scale: .95;
+}
+.inks label:active i {
+    scale: .8;
+    transition-duration: .08s;
+}
+.inks input:checked + i {
+    scale: 1.06;
+}
+.inks input:checked + i::before {
+    scale: 1;
+}
+.inks input:focus-visible + i {
+    box-shadow: 0 0 0 3px #1c1c20, 0 0 0 5px #60a5fa;
+}
+.pad-actions {
+    display: flex;
+    gap: 8px;
+}
+.pad-actions button, .stick, .load-more, .wall-message button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 999px;
+    color: #e4e4e7;
+    background: #2a2a31;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .2s ease, color .2s ease, opacity .2s ease, box-shadow .26s ease, transform .28s var(--btn-spring);
+}
+.pad-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 16px 0 12px;
+    font-size: .92rem;
+}
+.pad-actions svg {
+    width: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .35s var(--btn-spring);
+}
+.pad-actions [aria-disabled=true] {
+    color: #8b8b95;
+    background: #232328;
+    cursor: default;
+}
+.guestbook .stick {
+    width: 100%;
+    max-width: 320px;
+    min-height: 50px;
+    padding: 0 20px;
+    border-radius: 14px;
+    color: #111113;
+    background: #8bc2ff;
+    font-weight: 700;
+}
+.stick[aria-disabled=true] {
+    cursor: progress;
+}
+.sending .stick span {
+    animation: stick-busy 1s ease-in-out infinite;
+}
+@keyframes stick-busy {
+    50% { opacity: .5; }
+}
+/* Both lines share one spot, so a message never pushes anything around. */
+.pad-status, .pad-small {
+    grid-area: 5 / 1;
+    min-height: 2.9em;
+    color: #a1a1aa;
+    font-size: .875rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+}
+.pad-status:empty {
+    visibility: hidden;
+}
+.pad-status:not(:empty) + .pad-small {
+    visibility: hidden;
+}
+.pad-status { color: #cfe6ff; }
+.pad-status[data-kind=error] { color: #ffc9a3; }
+.pad-status[data-kind=done] { color: #a5e8c2; }
+.pad-website {
+    position: absolute;
+    left: -9999px;
+}
+.guestbook :is(.pad-actions button, .stick, .load-more, .wall-message button):focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+    .pad-actions button:not([aria-disabled=true]):hover, .load-more:hover, .wall-message button:hover {
+        background: #35353e;
+    }
+    .stick:hover {
+        background: #a5d0ff;
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .stick:not([aria-disabled=true]):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px -10px #60a5fa99;
+    }
+    .pad-undo:not([aria-disabled=true]):hover svg {
+        transform: translateX(-2px) rotate(-14deg);
+    }
+    .pad-clear:not([aria-disabled=true]):hover svg {
+        transform: translateX(-2px) rotate(-8deg);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .guestbook :is(.pad-actions button, .stick, .load-more, .wall-message button):not([aria-disabled=true]):active {
+        transform: scale(.95);
+        transition-duration: .08s;
+    }
+}
+
+/* The wall */
+.wall {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 34px 26px;
+    margin-top: 44px;
+    outline: none;
+}
+.note {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 400 / 358;
+}
+/* An empty spot, until its note lands on it. */
+.wall .note::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    background: #ffffff09;
+    rotate: var(--tilt, 0deg);
+    opacity: 0;
+    transition: opacity .4s ease .2s;
+}
+.wall .note:is(.blank, .waiting, .landing, .lent)::before {
+    opacity: 1;
+}
+.wall .blank::before {
+    animation: spot-wait 1.6s ease-in-out infinite;
+}
+.wall .blank:nth-child(3n + 1) { --tilt: -1.8deg; }
+.wall .blank:nth-child(3n + 2) { --tilt: 1.2deg; }
+@keyframes spot-wait {
+    50% { opacity: .45; }
+}
+.note-card {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: max(2px, .9cqw);
+    color: #2b2b33;
+    background: linear-gradient(172deg, #ffffff59, #fff0 38%, #0000 70%, #0000000b), var(--paper);
+    box-shadow: 0 1px 1px #0003, 0 10px 18px -10px #000c;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+}
+.wall .note-card {
+    rotate: var(--tilt);
+    cursor: pointer;
+    transition: rotate .4s var(--btn-spring), translate .4s var(--btn-spring), scale .4s var(--btn-spring);
+}
+/* A deeper shadow for when it comes off the wall a little. */
+.wall .note-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: 0 22px 32px -14px #000d;
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+/* Not visibility: notes further down must stay reachable with Tab. */
+.waiting .note-card {
+    opacity: 0;
+}
+.landing .note-card, .lent .note-card {
+    visibility: hidden;
+}
+.wall .note:focus-within {
+    z-index: 2;
+}
+.note-card:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 5px;
+}
+@media (hover: hover) and (pointer: fine) {
+    .wall .note:hover {
+        z-index: 3;
+    }
+    .wall .note:hover .note-card {
+        rotate: 0deg;
+        translate: 0 -6px;
+        scale: 1.05;
+    }
+    .wall .note:hover .note-card::after {
+        opacity: 1;
+    }
+}
+.wall .note-card:active {
+    scale: .97;
+    transition-duration: .1s;
+}
+.note-card svg {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.note-name {
+    position: absolute;
+    inset: auto 5cqw 1cqw;
+    height: 13.5cqw;
+    overflow: hidden;
+    font: max(12.5px, 7.4cqw)/13.5cqw var(--hand);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.long-name .note-name {
+    font-size: max(11.5px, 6cqw);
+}
+.sheet-page .note-name {
+    left: 17.5cqw;
+    font-size: max(16px, 6.6cqw);
+}
+.note-tape {
+    position: absolute;
+    top: -4.5cqw;
+    left: 34%;
+    width: 32%;
+    height: 9.5cqw;
+    background: linear-gradient(90deg, #ffffff2e, #fff0 12% 88%, #ffffff2e), #efe6cf9e;
+    box-shadow: 0 1px 2px #0003;
+    rotate: calc(var(--tilt) * -1.4);
+}
+.note-pin {
+    position: absolute;
+    top: -2.5cqw;
+    left: calc(50% - 3.6cqw);
+    width: 7.2cqw;
+    height: 7.2cqw;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #ffb4b6 8%, #e5484d 42%, #b42f35);
+    box-shadow: 1cqw 2.6cqw 2.4cqw -.4cqw #0007;
+}
+.note-tag {
+    position: absolute;
+    right: -2cqw;
+    bottom: -3.5cqw;
+    padding: .28em .7em .34em;
+    border-radius: 999px;
+    color: #fff;
+    background: #2f2f38;
+    box-shadow: 0 0 0 1px #ffffff1f, 0 4px 10px -3px #000a;
+    font-size: clamp(10.5px, 5cqw, 15px);
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    rotate: -2deg;
+}
+.wall-message {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: 38px 20px;
+    color: #b6b6bf;
+    text-align: center;
+}
+.wall-message p {
+    margin: 0;
+}
+.wall-message button, .load-more {
+    padding: 0 22px;
+}
+.guestbook > .see-all, .load-more {
+    display: flex;
+    width: fit-content;
+    min-height: 44px;
+    box-sizing: border-box;
+    align-items: center;
+    margin: 40px auto 0;
+}
+.load-more[aria-disabled=true] {
+    opacity: .6;
+    cursor: progress;
+}
+
+/* On its way from the sheet to the wall */
+.flight {
+    position: absolute;
+    z-index: 6;
+    pointer-events: none;
+}
+.flight .note-card {
+    box-shadow: 0 1px 1px #0003, 0 26px 40px -18px #000d;
+}
+.flight :is(.note-tape, .note-pin) {
+    display: none;
+}
+.note-blank {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(172deg, #ffffff59, #fff0 38%), var(--page);
+}
+.flight .note-card {
+    isolation: isolate;
+}
+
+/* One doodle, up close */
+.doodle-view {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 64px 16px 20px;
+    border: 0;
+    overflow: hidden;
+    color: #e4e4e7;
+    background: none;
+    touch-action: pan-y pinch-zoom;
+}
+.doodle-view[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+}
+.doodle-view::backdrop {
+    background: none;
+}
+.doodle-shade {
+    position: absolute;
+    inset: 0;
+    background: #0b0b0df0;
+}
+.doodle-stage {
+    position: relative;
+    width: min(580px, 100%, calc((100dvh - 190px) * 1.117));
+    aspect-ratio: 400 / 358;
+}
+.doodle-stage .note {
+    position: absolute;
+    inset: 0;
+}
+.doodle-stage .note-card {
+    box-shadow: 0 1px 1px #0003, 0 30px 50px -24px #000;
+}
+.doodle-info {
+    position: relative;
+    margin: 0;
+    color: #a1a1aa;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.doodle-info b {
+    color: #fff;
+}
+.doodle-view .viewer-controls {
+    z-index: 2;
+}
+.doodle-view .viewer-controls button {
+    width: 44px;
+    height: 44px;
+}
+
+@media (max-width: 760px) {
+    .wall {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px 20px;
+    }
+    .doodle-pad {
+        gap: 28px;
+        padding: 24px;
+    }
+}
+@media (max-width: 680px) {
+    .doodle-pad {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
+        padding: 14px 14px 18px;
+        border-radius: 20px;
+    }
+    .pad {
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+    }
+    .pad::before { rotate: 1.6deg; }
+    .pad::after { rotate: -1.2deg; }
+    .pad-tools {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 14px 8px;
+        align-items: center;
+        justify-items: stretch;
+    }
+    /* The sheet explains itself here, and the room is better spent on it. */
+    .pad-intro { display: none; }
+    .inks { gap: 0; margin-left: -5px; }
+    .inks label { flex: 0 1 50px; }
+    .pad-actions { justify-content: flex-end; }
+    .guestbook .stick {
+        grid-column: 1 / -1;
+        max-width: none;
+    }
+    .pad-status, .pad-small {
+        grid-area: 3 / 1 / auto / -1;
+        text-align: center;
+    }
+}
+@media (max-width: 500px) {
+    .wall {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px 18px;
+        margin-top: 34px;
+    }
+    .pad-actions button {
+        width: 44px;
+        justify-content: center;
+        padding: 0;
+        font-size: 0;
+    }
+}
+/* No room for both next to each other. */
+@media (max-width: 374px) {
+    .inks { grid-column: 1 / -1; justify-content: space-between; margin-inline: -3px; }
+    .pad-actions { grid-column: 1 / -1; }
+    .pad-actions button {
+        flex: 1;
+        width: auto;
+        font-size: .92rem;
+    }
+    .pad-status, .pad-small { grid-row: 4; }
+}
+@media (scripting: none) {
+    .doodle-pad, .wall { display: none; }
+}

@@ -692,7 +692,7 @@ async function itunesPreviewsByName(track, appleIds, tried) {
     const firstArtist = track.artists?.[0]?.name;
     if (!track.name || !firstArtist) return urls;
     const term = encodeURIComponent(`${track.name} ${firstArtist}`);
-    const { results = [] } = await fetchJson(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=5`);
+    const { results = [] } = await fetchJson(`https://itunes.apple.com/search?term=${term}&entity=song&limit=5`);
     addUnique(urls, pickItunesMatch(results, track), tried);
     return urls;
 }

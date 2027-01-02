@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>guestbook · Maaren Aurich</title>
+    <link rel="canonical" href="https://maarenaurich.com/guestbook/">
+    <meta name="description" content="a wall full of doodles by people who visited my site. leave one too :D">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://maarenaurich.com/guestbook/">
+    <meta property="og:title" content="Maaren Aurich’s guestbook">
+    <meta property="og:description" content="a wall full of doodles by people who visited my site. leave one too :D">
+    <meta property="og:image" content="https://maarenaurich.com/images/share.jpg">
+    <meta property="og:image:alt" content="Village lights reflecting on a wet street in Ischgl, Austria, photographed by Maaren Aurich">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico?v=2">
+    <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml" sizes="any">
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png?v=2" sizes="180x180">
+    <link rel="stylesheet" href="/css/base.css?v=21">
+    <link rel="stylesheet" href="/css/pages.css?v=18">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="/css/gallery.css?v=17">
+    <link rel="stylesheet" href="/css/guestbook.css?v=1">
+    <link rel="stylesheet" href="/css/mobile.css?v=11">
+    <link rel="stylesheet" href="/css/buttons.css?v=5">
+</head>
+<body class="page guests">
+    <a class="back-home" href="/">← home</a>
+    <main>
+        <h1 id="guestbook">guestbook</h1>
+        <section class="guestbook" aria-labelledby="guestbook">
+            <form class="doodle-pad" novalidate>
+                <div class="pad">
+                    <div class="sheet">
+                        <canvas class="ink"></canvas>
+                        <canvas class="ink" tabindex="-1" role="img" aria-label="sheet to draw on, empty"></canvas>
+                        <div class="sheet-hint" aria-hidden="true">
+                            <svg viewBox="0 0 120 90"><path pathLength="1" d="M60 7C29 6 17 27 18 46c1 23 20 37 42 37 24 0 42-15 42-38C102 21 86 8 57 8"/><path pathLength="1" d="M45 33l1 9"/><path pathLength="1" d="M74 32l0 9"/><path pathLength="1" d="M38 54c8 17 35 18 44-1"/></svg>
+                            doodle something here
+                        </div>
+                        <label class="sheet-name"><span>from</span><input name="name" maxlength="24" autocomplete="nickname" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="your name? (optional)"></label>
+                    </div>
+                </div>
+                <div class="pad-tools">
+                    <p class="pad-intro">draw me something and it goes up on the wall :D</p>
+                    <div class="inks" role="radiogroup" aria-label="ink color">
+                        <label style="--ink: #1d1d22"><input type="radio" name="ink" value="0" checked><i></i><span class="sr-only">black</span></label>
+                        <label style="--ink: #2f7de1"><input type="radio" name="ink" value="1"><i></i><span class="sr-only">blue</span></label>
+                        <label style="--ink: #e5484d"><input type="radio" name="ink" value="2"><i></i><span class="sr-only">red</span></label>
+                        <label style="--ink: #1f9d61"><input type="radio" name="ink" value="3"><i></i><span class="sr-only">green</span></label>
+                        <label style="--ink: #f08c1a"><input type="radio" name="ink" value="4"><i></i><span class="sr-only">orange</span></label>
+                    </div>
+                    <div class="pad-actions">
+                        <button type="button" class="pad-undo" aria-disabled="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3.5 7.5 7 11M4 7.5h7.5a4.5 4.5 0 0 1 0 9H8"/></svg>undo</button>
+                        <button type="button" class="pad-clear" aria-disabled="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.8h10v9.7l-4.2 4.7H5zM15 12.5h-4.2v4.7"/></svg>clear</button>
+                    </div>
+                    <button class="stick"><span>stick it on the wall</span></button>
+                    <p class="pad-status" role="status"></p>
+                    <p class="pad-small">maaren checks every doodle before it shows up for everyone</p>
+                </div>
+                <label class="pad-website" aria-hidden="true">website <input name="website" tabindex="-1" autocomplete="off"></label>
+            </form>
+            <ul class="wall" aria-label="doodles" tabindex="-1">
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+                <li class="note blank" aria-hidden="true"></li>
+            </ul>
+            <div class="wall-message" role="status" hidden><p></p><button type="button" hidden>try again</button></div>
+            <button type="button" class="load-more" hidden>load more</button>
+            <noscript><p>drawing and looking at the doodles needs javascript, so turn it on if you wanna leave one :)</p></noscript>
+        </section>
+    </main>
+    <script type="module" src="/js/guestbook.js?v=1"></script>
+</body>
+</html>

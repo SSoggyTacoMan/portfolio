@@ -1,6 +1,7 @@
 {
   "buildCommand": "node .github/scripts/blog.mjs",
   "outputDirectory": ".",
+  "regions": ["fra1"],
   "functions": {
     "api/share.mjs": { "includeFiles": "{index.html,blog/index.html,photos/index.html}" }
   },

@@ -26,6 +26,8 @@
     grid-template-rows: repeat(5, 1fr);
     aspect-ratio: 6 / 5;
     gap: 10px;
+    /* Tiles trade places; without this the page scrolls along with one of them. */
+    overflow-anchor: none;
 }
 .photo-grid button {
     position: relative;
