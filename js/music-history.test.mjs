@@ -113,6 +113,7 @@ test('period changes tolerate a failed genre request and retry it later', async 
             return { ok: true, json: async () => ({ items }) };
         },
     });
+    context.fetchWithTimeout = context.fetch;
     vm.runInContext(source.slice(start, end), context);
     const partial = await context.loadStats('days');
     assert.ok(context.hasCoreStats(partial));
@@ -167,6 +168,7 @@ function statsContext(fetch) {
     const loadEnd = source.indexOf('function renderStats', loadStart);
     const changeStart = source.indexOf('async function changePeriod', loadEnd);
     const changeEnd = source.indexOf("music.classList.add('loading')", changeStart);
+    context.fetchWithTimeout = context.fetch;
     vm.runInContext(
         'let selected = "weeks";\n' +
         source.slice(loadStart, loadEnd) + '\n' +
@@ -220,4 +222,33 @@ test('initial genre failures are tolerated', async () => {
     assert.equal(periodStatus.textContent, '');
     assert.equal(slides.hasAttribute('aria-busy'), false);
     assert.deepEqual(shown, [[section('genres'), false]]);
+});
+
+test('a stale period response cannot overwrite a newer selection', async () => {
+    const pending = { days: [], weeks: [] };
+    const { context, periodStatus, slides, shown } = statsContext(url => {
+        const range = url.includes('range=days') ? 'days' : 'weeks';
+        return new Promise(resolve => {
+            pending[range].push(() => {
+                const items = url.includes('/streams/stats') ? { count: range === 'days' ? 1 : 2 } : [];
+                resolve({ ok: true, json: async () => ({ items }) });
+            });
+        });
+    });
+
+    const older = context.changePeriod('days');
+    const newer = context.changePeriod('weeks');
+    assert.equal(pending.days.length, 4);
+    assert.equal(pending.weeks.length, 4);
+
+    // Finish the newer request first, then release the stale one.
+    pending.weeks.forEach(resolve => resolve());
+    await newer;
+    pending.days.forEach(resolve => resolve());
+    await older;
+
+    assert.equal(vm.runInContext('selected', context), 'weeks');
+    assert.equal(periodStatus.textContent, '');
+    assert.equal(shown.length, 3, 'the stale response renders nothing');
+    assert.equal(slides.hasAttribute('aria-busy'), false);
 });

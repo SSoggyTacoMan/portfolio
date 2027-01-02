@@ -17,6 +17,28 @@
     width: fit-content;
 }
 .site-nav a { position: relative; color: #dddde5; }
+.nav-marker {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: var(--w, 0px);
+    border-radius: 9px;
+    background: #ffffff10;
+    box-shadow: inset 0 0 0 1px #ffffff0d;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(var(--x, 0px));
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), width 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+.nav-marker.ready {
+    opacity: 1;
+}
+@media (max-width: 700px) {
+    .nav-marker {
+        display: none;
+    }
+}
 .site-nav a::after {
     content: "";
     position: absolute;

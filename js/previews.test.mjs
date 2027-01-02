@@ -9,6 +9,7 @@ class Element {
         this.dataset = {};
         this.children = [];
         this.queries = new Map();
+        this.listeners = new Map();
         this.animations = [];
         const classes = new Set();
         this.classList = {
@@ -31,7 +32,17 @@ class Element {
         if (!this.queries.has(selector)) this.queries.set(selector, new Element());
         return this.queries.get(selector);
     }
-    addEventListener() {}
+    addEventListener(type, listener) {
+        const listeners = this.listeners.get(type) ?? [];
+        listeners.push(listener);
+        this.listeners.set(type, listeners);
+    }
+    fire(type, event = {}) {
+        for (const listener of this.listeners.get(type) ?? []) listener(event);
+    }
+    getBoundingClientRect() {
+        return this.rect || { left: 0, width: 100 };
+    }
     animate(frames, options) {
         const anim = { frames, options, cancelled: false, cancel() { this.cancelled = true; } };
         this.animations.push(anim);
@@ -68,7 +79,7 @@ globalThis.Audio = class {
 };
 let fetchBehavior = async () => { throw new Error('Unexpected fetch'); };
 globalThis.fetch = (...args) => fetchBehavior(...args);
-const { coverAction, stopPreviewWithin } = await import('./previews.js');
+const { coverAction, coverTint, stopPreviewWithin } = await import('./previews.js');
 const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
 const track = (id, extra = {}) => ({ id, name: `Song ${id}`, artists: [{ name: 'Artist' }], spotifyPreview: `https://example.com/${id}.mp3`, ...extra });
 
@@ -218,6 +229,42 @@ test('inline preview interaction regressions', async t => {
         assert.equal(button.host.classList.contains('is-previewing'), false);
         assert.equal(button.getAttribute('aria-pressed'), 'false');
     });
+    await t.test('scrubbing paints continuously but seeks only on release', async t => {
+        const button = coverAction(track(30));
+        button.onclick();
+        await flush();
+        const dock = body.children[0];
+        const scrub = dock.querySelector('.dock-scrub');
+        scrub.rect = { left: 100, width: 200 };
+        const descriptor = Object.getOwnPropertyDescriptor(audio, 'currentTime');
+        let current = audio.currentTime;
+        let seeks = 0;
+        Object.defineProperty(audio, 'currentTime', {
+            configurable: true,
+            get: () => current,
+            set: value => { current = value; seeks++; }
+        });
+        t.after(() => {
+            stopPreviewWithin(button);
+            Object.defineProperty(audio, 'currentTime', descriptor);
+        });
+
+        scrub.fire('pointerdown', { clientX: 150, pointerId: 1 });
+        scrub.fire('pointermove', { clientX: 250 });
+        assert.equal(seeks, 0, 'pointer moves do not seek the audio stream');
+        assert.equal(scrub.getAttribute('aria-valuenow'), '23', 'the UI still follows the drag');
+        scrub.fire('pointerup');
+        assert.equal(seeks, 1, 'release commits one seek');
+        assert.equal(current, 22.5);
+        assert.equal(dock.classList.contains('is-scrubbing'), false);
+
+        scrub.fire('pointerdown', { clientX: 150, pointerId: 2 });
+        scrub.fire('pointermove', { clientX: 200 });
+        scrub.fire('lostpointercapture');
+        assert.equal(seeks, 1, 'capture loss releases without another seek');
+        assert.equal(current, 22.5);
+        assert.equal(dock.classList.contains('is-scrubbing'), false);
+    });
     await t.test('reduced motion uses static inline progress', async () => {
         media.matches = true;
         const button = coverAction(track(9));
@@ -232,4 +279,46 @@ test('inline preview interaction regressions', async t => {
         media.matches = false;
         assert.equal(body.children[0].classList.contains('open'), false);
     });
+});
+
+test('cover tint picks the strongest hue and keeps white text readable', () => {
+    const cover = (...areas) => areas.flatMap(([count, ...rgb]) => Array.from({ length: count }, () => [...rgb, 255]).flat());
+    const contrast = rgb => {
+        const [r, g, b] = rgb.map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+        return 1.05 / (r * .2126 + g * .7152 + b * .0722 + .05);
+    };
+    const red = coverTint(cover([80, 0, 0, 0], [20, 220, 60, 65]));
+    assert.ok(red[0] > red[1] * 2 && red[0] > red[2] * 2, 'a mostly black cover still gives its red');
+    for (const rgb of [[255, 240, 0], [0, 255, 255], [255, 0, 0], [20, 20, 90], [255, 190, 200]]) {
+        assert.ok(contrast(coverTint(cover([100, ...rgb]))) >= 4.5, `white text on ${rgb}`);
+    }
+    assert.equal(coverTint(cover([50, 0, 0, 0], [50, 255, 255, 255])), null);
+});
+
+test('a downward swipe on the song closes the player without seeking', async () => {
+    const button = coverAction(track(30));
+    button.onclick();
+    await flush();
+    const dock = body.children[0];
+    const scrub = dock.querySelector('.dock-scrub');
+    scrub.rect = { left: 0, width: 100 };
+    dock.contains = scrub.contains = node => node === scrub;
+    const touch = (clientX, clientY) => ({ target: scrub, touches: [{ clientX, clientY }] });
+    audio.currentTime = 5;
+
+    scrub.fire('pointerdown', { clientX: 80, pointerId: 1 });
+    dock.fire('touchstart', touch(80, 10));
+    dock.fire('touchmove', touch(110, 12));
+    dock.fire('touchend');
+    scrub.fire('pointerup');
+    assert.ok(dock.classList.contains('open'), 'a sideways drag seeks');
+    assert.equal(audio.currentTime, 24);
+
+    scrub.fire('pointerdown', { clientX: 20, pointerId: 2 });
+    dock.fire('touchstart', touch(20, 10));
+    dock.fire('touchmove', touch(22, 90));
+    scrub.fire('pointerup');
+    assert.equal(audio.currentTime, 24);
+    dock.fire('touchend');
+    assert.ok(!dock.classList.contains('open'));
 });

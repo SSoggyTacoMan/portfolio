@@ -383,6 +383,11 @@ body:has(.preview-dock.open) .music .dots i::after,
 :is(.playing, .is-previewing):not(.changing) .np-record {
     transform: translateX(0);
 }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    #now-playing:is(.playing, .is-previewing):not(.changing):hover .np-record {
+        transform: translateX(7px);
+    }
+}
 :is(.playing, .is-previewing, .changing) .np-record {
     will-change: transform;
 }
@@ -460,6 +465,39 @@ body:has(.preview-dock.open) .music .dots i::after,
 .np-details, .np-details > span:not([hidden]) {
     display: block;
     overflow-wrap: anywhere;
+}
+.np-details > span.np-label-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.np-eq {
+    display: none;
+    flex: none;
+    align-items: flex-end;
+    gap: 2px;
+    width: 14px;
+    height: 12px;
+    color: #8bc2ff;
+}
+#now-playing.playing .np-eq {
+    display: inline-flex;
+}
+.np-eq i {
+    flex: 1;
+    height: 100%;
+    border-radius: 1.5px;
+    background: currentColor;
+    transform-origin: 50% 100%;
+    animation: np-eq 780ms ease-in-out infinite alternate;
+}
+.np-eq i:nth-child(1) { animation-duration: 620ms; animation-delay: -160ms; }
+.np-eq i:nth-child(2) { animation-duration: 860ms; animation-delay: -420ms; }
+.np-eq i:nth-child(3) { animation-duration: 700ms; animation-delay: -80ms; }
+.np-eq i:nth-child(4) { animation-duration: 800ms; animation-delay: -310ms; }
+@keyframes np-eq {
+    from { transform: scaleY(0.24); opacity: 0.62; }
+    to { transform: scaleY(1); opacity: 1; }
 }
 #now-playing:not(.playing, .changing) #np-label:not(:empty)::before {
     content: "";
@@ -1554,157 +1592,121 @@ button.cover-action[data-paused=true] .icon-play { opacity: 1; transform: transl
     .songs .cover-action, .songs .cover-action img { width: 44px; height: 44px; }
 }
 
-/* A miniature version of the record sleeve on the first slide. */
+/* The bar is its own progress: the cover's main color fills it in as the song plays. */
 .preview-dock {
+    --dock-height: 60px;
     position: fixed;
     z-index: 90;
     left: 50%;
     bottom: max(16px, env(safe-area-inset-bottom));
     display: flex;
-    align-items: center;
-    gap: 12px;
     box-sizing: border-box;
-    width: min(348px, calc(100vw - 24px));
-    padding: 10px 6px 10px 11px;
-    border-radius: 14px;
-    background: #15151bd9;
-    -webkit-backdrop-filter: blur(22px) saturate(135%);
-    backdrop-filter: blur(22px) saturate(135%);
-    box-shadow: inset 0 0 0 1px #ffffff18, 0 6px 24px #0005;
-    opacity: 0;
+    width: min(340px, calc(100vw - 24px));
+    height: var(--dock-height);
+    overflow: hidden;
+    border-radius: 12px;
+    background: #2b2a31;
+    box-shadow: 0 10px 30px #0009;
     visibility: hidden;
     pointer-events: none;
-    transform: translate(-50%, 14px) scale(.98);
-    transition: transform .24s ease, opacity .18s, visibility .24s;
+    transform: translate(-50%, calc(100% + 32px));
+    transition: transform .28s cubic-bezier(.5,0,.8,.4), visibility .28s;
 }
 .preview-dock.open {
     visibility: visible;
-    opacity: 1;
     pointer-events: auto;
     transform: translate(-50%, 0);
-    transition: transform .48s cubic-bezier(.22,1,.36,1), opacity .22s, visibility 0s;
+    transition: transform .5s cubic-bezier(.22,1,.36,1), visibility 0s;
 }
 @starting-style {
-    .preview-dock.open { opacity: 0; transform: translate(-50%, 14px) scale(.98); }
+    .preview-dock.open { transform: translate(-50%, calc(100% + 32px)); }
 }
-.dock-art-wrap {
-    position: relative;
-    flex: none;
-    width: 64px;
-    height: 46px;
-}
-.dock-art {
-    position: relative;
-    width: 46px;
-    height: 46px;
-    object-fit: cover;
-    border-radius: 6px;
-    box-shadow: 3px 0 7px #0008;
-}
-.dock-vinyl {
-    position: absolute;
-    inset: 2px auto auto 2px;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background:
-        radial-gradient(circle, #111113 1px, #8bc2ff 1.5px 7px, transparent 7.5px),
-        repeating-radial-gradient(#08080a 0 1px, #222226 1.5px 2px);
-    box-shadow: inset 0 0 0 1px #ffffff24;
-    transition: transform .6s cubic-bezier(.22,1,.36,1);
-}
-.dock-vinyl::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: conic-gradient(transparent 25deg, #fff4 56deg, transparent 80deg 210deg, #fff2 240deg, transparent 270deg);
-    animation: spin 5s linear infinite paused;
-}
-.preview-dock.open .dock-vinyl { transform: translateX(20px); }
-@starting-style {
-    .preview-dock.open .dock-vinyl { transform: translateX(0); }
-}
-.preview-dock[data-state=playing] .dock-vinyl::after { animation-play-state: running; }
-.preview-dock.open .dock-art-wrap:has([hidden]) .dock-vinyl { transform: translateX(9px); }
-.dock-meta { position: relative; flex: 1; min-width: 0; padding-bottom: 11px; }
-.dock-song, .dock-artist, .dock-time {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    line-height: 17px;
-}
-.dock-song { font-size: .875rem; color: white; letter-spacing: -.02em; }
-.dock-artist, .dock-time { font-size: .76rem; color: #b6b6bf; transition: opacity .16s; }
-.dock-time { position: absolute; bottom: 11px; opacity: 0; font-variant-numeric: tabular-nums; }
-.dock-meta:has(.dock-scrub:focus-visible) .dock-time, .is-scrubbing .dock-time { opacity: 1; }
-.dock-meta:has(.dock-scrub:focus-visible) .dock-artist, .is-scrubbing .dock-artist { opacity: 0; }
-.dock-controls { display: flex; }
-.dock-controls button {
+.preview-dock button {
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 44px;
+    flex: none;
     border: 0;
     padding: 0;
-    background: transparent;
+    color: white;
     cursor: pointer;
-    color: #fafafa;
-    transition: color .18s, transform .2s;
 }
-.dock-controls .dock-close { color: #afafb9; }
-.dock-controls button:hover { color: #8bc2ff; }
-.dock-controls button:active { transform: scale(.88); }
-.dock-controls button:disabled { cursor: wait; }
-.dock-controls svg { grid-area: 1 / 1; width: 26px; height: 26px; fill: currentColor; }
-.dock-close svg, .dock-toggle .dock-spinner {
-    width: 20px;
-    height: 20px;
+.preview-dock svg { grid-area: 1 / 1; width: 26px; height: 26px; fill: currentColor; }
+.dock-toggle {
+    position: relative;
+    width: var(--dock-height);
+    overflow: hidden;
+    background: #17171b;
+}
+.dock-toggle:disabled { cursor: wait; }
+.dock-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(.62);
+    transition: filter .2s;
+}
+.dock-toggle:hover .dock-art { filter: brightness(.45); }
+.dock-toggle svg { position: relative; opacity: 0; transform: scale(.7); transition: opacity .16s, transform .24s; }
+.preview-dock .dock-spinner, .dock-close svg {
+    width: 22px;
+    height: 22px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
 }
-.dock-toggle svg { opacity: 0; transform: scale(.7); transition: opacity .16s, transform .24s; }
-.dock-toggle .dock-spinner { stroke-dasharray: 29 15; }
+.dock-spinner { stroke-dasharray: 29 15; }
 [data-state=loading] .dock-spinner { opacity: 1; animation: preview-spin .8s linear infinite; }
 [data-state=paused] .dock-icon-play, [data-state=playing] .dock-icon-pause { opacity: 1; transform: scale(1); }
-.dock-scrub { position: absolute; inset: auto 0 -9px; height: 24px; cursor: pointer; touch-action: none; }
-.dock-scrub-track {
-    position: absolute;
-    inset: 50% 0 auto;
-    height: 3px;
-    transform: translateY(-50%);
-    border-radius: 4px;
-    background: #ffffff30;
-    transition: height .16s;
+.dock-track {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
 }
-.dock-scrub-fill { display: block; height: 100%; background: #8bc2ff; border-radius: inherit; transform: scaleX(0); transform-origin: left; }
-.dock-scrub-thumb-pos { position: absolute; inset: 0; pointer-events: none; }
-.dock-scrub-thumb {
+/* Parked off the left edge; previews.js slides it in by the played share. */
+.dock-fill {
     position: absolute;
-    left: -4px;
-    top: 50%;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: white;
-    transform: translateY(-50%) scale(0);
-    transition: transform .18s;
+    inset: 0 100% 0 -100%;
+    background: var(--dock-tint, #5b5a67);
+    transition: background-color .3s;
 }
-.dock-scrub:is(:hover, :focus-visible) .dock-scrub-thumb,
-.is-scrubbing .dock-scrub-thumb { transform: translateY(-50%) scale(1); }
-.dock-scrub:is(:hover, :focus-visible) .dock-scrub-track,
-.is-scrubbing .dock-scrub-track { height: 5px; }
+.dock-copy {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    padding: 0 46px 0 14px;
+    box-sizing: border-box;
+}
+.dock-song, .dock-artist, .dock-time {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 19px;
+}
+.dock-song { font-size: .95rem; color: white; letter-spacing: -.02em; }
+.dock-artist, .dock-time { font-size: .8rem; color: #e4e4e7; transition: opacity .16s; }
+.dock-time { position: absolute; top: 50%; opacity: 0; font-variant-numeric: tabular-nums; }
+.dock-track:has(.dock-scrub:focus-visible) .dock-time, .is-scrubbing .dock-time { opacity: 1; }
+.dock-track:has(.dock-scrub:focus-visible) .dock-artist, .is-scrubbing .dock-artist { opacity: 0; }
+.dock-scrub { position: absolute; inset: 0; cursor: ew-resize; touch-action: none; }
 .dock-scrub[aria-disabled=true] { cursor: wait; }
-.preview-dock :focus-visible { outline: 2px solid #8bc2ff; border-radius: 5px; }
-@media (max-width: 360px) {
-    .preview-dock { gap: 8px; }
+.preview-dock .dock-close {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 44px;
+    background: none;
+    color: #ffffffb3;
+    transition: color .18s;
 }
-@media (prefers-reduced-motion: reduce) {
-    .dock-vinyl::after { animation: none; }
-}
+.preview-dock .dock-close:hover { color: white; }
+.preview-dock button:focus-visible { outline: 2px solid #8bc2ff; outline-offset: -2px; border-radius: 12px; }
+.dock-scrub:focus-visible { outline: none; }
+.preview-dock:has(.dock-scrub:focus-visible) { outline: 2px solid #8bc2ff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
     .preview-dock, .preview-dock *, .preview-track, .cover-badge, .cover-badge *,
     #history-panel, #history-panel > div, .genre-sheet, .genre-option,

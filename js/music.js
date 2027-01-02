@@ -1,4 +1,5 @@
-import { coverAction, stopPreviewWithin } from './previews.js?v=37';
+import { coverAction, stopPreviewWithin, smallArtwork } from './previews.js?v=41';
+import { fetchWithTimeout } from './timeout.js?v=1';
 import { updateFavicon } from './favicon.js';
 import { calm, countUp, el, rollTo } from './shared.js';
 import { setArtwork } from './music-background.js?v=14';
@@ -57,13 +58,25 @@ function drawBackground(canvas, cover) {
     setArtwork(canvas, cover);
 }
 
+let pendingArtistMix = null;
+
 // Mix the same thumbnails already shown on the artists slide, once per range.
 async function mixArtists(rows) {
+    if (rows.isConnected === false) return;
+    const slide = document.getElementById('weeks');
+    // Artist images and canvas work are only useful when this slide is shown.
+    if (!slide.classList.contains('on')) {
+        pendingArtistMix = rows;
+        return;
+    }
+    pendingArtistMix = null;
     const images = [...rows.querySelectorAll('img')];
+    // These few thumbnails are also the source for the weeks background.
+    // Load them on demand even when the artists slide itself is offscreen.
+    for (const img of images) img.loading = 'eager';
     const decoded = await Promise.all(images.map(img => img.decode().then(() => img, () => null)));
     if (!rows.isConnected) return;
     const portraits = decoded.filter(Boolean);
-    const slide = document.getElementById('weeks');
     let bg = slide.querySelector('.slide-bg');
     if (!bg) {
         bg = background();
@@ -144,7 +157,8 @@ calm.addEventListener('change', syncProgress);
 document.addEventListener('visibilitychange', syncProgress);
 
 async function showTrack(track, label, playing, start) {
-    const cover = track.albums && track.albums[0] ? track.albums[0].image : '';
+    const cover = track.albums?.[0]?.image || '';
+    const artwork = small(cover);
     const changed = song && song !== track.name + cover;
     song = track.name + cover;
     const mine = ++turn;
@@ -152,9 +166,11 @@ async function showTrack(track, label, playing, start) {
         // record goes back in, cover flips, new one comes out
         np.classList.remove('playing');
         np.classList.add('changing');
-        const next = new Image();
-        next.src = cover;
-        await Promise.all([next.decode().catch(() => {}), new Promise(done => setTimeout(done, 700))]);
+        if (artwork) {
+            const next = new Image();
+            next.src = artwork;
+            await Promise.all([next.decode().catch(() => {}), new Promise(done => setTimeout(done, 700))]);
+        }
         if (mine !== turn) return;
     }
     const art = npCover.parentElement;
@@ -166,9 +182,9 @@ async function showTrack(track, label, playing, start) {
         if (action) art.append(action);
     }
     npCover.hidden = !cover;
-    if (cover && npCover.src !== cover) npCover.src = cover;
-    paintBackground(npBg, cover);
-    npDisc.style.backgroundImage = cover ? `url("${cover}")` : '';
+    if (artwork && npCover.src !== artwork) npCover.src = artwork;
+    paintBackground(npBg, artwork);
+    npDisc.style.backgroundImage = artwork ? `url("${artwork}")` : '';
     np.classList.remove('changing');
     np.classList.toggle('playing', playing);
     npCover.alt = 'Album cover for ' + track.name;
@@ -192,7 +208,7 @@ function ago(endTime, compact = false) {
 }
 
 async function recentTracks() {
-    const res = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/recent', { signal: AbortSignal.timeout?.(10000) });
+    const res = await fetchWithTimeout('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/recent', {}, 10000);
     if (!res.ok) throw new Error('stats.fm returned ' + res.status);
     const { items = [] } = await res.json();
     showHistory(items);
@@ -205,9 +221,7 @@ async function updateNowPlaying() {
     refreshing = true;
     let delay = 30000;
     try {
-        const res = await fetch('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/current', {
-            signal: AbortSignal.timeout?.(10000)
-        });
+        const res = await fetchWithTimeout('https://api.stats.fm/api/v1/users/ssoggytacoman/streams/current', {}, 10000);
         if (!res.ok) throw new Error('stats.fm returned ' + res.status);
         const body = await res.text();
         const data = body ? JSON.parse(body) : null;
@@ -256,7 +270,7 @@ let sliding = [];
 // Let the browser animate incoming artwork without polling slide positions.
 function liftItems(slide) {
     if (calm.matches) return;
-    const items = slide.querySelectorAll('.row, .totals > span, .np-art, .top-cover, .genre-artists > div, .cover-fan');
+    const items = slide.querySelectorAll('.stats-heading, .row, .totals > span, .np-art, .np-text, .top-cover, .genre-artists > div, .cover-fan');
     items.forEach((item, index) => {
         const cover = item.matches('.np-art, .top-cover');
         item.animate([
@@ -280,8 +294,12 @@ function goTo(slide, direction) {
 
     const list = shown();
     const box = slides.getBoundingClientRect();
+    const scrollFrom = slides.scrollLeft;
+    // Measure current positions (including in-flight transforms) only once.
+    // Post-scroll positions are the old positions minus the scroll delta.
     const left = s => s.getBoundingClientRect().left - box.left;
-    const before = new Map(list.map(s => [s, left(s)]).filter(([, x]) => x > -box.width && x < box.width));
+    const actual = new Map(list.map(s => [s, left(s)]));
+    const before = new Map([...actual].filter(([, x]) => x > -box.width && x < box.width));
     const way = direction || Math.sign(list.indexOf(slide) - list.indexOf(active));
     const step = way * (box.width + 14);
     if (!before.has(slide)) before.set(slide, (before.get(active) ?? 0) + step);
@@ -291,7 +309,8 @@ function goTo(slide, direction) {
     slides.style.scrollSnapType = 'none';
     slides.classList.add('sliding');
     slides.scrollLeft = slide.offsetLeft;
-    const positions = [...before].map(([s, x]) => [s, x, left(s)]);
+    const scrollDelta = slides.scrollLeft - scrollFrom;
+    const positions = [...before].map(([s, x]) => [s, x, (actual.get(s) ?? x) - scrollDelta]);
     sliding = positions.map(([s, x, now]) => {
         return s.animate([{ transform: `translateX(${x - now}px)` }, { transform: `translateX(${x - distance - now}px)` }], { duration: 540, easing: 'cubic-bezier(.26,.06,.12,1)' });
     });
@@ -316,9 +335,33 @@ function stopSliding() {
     slides.classList.remove('sliding');
 }
 
+function syncArtwork(slide) {
+    const url = slide.dataset.artwork || '';
+    let bg = slide.querySelector('.slide-bg');
+    if (!url) {
+        if (!bg) return;
+        bg.dataset.url = '';
+        setArtwork(bg, null);
+        bg.getContext('2d').clearRect(0, 0, bg.width, bg.height);
+        return;
+    }
+    if (!bg) {
+        bg = background();
+        slide.prepend(bg);
+    }
+    paintBackground(bg, url);
+}
+
 function enter(slide) {
-    if (slide.classList.contains('on')) return;
-    slide.classList.add('on');
+    const firstEntry = !slide.classList.contains('on');
+    if (firstEntry) slide.classList.add('on');
+    if (slide.id === 'weeks' && pendingArtistMix) {
+        const rows = pendingArtistMix;
+        pendingArtistMix = null;
+        Promise.resolve(mixArtists(rows)).catch(() => {});
+    }
+    if (slide.id !== 'weeks') syncArtwork(slide);
+    if (!firstEntry) return;
     liftItems(slide);
     slide.querySelectorAll('[data-count]').forEach(number => {
         countUp(number);
@@ -340,6 +383,7 @@ function showSlide(slide, visible) {
     if (slide.style.display === display) return;
     if (!visible) stopPreviewWithin(slide);
     slide.style.display = display;
+    if (visible && slide === active && slide.id !== 'weeks') syncArtwork(slide);
     // The stats response can add four slides at once. Rebuild controls once.
     if (!controlsQueued) {
         controlsQueued = true;
@@ -367,8 +411,12 @@ function refreshControls() {
     music.tabIndex = list.length > 1 ? 0 : -1;
     document.getElementById('controls').hidden = list.length < 2;
     if (!list.length) return;
-    if (!moved || !list.includes(active)) active = list[0];
-    slides.scrollLeft = active.offsetLeft;
+    if (!moved || !list.includes(active)) {
+        active = list[0];
+        slides.scrollLeft = active.offsetLeft;
+    }
+    // Once the visitor has moved, a background stats refresh must not yank
+    // the carousel back to the active slide's offset.
     markActive(active);
 }
 
@@ -401,8 +449,13 @@ music.addEventListener('keydown', event => {
     if (dots.contains(target)) dots.querySelector('.active')?.focus({ preventScroll: true });
 });
 
-// the active dot fills up, then the next slide comes in
-dots.addEventListener('animationend', () => move(1));
+// The active dot fills up, then the next slide comes in. Ignore bubbled
+// animations and manual navigation so they cannot cause surprise advances.
+dots.addEventListener('animationend', event => {
+    const dot = event.target.closest?.('.dots button');
+    if (event.animationName !== 'fill' || !dot?.classList.contains('active') || music.classList.contains('manual')) return;
+    move(1);
+});
 for (const event of ['touchstart', 'wheel']) {
     slides.addEventListener(event, e => {
         if (event === 'touchstart' || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
@@ -427,14 +480,14 @@ for (const slide of slides.children) slideWatcher.observe(slide);
 function picture(url, className) {
     const img = el('img', className);
     img.decoding = 'async';
+    img.loading = 'lazy';
+    img.fetchPriority = 'low';
     img.src = url;
     img.alt = '';
     return img;
 }
 
-const small = url => url.replace('768x768bb', '200x200bb')
-    .replace('ab67616d0000b273', 'ab67616d00001e02')
-    .replace('ab6761610000e5eb', 'ab67616100005174');
+const small = smallArtwork;
 
 function background(url) {
     const canvas = el('canvas', 'slide-bg');
@@ -856,9 +909,7 @@ function hasCoreStats({ totals, songs, artists }) {
 async function loadStats(range) {
     if (statsCache.has(range)) return statsCache.get(range);
     const get = async path => {
-        const res = await fetch(`https://api.stats.fm/api/v1/users/ssoggytacoman/${path}range=${range}`, {
-            signal: AbortSignal.timeout?.(10000)
-        });
+        const res = await fetchWithTimeout(`https://api.stats.fm/api/v1/users/ssoggytacoman/${path}range=${range}`, {}, 10000);
         if (!res.ok) throw new Error('stats.fm returned ' + res.status);
         return (await res.json()).items;
     };
@@ -889,16 +940,18 @@ function renderStats(id, title, image, content) {
         body = el('span', 'slide-body', statsHeading(title, id));
         slide.append(body);
     }
-    if (image) {
-        const bg = slide.querySelector('.slide-bg');
-        if (bg) paintBackground(bg, small(image));
-        else slide.prepend(background(image));
+    if (id !== 'weeks') {
+        if (image) slide.dataset.artwork = small(image);
+        else delete slide.dataset.artwork;
+        // Hidden slides keep their artwork URL, but don't decode or paint it
+        // until the visitor actually brings the slide into view.
+        if (slide === active || !image) syncArtwork(slide);
     }
     if (id === 'top-songs') {
         const cover = slide.querySelector('.top-cover');
         if (!image) cover?.remove();
-        else if (cover) cover.src = image;
-        else body.before(picture(image, 'top-cover'));
+        else if (cover) cover.src = small(image);
+        else body.before(picture(small(image), 'top-cover'));
     }
     body.querySelector('.stats-period').textContent = periods[selected];
     for (const option of body.querySelectorAll('[data-range]')) {
@@ -926,11 +979,15 @@ periodStatus.setAttribute('role', 'status');
 music.append(periodStatus);
 
 async function changePeriod(range, initial = false) {
+    // Store the token on the function so rapid calls supersede older renders.
+    const mine = (changePeriod.request || 0) + 1;
+    changePeriod.request = mine;
     closeGenreMenu(true);
     periodStatus.textContent = '';
     slides.setAttribute('aria-busy', 'true');
     try {
         const data = await loadStats(range);
+        if (mine !== changePeriod.request) return;
         if (!initial && (data.failed || data.genresFailed)) throw new Error('Incomplete period');
         const { totals, songs, artists, genres, tracks } = data;
         selected = range;
@@ -962,15 +1019,15 @@ async function changePeriod(range, initial = false) {
         if (artists.length) {
             const rows = topList(artists);
             renderStats('top-artists', 'top 5 artists', artists[0].image, rows);
-            if (totals?.count) mixArtists(rows);
+            if (totals?.count) Promise.resolve(mixArtists(rows)).catch(() => {});
         } else showSlide(document.getElementById('top-artists'), false);
         if (genres.length) {
             renderStats('genres', 'genres', genres[0].previewArtists[0].artist.image, genreExplorer(genres, tracks));
         } else showSlide(document.getElementById('genres'), false);
     } catch {
-        if (!initial) periodStatus.textContent = "couldn’t load " + periods[range] + ", try again";
+        if (mine === changePeriod.request && !initial) periodStatus.textContent = "couldn’t load " + periods[range] + ", try again";
     } finally {
-        slides.removeAttribute('aria-busy');
+        if (mine === changePeriod.request) slides.removeAttribute('aria-busy');
     }
 }
 

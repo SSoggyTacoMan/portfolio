@@ -29,6 +29,7 @@
 }
 .photo-grid button {
     position: relative;
+    overflow: hidden;
     border: 0;
     padding: 0;
     width: 100%;
@@ -44,6 +45,9 @@
     height: 100%;
     object-fit: cover;
     border-radius: inherit;
+    scale: 1.06;
+    translate: calc(var(--px, 0) * -4px) calc(var(--py, 0) * -3px);
+    transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (hover: hover) {
     .photo-grid:not(.scrolling) button:hover {

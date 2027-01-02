@@ -4,6 +4,8 @@
     gap: 14px;
 }
 .projects li {
+    --rx: 0deg;
+    --ry: 0deg;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -11,6 +13,38 @@
     padding: 0 20px 20px;
     border-radius: 16px;
     background: var(--bg, #1c1c20);
+    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: box-shadow 0.4s ease;
+}
+.projects li::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.12), transparent 68%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .projects li:is(:hover, :focus-within) {
+        box-shadow: 0 18px 38px -20px rgba(0, 0, 0, 0.95);
+    }
+    .projects li:is(:hover, :focus-within)::before {
+        opacity: 1;
+    }
+}
+.projects li.tilting {
+    will-change: transform;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+    .projects li {
+        transform: none;
+    }
+    .projects li::before {
+        display: none;
+    }
 }
 .project-heading {
     display: flex;
@@ -172,25 +206,63 @@
     aspect-ratio: 3 / 2;
     object-fit: cover;
 }
-.blink {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    fill: #101416;
-    opacity: 0;
-    animation: blink 4.5s step-end infinite;
+.projects li:not(.tidelight) > a > img {
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.blink .lid {
+@media (hover: hover) and (pointer: fine) {
+    .projects li:not(.tidelight):has(> a:hover) > a > img {
+        transform: scale(1.045);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .projects li:not(.tidelight) > a > img {
+        transform: none !important;
+    }
+}
+/* Yamper: the eyes are a soft patch over the render, so the pupils can follow
+   the pointer without changing how the 3D printed model looks at rest. */
+.yamper-art {
+    position: relative;
+    display: block;
+    width: calc(100% + 40px);
+    margin: -16px -20px 16px;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+}
+body#home .projects .yamper-art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+}
+.yamper-art .eyes, .yamper-art .blink {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.yamper-art .pupil {
+    transform: translate(calc(var(--ex, 0) * 1px), calc(var(--ey, 0) * 1px));
+}
+.yamper-art .blink {
+    fill: #0e0f11;
+    opacity: 0;
+    animation: blink 4.8s step-end infinite;
+}
+.yamper-art .blink .lid {
     fill: none;
-    stroke: #f4f4f2;
-    stroke-width: 10;
+    stroke: #f4f1ea;
+    stroke-width: 9;
+    stroke-linecap: round;
 }
 @keyframes blink {
-    0%, 48%, 52%, 100% {
+    0%, 43%, 46%, 100% {
         opacity: 0;
     }
-    45%, 49.5% {
+    44%, 45.2% {
         opacity: 1;
     }
 }
@@ -397,6 +469,35 @@
 .is-day .day {
     opacity: 1;
 }
+/* Tidelight's daylight arrives as a slow sunrise from the top-right corner.
+   The mask stays fixed to the card while the scrolling tide runs inside it. */
+.tide-day {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    clip-path: circle(0% at 84% 14%);
+    transition: clip-path 1.7s cubic-bezier(0.35, 0, 0.2, 1);
+}
+.tide-day .tide {
+    z-index: auto;
+}
+.tide-day .day {
+    opacity: 1;
+    transition: none;
+}
+.tidelight.is-day .tide-day {
+    clip-path: circle(150% at 84% 14%);
+}
+.tidelight .window .day {
+    opacity: 1;
+    clip-path: circle(0% at 84% 14%);
+    transition: clip-path 1.7s cubic-bezier(0.35, 0, 0.2, 1);
+}
+.tidelight.is-day .window .day {
+    clip-path: circle(150% at 84% 14%);
+}
 .window {
     position: absolute;
     top: 50%;
@@ -431,8 +532,15 @@
     .projects {
         grid-template-columns: 1fr;
     }
+    .projects .yamper-art {
+        width: calc(100% + 36px);
+        margin: -18px -18px 15px;
+    }
     .projects .tidelight {
         padding: 20px;
+    }
+    body#home .projects .tidelight.is-day {
+        color: #14222a;
     }
     .window {
         position: relative;
@@ -520,6 +628,22 @@
 }
 .repo-archive-fallback + .repo-archive-loading {
     margin-top: 8px;
+}
+.repo-archive-loading:not([hidden]) {
+    animation: archive-loading 1.3s ease-in-out infinite alternate;
+}
+@keyframes archive-loading {
+    to { opacity: 0.55; }
+}
+.repo-archive-content:not([hidden]) .repo-archive-item {
+    animation: archive-item-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 26ms);
+}
+@keyframes archive-item-in {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+    }
 }
 .repo-archive-fallback a, .repo-archive-github a {
     color: #8bc2ff;
