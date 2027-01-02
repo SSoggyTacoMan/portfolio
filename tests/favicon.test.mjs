@@ -5,7 +5,21 @@ import vm from 'node:vm';
 import { El } from './dom.mjs';
 
 const head = new El('head');
-globalThis.document = { head, createElement: tag => new El(tag) };
+const taco = new El('img');
+const guide = new El('div');
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const rows = html.split('<div id="taco-guide" popover>')[1].split('</div>')[0];
+for (const [, src] of rows.matchAll(/<img src="([^"]+)"/g)) {
+    const row = new El('li');
+    const image = new El('img');
+    image.setAttribute('src', src);
+    row.append(image);
+    guide.append(row);
+}
+globalThis.document = {
+    head, createElement: tag => new El(tag),
+    getElementById: id => ({ 'taco-icon': taco, 'taco-guide': guide })[id]
+};
 const { updateFavicon } = await import('../js/favicon.js');
 
 test('only current playback adds a note, independently of live coding', async () => {
@@ -25,24 +39,30 @@ test('only current playback adds a note, independently of live coding', async ()
     const stream = isPlaying => ({
         ok: true, text: async () => JSON.stringify({ item: { track: { id: 1 }, isPlaying } })
     });
-    const icons = () => head.children.map(link => link.href);
+    function checkIcon(href) {
+        assert.deepEqual(head.children.map(link => link.href), href ? [href] : []);
+        const current = guide.children.filter(row => row.getAttribute('aria-current') === 'true');
+        const expected = href ?? 'images/icons/favicon.svg';
+        assert.equal(taco.getAttribute('src'), expected);
+        assert.deepEqual(current.map(row => row.querySelector('img').getAttribute('src')), [expected]);
+    }
 
     response = stream(true);
     await context.updateNowPlaying();
-    assert.deepEqual(icons(), ['images/icons/listening.svg']);
+    checkIcon('images/icons/listening.svg');
     updateFavicon({ coding: true });
-    assert.deepEqual(icons(), ['images/icons/coding-listening.svg']);
+    checkIcon('images/icons/coding-listening.svg');
     response = stream(false);
     await context.updateNowPlaying();
-    assert.deepEqual(icons(), ['images/icons/coding.svg?v=2']);
+    checkIcon('images/icons/coding.svg?v=2');
     response = stream(true);
     await context.updateNowPlaying();
-    assert.deepEqual(icons(), ['images/icons/coding-listening.svg']);
+    checkIcon('images/icons/coding-listening.svg');
     updateFavicon({ coding: false });
-    assert.deepEqual(icons(), ['images/icons/listening.svg']);
+    checkIcon('images/icons/listening.svg');
     response = { ok: false, status: 503 };
     await context.updateNowPlaying();
-    assert.deepEqual(icons(), []);
+    checkIcon();
     assert.equal(requests.length, 4);
     assert.ok(requests.every(url => url.endsWith('/streams/current')));
 });
