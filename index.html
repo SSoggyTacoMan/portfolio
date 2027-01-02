@@ -22,18 +22,19 @@
     <link rel="icon" href="images/icons/favicon.png?v=2" type="image/png" sizes="32x32">
     <link rel="icon" href="images/icons/favicon.svg" type="image/svg+xml" sizes="any">
     <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png?v=2" sizes="180x180">
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/base.css?v=20">
     <link rel="stylesheet" href="css/pages.css?v=18">
     <link rel="stylesheet" href="css/projects.css?v=30">
-    <link rel="stylesheet" href="css/music.css?v=48">
+    <link rel="stylesheet" href="css/music.css?v=49">
     <link rel="stylesheet" href="css/coding.css">
     <link rel="stylesheet" href="css/gallery.css?v=15">
-    <link rel="stylesheet" href="css/mobile.css?v=8">
+    <link rel="stylesheet" href="css/mobile.css?v=9">
     <link rel="stylesheet" href="css/buttons.css?v=4">
+    <noscript><style>.music.loading, .music.loading .slides { min-height: 0; }</style></noscript>
 </head>
 <body id="home">
     <div class="scroll-progress" aria-hidden="true"></div>
@@ -136,7 +137,7 @@
         and I listen to ALOT of music <i>🎧🥹</i>
     </p>
 
-    <div class="music" id="music" role="group" aria-roledescription="carousel" aria-label="Music stats" aria-keyshortcuts="ArrowLeft ArrowRight Home End">
+    <div class="music loading" id="music" role="group" aria-roledescription="carousel" aria-label="Music stats" aria-keyshortcuts="ArrowLeft ArrowRight Home End">
         <div class="slides" id="slides">
             <div class="slide" id="now-playing">
                 <canvas class="slide-bg" id="np-bg" width="96" height="32" aria-hidden="true"></canvas>
@@ -561,6 +562,6 @@
     <script type="module" src="js/animations.js?v=17"></script>
     <script type="module" src="js/gallery.js?v=14"></script>
     <script type="module" src="js/main.js?v=23"></script>
-    <script type="module" src="js/coding.js?v=11"></script>
+    <script type="module" src="js/coding.js?v=12"></script>
 </body>
 </html>

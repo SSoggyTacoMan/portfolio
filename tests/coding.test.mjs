@@ -4,7 +4,7 @@ import test from 'node:test';
 const NOW = Date.parse('2026-12-31T12:00:00Z');
 const DAY = 86400;
 const globalNames = [
-    'document', 'fetch', 'IntersectionObserver', 'matchMedia',
+    'addEventListener', 'document', 'fetch', 'IntersectionObserver', 'matchMedia',
     'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'
 ];
 const originalGlobals = new Map(globalNames.map(name => [name, globalThis[name]]));
@@ -243,7 +243,7 @@ let moduleNumber = 0;
 async function boot({
     cards = [], stats = { data: { total_seconds: 0, languages: [] } },
     contributions = [], total = 0, projects = [], spans = [], timeline = [],
-    now = NOW, fetchHandler = null
+    now = NOW, fetchHandler = null, headings = false
 } = {}) {
     motion.matches = true;
     phone.matches = false;
@@ -282,6 +282,13 @@ async function boot({
         if (['building', 'hours', 'bars', 'commits'].includes(id)) node.hidden = true;
         document.body.append(node);
         env[id] = node;
+    }
+
+    // Without its heading, each section loads straight away.
+    if (headings) {
+        const heading = document.createElement('h2');
+        heading.id = 'coding-stats';
+        document.body.append(heading);
     }
 
     env.addCard = ({ aliases, name, href }) => {
@@ -366,6 +373,13 @@ async function boot({
         const observer = env.observers.find(item => item.target === target);
         assert.ok(observer, 'missing IntersectionObserver for target');
         return observer.callback([{ target, isIntersecting }], observer);
+    };
+
+    const windowEvents = new Map();
+    globalThis.addEventListener = (type, listener) => windowEvents.set(type, listener);
+    env.fireLoad = async () => {
+        windowEvents.get('load')?.();
+        await env.advance(1500);
     };
 
     globalThis.document = document;
@@ -865,4 +879,16 @@ test('live requests time out after ten seconds and retain polling', async () => 
     assert.equal(signal.aborted, true);
     assert.equal(env.status.hidden, true);
     assert.deepEqual(env.pendingDelays(), [30000]);
+});
+
+test('stats load once after the page settles, without being scrolled to', async () => {
+    const env = await boot({ headings: true });
+    // Leave every observer silent, like a visitor who stays at the top.
+    const count = part => env.calls.filter(call => call.url.includes(part)).length;
+    assert.deepEqual([count('/stats?'), count('jogruber')], [0, 0]);
+    await env.fireLoad();
+    assert.deepEqual([count('/stats?'), count('jogruber')], [1, 1]);
+
+    await env.fireIntersection(env.document.getElementById('coding-stats'));
+    assert.deepEqual([count('/stats?'), count('jogruber')], [1, 1]);
 });

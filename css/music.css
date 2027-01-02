@@ -6,8 +6,13 @@
     outline-offset: 4px;
     border-radius: 16px;
 }
+/* Hold the card's space from the first paint so nothing below it jumps. */
 .music.loading {
     min-height: 374px;
+}
+.music.loading .slides {
+    min-height: 320px;
+    background: #1c1c20;
 }
 .slides {
     position: relative;
@@ -576,7 +581,10 @@ body:has(.preview-dock.open) .music .dots i::after,
         margin-top: 1.45rem;
     }
     .music.loading {
-        min-height: 426px;
+        min-height: 592px;
+    }
+    .music.loading .slides {
+        min-height: 447px;
     }
     .slide {
         min-height: 372px;

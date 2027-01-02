@@ -79,7 +79,7 @@
 }
 
 @media (max-width: 640px) {
-    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+    html { -webkit-text-size-adjust: 100%; }
     html, body { overflow-x: clip; }
 
     body#home {
@@ -176,7 +176,6 @@
         margin-top: 1.35rem;
         scroll-margin-top: 82px;
     }
-    body#home .music.loading { min-height: 420px; }
     body#home .slides { gap: 12px; border-radius: 22px; }
     body#home .slide {
         min-height: 384px;

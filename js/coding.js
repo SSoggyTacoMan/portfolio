@@ -11,10 +11,26 @@ function whenSeen(target, run) {
     }, { rootMargin: '0px 0px -60px' }).observe(target);
 }
 
-// Below-the-fold stats should not compete with the hero and music requests.
+const pageSettled = new Promise(resolve => {
+    const settle = () => {
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(resolve, { timeout: 1500 });
+        else setTimeout(resolve, 300);
+    };
+    if (document.readyState === 'complete') settle();
+    else addEventListener('load', settle, { once: true });
+});
+
+// Below-the-fold stats should not compete with the hero and music requests, but
+// waiting for the scroll alone would insert them while a nav link is scrolling
+// past, and the page would stop short of its target.
 // The fallback keeps this module usable on pages without the homepage landmarks.
 function whenNear(target, run) {
-    const start = () => { Promise.resolve().then(run).catch(() => {}); };
+    let started = false;
+    const start = () => {
+        if (started) return;
+        started = true;
+        Promise.resolve().then(run).catch(() => {});
+    };
     if (!target || typeof IntersectionObserver === 'undefined') {
         start();
         return;
@@ -25,6 +41,10 @@ function whenNear(target, run) {
         start();
     }, { rootMargin: '240px 0px' });
     watcher.observe(target);
+    pageSettled.then(() => {
+        watcher.disconnect();
+        start();
+    });
 }
 
 async function getJson(url) {
