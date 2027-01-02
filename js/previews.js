@@ -17,7 +17,7 @@ let lastTimeText = '';
 let artworkAnims = [];
 
 let dock = null;
-let dockArt, dockSong, dockArtist, dockTime, dockToggle, dockScrub, dockFill;
+let dockArt, dockLabel, dockSong, dockArtist, dockTime, dockToggle, dockScrub, dockFill;
 
 const BUTTON_BADGE = `
 <svg class="progress-ring" viewBox="0 0 48 48" aria-hidden="true">
@@ -32,21 +32,23 @@ const BUTTON_BADGE = `
 const LINK_BADGE = `<svg class="icon-link" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>`;
 
 const DOCK_HTML = `
-<button type="button" class="dock-toggle" aria-label="Pause preview">
+<div class="dock-sleeve" aria-hidden="true">
+    <span class="dock-record"><img class="dock-label" alt=""></span>
     <img class="dock-art" alt="">
+</div>
+<div class="dock-copy">
+    <b class="dock-song"></b>
+    <small class="dock-artist"></small>
+    <span class="dock-time" aria-hidden="true"></span>
+    <div class="dock-scrub" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
+        <span class="dock-bar"><span class="dock-fill"></span></span>
+    </div>
+</div>
+<button type="button" class="dock-toggle" aria-label="Pause preview">
     <svg class="dock-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>
-    <svg class="dock-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg>
+    <svg class="dock-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.4"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.4"/></svg>
     <svg class="dock-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg>
 </button>
-<div class="dock-track">
-    <span class="dock-fill"></span>
-    <div class="dock-copy">
-        <b class="dock-song"></b>
-        <small class="dock-artist"></small>
-        <span class="dock-time" aria-hidden="true"></span>
-    </div>
-    <div class="dock-scrub" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"></div>
-</div>
 <button type="button" class="dock-close" aria-label="Close preview">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
 </button>`;
@@ -119,7 +121,8 @@ function ensureDock() {
     document.body.append(dock);
 
     dockArt = dock.querySelector('.dock-art');
-    dockArt.onerror = () => { dockArt.hidden = true; };
+    dockLabel = dock.querySelector('.dock-label');
+    for (const img of [dockArt, dockLabel]) img.onerror = () => { img.hidden = true; };
     dockSong = dock.querySelector('.dock-song');
     dockArtist = dock.querySelector('.dock-artist');
     dockTime = dock.querySelector('.dock-time');
@@ -250,11 +253,9 @@ function showDock(track, state) {
         dockArtist.textContent = (track?.artists || []).map(a => a.name).join(', ');
         dockSong.title = dockSong.textContent;
         dockArtist.title = dockArtist.textContent;
-        if (cover) {
-            dockArt.hidden = false;
-            if (dockArt.src !== cover) dockArt.src = cover;
-        } else {
-            dockArt.hidden = true;
+        for (const img of [dockArt, dockLabel]) {
+            img.hidden = !cover;
+            if (cover && img.src !== cover) img.src = cover;
         }
         tintDock(cover, track);
         if (!calm.matches && dock.classList.contains('open')) {
