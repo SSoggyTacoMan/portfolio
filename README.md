@@ -46,4 +46,3 @@ python3 tests/site.py
 GitHub Actions uses Node.js 24 for the tests. the Python script checks local links, icons, the RSS feed and the sitemap.
 
 note: i used AI coding tools for parts of this site, mostly some of the newer features and fixes. the rest was written by me. i'm not trying to track exact percentages or line-by-line who wrote what :D
-
