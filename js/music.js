@@ -976,5 +976,5 @@ async function changePeriod(range, initial = false) {
 music.classList.add('loading');
 Promise.allSettled([changePeriod(selected, true), updateNowPlaying()]).then(() => music.classList.remove('loading'));
 document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) updateNowPlaying();
+    if (!document.hidden) updateNowPlaying().catch(() => {});
 });
